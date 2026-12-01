@@ -236,7 +236,6 @@
         "template": "TeleporZero.png",
         "green_mask": true,
         "action": "Click",
-        "max_hit": 3,
         "target": [
             120,
             35
@@ -684,6 +683,7 @@
         "template": [
             "TpCircleMap.png"
         ],
+        "order_by": "Score",
         "next": [
             "Collect_ClickTelepor_TargetClass_Purple",
             "Collect_ClickTelepor_TargetClass_White"
@@ -728,8 +728,8 @@
             "TpCircleMap.png"
         ],
         "index": 1,
+        "order_by": "Score",
         "action": "Click",
-        "max_hit": 3,
         "post_delay": 5000,
         "next": [
             "[Anchor]SandBox_Bypass",
@@ -744,7 +744,6 @@
         "recognition": "Or",
         "any_of": ["Collect_ClickTeleporCircleIco"],
         "action": "Click",
-        "max_hit": 3,
         "post_delay": 5000,
         "next": [
             "[Anchor]SandBox_Bypass",
@@ -837,7 +836,6 @@
         ],
         "order_by": "Score",
         "action": "Click",
-        "max_hit": 3,
         "target_offset": [
             0,
             28,
