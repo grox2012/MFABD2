@@ -246,8 +246,8 @@
             "[JumpBack]Weekly_LastNight_MaybeNew",
             "[JumpBack]Dummy_Err_GetProductsFail",
             "[JumpBack]StartGame_Error_API",
-            "Global_BackToQC1",
             "[JumpBack]Global_ToHomePage_Crash",
+            "Global_BackToQC1",
             "Global_Null_Exception",
             "Global_Null_Panic"
         ],
@@ -276,8 +276,8 @@
             "[JumpBack]Weekly_LastNight_MaybeNew",
             "[JumpBack]Dummy_Err_GetProductsFail",
             "[JumpBack]StartGame_Error_API",
-            "Global_BackToQC1",
             "[JumpBack]Global_ToHomePage_Crash",
+            "Global_BackToQC1",
             "Global_Null_Exception",
             "Global_Null_Panic"
         ],
