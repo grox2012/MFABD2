@@ -759,6 +759,7 @@
         "template": [
             "TpCircleMap.png"
         ],
+        "threshold": 0.6,
         "index": 1,
         "order_by": "Score",
         "action": "Click",
