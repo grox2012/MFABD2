@@ -685,6 +685,7 @@
         ],
         "order_by": "Score",
         "next": [
+            "Collect_ClickTelepor_NotYetActive",
             "Collect_ClickTelepor_TargetClass_Purple",
             "Collect_ClickTelepor_TargetClass_Gold",
             "Collect_ClickTelepor_TargetClass_White"
@@ -781,6 +782,7 @@
         "next": [
             "[Anchor]SandBox_Bypass",
             "Collect_Skill_Entry",
+            "Collect_OperationsMain_OperationsEnd",
             "Collect_ClickTelepor_TargetClass_White",
             "[JumpBack]Global_WaitingForLoading"
         ],
@@ -1249,5 +1251,28 @@
             "Collect_InitiatingManual_Onfoot_Start"
         ],
         "focus": "C14.步行前往剑之神殿左侧回廊"
+    },
+    "Cpt_Collect_NotYetActive_Ocr": {
+        "recognition": "OCR",
+        "roi": [
+            440,
+            140,
+            400,
+            80
+        ],
+        "expected": "^(?=.*[尚未])(?=.*[激活的])(?=.*[魔法阵]).{6,}$",
+        "focus": "CM.N.[WRN]区域地图传送阵尚未激活(文案锚)"
+    },
+    "Collect_ClickTelepor_NotYetActive": {
+        "recognition": "And",
+        "all_of": [
+            "Collect_OperationsMain_ToAreaMap",
+            "Cpt_Collect_NotYetActive_Ocr"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Collect_OperationsMain_OperationsEnd"
+        ],
+        "focus": "CM.N.[WRN]区域地图传送阵尚未激活!"
     }
 }
