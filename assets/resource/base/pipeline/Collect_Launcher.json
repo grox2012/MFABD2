@@ -378,7 +378,7 @@
             63
         ],
         "expected": [
-            "生活玩法游戏卡"
+            "生活玩法"
         ],
         "action": "Click",
         "post_delay": 500,
