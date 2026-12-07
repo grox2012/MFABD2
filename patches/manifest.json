@@ -669,10 +669,53 @@
         "新增 7 节点：Scroll_Inc、Scroll_Ck、Swip_Page、Scroll_Reset、FastTalk、FastTalk_Ck、FastTalk_Done"
       ],
       "verify": [
-        "离线：tools/talkfix_greedy_test.py 全绿（结构 S1-S12 + 逻辑 C1-C7，含全员耗尽+剩余>0→未完成、剩余=0→正常完成）",
+        "离线：tools/talkfix_greedy_test.py 全绿（结构 S1-S13 + 逻辑 C1-C10，含全员耗尽+剩余>0→未完成、剩余=0→正常完成；2026-12-07 扩展至 50 项）",
         "实战首验待补：有剩余次数的日常段、首屏下可谈者翻页命中、普通死钮+快速可用兜底、到底 fail-closed、正常完成路径不受影响"
       ],
       "retire_when": "上游谈心段原生支持翻页/快速谈路径且实战验证通过时退役"
+    },
+    {
+      "id": "daily-intimacy-completion-criterion-20261207",
+      "title": "谈心完成判据落字：完成＝剩余次数实读 0（唯一完成闸），池耗尽仅作中间信号",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-07",
+      "issue": "#544",
+      "intent": "2026-12-06 夜现行 live（Daily.json c6d0d5ff）谈心段 Switch_Turn 12 人轮换池全满即经 AllCapped 退出、段被日报当作完成，池外未满成员漏谈、剩余 3 次靠门 C 人工补谈（贝妮卡/布莱德/尤里）才归零。图级审计（S13）确认：live 与 greedy 分支的 MarkComplete 都只在 Daily_Intimacy_End、唯一入边为 Exhausted（亲密度页顶栏剩余次数 OCR 实读 ^0）——判据本身已是实读 0；缺口在发现路径（live 无翻页、池外不可达，见 daily-intimacy-greedy-20261103）与判据未落字（Exhausted 无 desc、CkTurn focus 残留旧文案“走补丁出口打标完成”与行为相反、易误读）。本条目只做判据落字与文案订正：Exhausted 增 desc 明示唯一完成闸与“池耗尽仅中间信号”；CkTurn focus 订正为“未打标完成（fail-closed）”。机器证明见 tools/talkfix_greedy_test.py S12b/S12c/S13 与 C8（live 型根因复现）/C9/C10。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "完成判据"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_AllCapped_CkTurn",
+          "contains": "未打标完成（fail-closed）"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "insert",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted 节点（原无 desc）",
+          "replacement": "新增 desc：完成判据＝剩余次数实读 0（唯一完成闸）；池/页/Set 耗尽仅中间信号"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_AllCapped_CkTurn focus 旧文案“走补丁出口打标完成”",
+          "replacement": "“走补丁出口、未打标完成（fail-closed）”"
+        }
+      ],
+      "verify": "离线：tools/talkfix_greedy_test.py 扩展后全绿（结构 39 + 逻辑 11 = 50 项，输出存 tools/talkfix_greedy_test_output_20261207.txt）；实机验证随 greedy 分支部署段一并进行（部署前以现行 live 帧核对 Exhausted roi [1029,30,24,28] 读数与亲密度页顶栏一致）。",
+      "deploy_notes": "部署 failclosed+greedy 到现行 live 时注意：live（c6d0d5ff）Switch_Turn 与 AllCapped_CkTurn 的 max 均为 12（2026-11-20 双闸改值），failclosed 条目 edits 锚点原文为 max 6，部署时按现行值 12 改 100；live Rec_Intimacy_Tpl 已带 threshold 0.8 与 order_by Score（2026-11-21），不在本条目与 greedy 条目 edits 范围，部署时保留不动；live Daily.json 另有 Busin 等后续改动，部署一律走节点级 edits、不整文件覆盖。",
+      "retire_when": "上游谈心段原生提供剩余次数实读完成判定与全名册发现路径，且实机验证通过。"
     }
   ]
 }

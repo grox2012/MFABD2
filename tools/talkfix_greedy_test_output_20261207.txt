@@ -1,0 +1,52 @@
+PASS S1 节点总数 = 基线 + 7
+PASS S1 新节点在位 Daily_Intimacy_Scroll_Inc
+PASS S1 新节点在位 Daily_Intimacy_Scroll_Ck
+PASS S1 新节点在位 Daily_Intimacy_Swip_Page
+PASS S1 新节点在位 Daily_Intimacy_Scroll_Reset
+PASS S1 新节点在位 Daily_Intimacy_FastTalk
+PASS S1 新节点在位 Daily_Intimacy_FastTalk_Ck
+PASS S1 新节点在位 Daily_Intimacy_FastTalk_Done
+PASS S2 除 5 个改动节点外其余节点与基线逐项一致
+PASS S3 目录 next 顺序：Up < 翻页闸 < Switch_Turn < AllCapped
+PASS S3 Exhausted 排在 Up 之前
+PASS S4 Switch_Turn.next 改走翻页计数
+PASS S4 翻页计数节点：Scroll 步数 +1 后走下一位
+PASS S5 翻页闸：Scroll 步数达 6（inverse）才触发
+PASS S6 翻页滑屏参数与原 Swip 逐项一致
+PASS S6 翻页滑屏出口：复位节点 + fail-closed（非回主界面空转）
+PASS S7 翻页复位：只复位 Set 与 Scroll 步数，不复位 Turn
+PASS S8 Up_MSG：正常 next 未动 + 超时 15000 + 快速谈兜底
+PASS S9 快速谈心钮：ROI 落在快速钮（720p 由 11-01 实测设备框 /1.5 换算）
+PASS S10 快速确认窗：与 Up_MSG 同 ROI/文案 + 超时 + 死钮前进
+PASS S11 快速结算等待：目录头复现后经翻页计数前进，超时亦前进
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_Scroll_Inc
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_Scroll_Ck
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_Swip_Page
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_Scroll_Reset
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_FastTalk
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_FastTalk_Ck
+PASS S12 新节点无 MarkComplete：Daily_Intimacy_FastTalk_Done
+PASS S12 Unfinished 出口无 MarkComplete
+PASS S12 正常出口 End 仍打标
+PASS S12 未动节点：Daily_Intimacy_End
+PASS S12 未动节点：Daily_Intimacy_Up
+PASS S12 未动节点：Sub_Intimacy_Number
+PASS S12 未动节点：Sub_Intimacy_LV
+PASS S12b Exhausted 完成判据落字：唯一完成闸=剩余次数实读 0，roi/判据/出口未动
+PASS S12c CkTurn focus 已订正：未打标完成（fail-closed），闸值/出口未动
+PASS S13 全图 MarkComplete(Daily_Intimacy) 恰一处：Daily_Intimacy_End
+PASS S13 End 唯一入边 = Exhausted（剩余实读 0）
+PASS S13 双闸同值：Switch_Turn.max == CkTurn.max（防脱节）
+PASS C1 旧逻辑：首屏外可谈对象不可达，100 转触顶未完成
+PASS C1 新逻辑：翻页后谈成 2 次、正常完成、Turn 未满
+PASS C2 全员耗尽：fail-closed 未完成、无打标、有界终止
+PASS C3 剩余 0：立即正常完成、零 Turn
+PASS C4 普通死钮快速可用：经快速谈完成、至少 1 次快速谈
+PASS C5 双钮皆死：跳过该对象、不挂死、最终 fail-closed
+PASS C6 Max 对象：Up 不命中、零谈成
+PASS C7 87 人全覆盖：第 80/86 位可谈对象在 Turn 100 内谈成
+PASS C8 根因复现（live 型 12 池无翻页）：池满退出、池外可谈不可达、未打标
+PASS C9 池全满+池外未满：翻页发现后续、谈成 3 次、归零才打标
+PASS C10 剩余实读非 0：多页翻到底仍未完成、无打标、有界终止
+
+ALL GREEN

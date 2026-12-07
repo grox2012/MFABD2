@@ -10,6 +10,7 @@
      对名册/剩余次数/按钮生死建模，跑“旧（无翻页）vs 新”对照。
      注意：模拟是逻辑层模型，不是 MAA 运行时；MAA 侧的 on_error 触发语义
      （识别失败/超时是否走 on_error）须由实战首验确认，见 TEST-RESULTS。
+  2026-12-07 扩展：S12b/S12c/S13 图级完成闸审计 + C8/C9/C10（12-06 轮换池根因），见 TEST-RESULTS 同日节。
 """
 import json
 import sys
@@ -24,7 +25,8 @@ NEW_NODES = [
     "Daily_Intimacy_FastTalk_Done",
 ]
 TOUCHED = {"Daily_Intimacy_CatalogCard", "Daily_Intimacy_Switch_Turn",
-           "Daily_Intimacy_Up_MSG"}
+           "Daily_Intimacy_Up_MSG", "Daily_Intimacy_Exhausted",
+           "Daily_Intimacy_AllCapped_CkTurn"}
 
 FAILURES = []
 
@@ -47,7 +49,7 @@ def structural(d, b):
     for name in NEW_NODES:
         check(f"S1 新节点在位 {name}", name in d)
     diff = [k for k in b if k not in TOUCHED and d.get(k) != b[k]]
-    check("S2 除 3 个改动节点外其余节点与基线逐项一致", not diff, str(diff[:5]))
+    check("S2 除 5 个改动节点外其余节点与基线逐项一致", not diff, str(diff[:5]))
     cc = d["Daily_Intimacy_CatalogCard"]["next"]
     check("S3 目录 next 顺序：Up < 翻页闸 < Switch_Turn < AllCapped",
           cc.index("[JumpBack]Daily_Intimacy_Up") < cc.index("Daily_Intimacy_Scroll_Ck")
@@ -107,9 +109,46 @@ def structural(d, b):
           "MarkComplete" not in json.dumps(d["Daily_Intimacy_AllCapped_Unfinished"]))
     check("S12 正常出口 End 仍打标",
           d["Daily_Intimacy_End"]["custom_action"] == "MarkComplete")
-    for name in ["Daily_Intimacy_Exhausted", "Daily_Intimacy_End",
+    for name in ["Daily_Intimacy_End",
                  "Daily_Intimacy_Up", "Sub_Intimacy_Number", "Sub_Intimacy_LV"]:
         check(f"S12 未动节点：{name}", d[name] == b[name])
+
+
+    ex = d["Daily_Intimacy_Exhausted"]
+    check("S12b Exhausted 完成判据落字：唯一完成闸=剩余次数实读 0，roi/判据/出口未动",
+          "完成判据" in ex.get("desc", "") and "实读" in ex.get("desc", "")
+          and ex["roi"] == b["Daily_Intimacy_Exhausted"]["roi"]
+          and ex["expected"] == b["Daily_Intimacy_Exhausted"]["expected"]
+          and ex["next"] == ["Daily_Intimacy_End"])
+    ct = d["Daily_Intimacy_AllCapped_CkTurn"]
+    check("S12c CkTurn focus 已订正：未打标完成（fail-closed），闸值/出口未动",
+          "未打标完成" in ct.get("focus", "")
+          and "走补丁出口打标完成" not in ct.get("focus", "")
+          and ct["custom_recognition_param"]
+          == b["Daily_Intimacy_AllCapped_CkTurn"]["custom_recognition_param"]
+          and ct["next"] == b["Daily_Intimacy_AllCapped_CkTurn"]["next"])
+    # S13 图级完成闸审计：完成判据改死的机器证明——打标恰一处、入边恰一条。
+    markers = [k for k, v in d.items()
+               if isinstance(v, dict) and v.get("custom_action") == "MarkComplete"
+               and (v.get("custom_action_param") or {}).get("card_name")
+               == "Daily_Intimacy"]
+    check("S13 全图 MarkComplete(Daily_Intimacy) 恰一处：Daily_Intimacy_End",
+          markers == ["Daily_Intimacy_End"], str(markers))
+
+    def refs(node):
+        out = []
+        for key in ("next", "on_error"):
+            for t in node.get(key, []) or []:
+                out.append(t.replace("[JumpBack]", ""))
+        return out
+
+    inbound = [k for k, v in d.items() if isinstance(v, dict)
+               and "Daily_Intimacy_End" in refs(v)]
+    check("S13 End 唯一入边 = Exhausted（剩余实读 0）",
+          inbound == ["Daily_Intimacy_Exhausted"], str(inbound))
+    check("S13 双闸同值：Switch_Turn.max == CkTurn.max（防脱节）",
+          d["Daily_Intimacy_Switch_Turn"]["custom_recognition_param"]["max"]
+          == d["Daily_Intimacy_AllCapped_CkTurn"]["custom_recognition_param"]["max"])
 
 
 # ---------------------------------------------------------------- C: 逻辑模拟
@@ -125,7 +164,7 @@ class Char:
         return (not self.maxed) and 1 <= self.level <= 19
 
 
-def simulate(pages, remaining, scroll_enabled, max_cycles=10000):
+def simulate(pages, remaining, scroll_enabled, max_cycles=10000, turn_cap=100):
     """返回 (outcome, stats)。outcome: complete | unfinished | HANG。
 
     模型要点（与实测行为对齐）：
@@ -138,7 +177,8 @@ def simulate(pages, remaining, scroll_enabled, max_cycles=10000):
     tags = {"Set": 0, "Turn": 0, "Scroll": 0}
     page, anchor, sel = 0, 0, None
     stats = {"turns": 0, "swipes": 0, "talks": 0, "fast_talks": 0,
-             "skipped_dead": 0, "cycles": 0, "mark_complete": False}
+             "skipped_dead": 0, "cycles": 0, "mark_complete": False,
+             "remaining_at_first_swipe": None}
 
     def advance():
         nonlocal anchor, sel
@@ -187,6 +227,8 @@ def simulate(pages, remaining, scroll_enabled, max_cycles=10000):
             continue
         # 4) 翻页闸（新）：步数达 6
         if scroll_enabled and tags["Scroll"] >= 6:
+            if stats["remaining_at_first_swipe"] is None:
+                stats["remaining_at_first_swipe"] = remaining
             if page >= len(pages) - 1:
                 stats["turns"] = tags["Turn"]
                 return "unfinished", stats  # 滑不动 → fail-closed
@@ -196,7 +238,7 @@ def simulate(pages, remaining, scroll_enabled, max_cycles=10000):
             tags["Scroll"] = 0  # Turn 不复位
             continue
         # 5) Switch_Turn：Turn 未满 → 下一位
-        if tags["Turn"] < 100:
+        if tags["Turn"] < turn_cap:
             tags["Turn"] += 1
             tags["Scroll"] += 1
             advance()
@@ -256,6 +298,33 @@ def cases():
     check("C7 87 人全覆盖：第 80/86 位可谈对象在 Turn 100 内谈成",
           out == "complete" and st["talks"] == 2 and st["turns"] < 100,
           f"{out} {st}")
+    # C8：12-06 根因复现（现行 live 型：Turn 上限 12、无翻页）——首屏 12 人
+    # 轮换池全满（满级/死钮）、剩余 3、池外（第二页）有可谈对象 → 池耗尽即
+    # 退出、0 谈成、未打标，但段就此结束（剩余留待人工补谈）。
+    p1 = [Char("dead", "dead", level=20, maxed=True) for _ in range(6)] + \
+        [dead() for _ in range(6)]
+    p2 = [Char("live", "live") for _ in range(3)] + [dead() for _ in range(3)]
+    out, st = simulate([p1, p2], 3, scroll_enabled=False, turn_cap=12)
+    check("C8 根因复现（live 型 12 池无翻页）：池满退出、池外可谈不可达、未打标",
+          out == "unfinished" and st["talks"] == 0 and not st["mark_complete"]
+          and st["turns"] == 12, f"{out} {st}")
+    # C9：同名册新逻辑——池全满但池外有未满成员：不得标完成，须出现翻页
+    # 发现动作（首次翻页时剩余仍为 3），谈完池外 3 人、剩余归零才完成。
+    p1 = [Char("dead", "dead", level=20, maxed=True) for _ in range(6)] + \
+        [dead() for _ in range(6)]
+    p2 = [Char("live", "live") for _ in range(3)] + [dead() for _ in range(3)]
+    out, st = simulate([p1, p2], 3, scroll_enabled=True)
+    check("C9 池全满+池外未满：翻页发现后续、谈成 3 次、归零才打标",
+          out == "complete" and st["talks"] == 3 and st["swipes"] >= 1
+          and st["remaining_at_first_swipe"] == 3 and st["mark_complete"],
+          f"{out} {st}")
+    # C10：多页全死 + 剩余 3（实读非 0）→ 翻到底 fail-closed、绝不标完成。
+    pages = [[dead() for _ in range(6)] for _ in range(3)]
+    out, st = simulate(pages, 3, scroll_enabled=True)
+    check("C10 剩余实读非 0：多页翻到底仍未完成、无打标、有界终止",
+          out == "unfinished" and not st["mark_complete"] and st["turns"] <= 100,
+          f"{out} {st}")
+
 
 
 def main():

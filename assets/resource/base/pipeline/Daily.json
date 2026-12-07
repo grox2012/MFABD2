@@ -1238,7 +1238,7 @@
         "next": [
             "Daily_Intimacy_AllCapped_Unfinished"
         ],
-        "focus": "[color:red][WRN] 谈心全员已达上限但仍有剩余次数，走补丁出口打标完成 [/color]"
+        "focus": "[color:red][WRN] 谈心全员已达上限但仍有剩余次数，走补丁出口、未打标完成（fail-closed）[/color]"
     },
     "Daily_Intimacy_AllCapped_Unfinished": {
         "desc": "[本地补丁] 谈心 fail-closed 出口（2026-10-31）：轮转达上限仍有剩余次数时不打标完成、仅回主界面，留待复核。见 patches/manifest.json#daily-intimacy-failclosed-20261031",
@@ -1443,6 +1443,7 @@
         "focus": "下一位谈心对象"
     },
     "Daily_Intimacy_Exhausted": {
+        "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：亲密度页顶栏剩余次数 OCR 实读为 0（roi [1029,30,24,28]、expected ^0）才走 Daily_Intimacy_End 打标完成。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号——转翻页发现池外成员或走 fail-closed 未完成出口，绝不单独构成完成。见 patches/manifest.json#daily-intimacy-completion-criterion-20261207",
         "recognition": "OCR",
         "roi": [
             1029,
