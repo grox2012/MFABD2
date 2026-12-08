@@ -713,9 +713,66 @@
           "replacement": "“走补丁出口、未打标完成（fail-closed）”"
         }
       ],
-      "verify": "离线：tools/talkfix_greedy_test.py 扩展后全绿（结构 39 + 逻辑 11 = 50 项，输出存 tools/talkfix_greedy_test_output_20261207.txt）；实机验证随 greedy 分支部署段一并进行（部署前以现行 live 帧核对 Exhausted roi [1029,30,24,28] 读数与亲密度页顶栏一致）。",
+      "verify": "离线：tools/talkfix_greedy_test.py 扩展后全绿（结构 39 + 逻辑 11 = 50 项，输出存 tools/talkfix_greedy_test_output_20261207.txt）；实机验证随 greedy 分支部署段一并进行（部署前以现行 live 帧核对 Exhausted roi [1029,30,24,28] 读数与亲密度页顶栏一致）。 2026-12-08 补记：本条目的 roi/expected 口径已被 daily-intimacy-exhausted-line-ocr-20261208 取代（生产求值落在角色详情页、改整行判据）；「唯一完成闸＝剩余实读 0」的判据语义不变。",
       "deploy_notes": "部署 failclosed+greedy 到现行 live 时注意：live（c6d0d5ff）Switch_Turn 与 AllCapped_CkTurn 的 max 均为 12（2026-11-20 双闸改值），failclosed 条目 edits 锚点原文为 max 6，部署时按现行值 12 改 100；live Rec_Intimacy_Tpl 已带 threshold 0.8 与 order_by Score（2026-11-21），不在本条目与 greedy 条目 edits 范围，部署时保留不动；live Daily.json 另有 Busin 等后续改动，部署一律走节点级 edits、不整文件覆盖。",
       "retire_when": "上游谈心段原生提供剩余次数实读完成判定与全名册发现路径，且实机验证通过。"
+    },
+    {
+      "id": "daily-intimacy-exhausted-line-ocr-20261208",
+      "title": "谈心完成闸整行判据：Exhausted 改顶栏整行 OCR（双页面）+ only_rec 关闭",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-08",
+      "issue": "#544",
+      "intent": "2026-12-07 生产首验：翻页发现成立（实谈 24 人次、池外成员被谈），但完成闸 Daily_Intimacy_Exhausted 全程 Succeeded 0 次、段 fail-closed 未打标，门 C 人工补谈约 6 次才归零。根因（maafw 轮转日志 31 次唯一求值全量提取 + 生产帧引擎复算定案）：谈心流程的 CatalogCard 求值实际落在角色详情页（循环经 RedHeart 进详情页、Talk_Out 后仍在详情页），而 Exhausted 的紧框 roi（原 [1029,30,24,28]、2026-12-07 在线修正版 [1135,25,24,28]）是按目录列表页顶栏量定的——在详情页上该位置是角色头像缩略图，31 次求值全为纹理乱码（X/A/福/万/大/K 等，score 0.08–0.59），闸永不命中。详情页与列表页的顶栏计数行位置不同（引擎实测行盒：详情页 [886,33,160,20]、列表页 [1005,28,148,20]），单一紧框无法覆盖两页。修法：roi 改 [855,15,405,65] 整行覆盖两页顶栏行，expected 改整行正则（次数后行尾实读 0）；且 only_rec 必须关闭——only_rec=true 时 OCR 整框单行直读（不做检测），会把分隔符「|」与 0 并读成「10」（2026-12-08 部署中间版帧测试实证），整行判据须走检测+识别。裸 ^0$ 不可用：宽框内顶栏角标「0」可误命中（列表页帧实证）。两位数剩余（10–30）下整行读数以完整数字结尾（如「…次数30」），正则要求次数后直接以 0 结尾、不误命中（S14 正则矩阵覆盖）。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "daily-intimacy-exhausted-line-ocr-20261208"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "\"only_rec\": false"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted roi（1029,30,24,28 或 1135,25,24,28）",
+          "replacement": "roi [855, 15, 405, 65]（整行覆盖双页面顶栏行）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted expected \"^0\"",
+          "replacement": "expected [\"谈心次数\\\\s*\\\\|?\\\\s*0$\"]（整行行尾实读 0）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted only_rec true",
+          "replacement": "only_rec false（整行判据须走检测+识别）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted desc",
+          "replacement": "desc 换整行判据口径（保留「完成判据」标记，锚指向本条目）"
+        }
+      ],
+      "verify": "离线：tools/talkfix_greedy_test.py 全绿（59 项，含 S12b 整行判据新口径与 S14 正则行为矩阵 9 项，输出存 tools/talkfix_greedy_test_output_20261208.txt）。帧级：tools/talkfix2_frame_test.py 对 live bundle 求值节点本体——部署前旧节点在详情页剩余 0 生产帧 no-hit（节点级复现生产失败）、列表页 0 帧命中；部署后三帧矩阵全绿（详情页剩余 0 HIT，行盒 [862,33,185,21]；详情页剩余 3 no-hit；列表页剩余 0 HIT，行盒 [1002,28,151,21]）。生产首验：2026-12-08 晚日常批次 C 谈心段，终态按「脚本实谈数/人工补数」单列口径回件。",
+      "deploy_notes": "部署工具 tools/talkfix2b_apply.py（幂等，节点 span 内四字段手术、字节保真）。live 部署前 md5 4e1327d9f6ca68c5d32377009dd90734（roi [1135,25,24,28] 版），部署后 40240dd14bdc603401e6cfd710399f0a；备份 Daily.json.bak-20261208-talkfix2（部署前）与 Daily.json.bak-20261208-talkfix2-mid（整行中间版、only_rec 未关，帧测试 FAIL 版、勿用）。注意：资源树拷贝到异地目录后 OCR 模型加载失败（det/rec 为空、ocrer null），帧测试只能对 live bundle 本体跑；异地拷贝的 no-hit 是假象，勿据此判补丁无效（2026-12-08 实证）。",
+      "retire_when": "上游谈心段原生提供双页面可读的剩余次数完成判定，且实机验证通过。"
     }
   ]
 }

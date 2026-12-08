@@ -11,6 +11,7 @@
      注意：模拟是逻辑层模型，不是 MAA 运行时；MAA 侧的 on_error 触发语义
      （识别失败/超时是否走 on_error）须由实战首验确认，见 TEST-RESULTS。
   2026-12-07 扩展：S12b/S12c/S13 图级完成闸审计 + C8/C9/C10（12-06 轮换池根因），见 TEST-RESULTS 同日节。
+  2026-12-08 扩展：S12b 改按整行判据口径（roi/expected 与基线一致断言被续修有意取代）、新增 S14 正则行为矩阵，见 TEST-RESULTS 同日节。
 """
 import json
 import sys
@@ -115,10 +116,15 @@ def structural(d, b):
 
 
     ex = d["Daily_Intimacy_Exhausted"]
-    check("S12b Exhausted 完成判据落字：唯一完成闸=剩余次数实读 0，roi/判据/出口未动",
+    # 2026-12-08 续修：roi/expected 与基线一致的旧断言被整行判据有意取代
+    # （旧紧框在生产详情页上是头像缩略图、31/31 乱码，闸永不命中）；
+    # 改为断言新口径四件套（roi/expected/only_rec 关闭/desc），判据语义（唯一完成闸=实读 0）不变。
+    check("S12b Exhausted 完成判据落字：唯一完成闸=剩余次数实读 0（2026-12-08 整行判据口径）",
           "完成判据" in ex.get("desc", "") and "实读" in ex.get("desc", "")
-          and ex["roi"] == b["Daily_Intimacy_Exhausted"]["roi"]
-          and ex["expected"] == b["Daily_Intimacy_Exhausted"]["expected"]
+          and "daily-intimacy-exhausted-line-ocr-20261208" in ex.get("desc", "")
+          and ex["roi"] == [855, 15, 405, 65]
+          and ex["expected"] == ["谈心次数\\s*\\|?\\s*0$"]
+          and ex["recognition"] == "OCR" and ex.get("only_rec") is False
           and ex["next"] == ["Daily_Intimacy_End"])
     ct = d["Daily_Intimacy_AllCapped_CkTurn"]
     check("S12c CkTurn focus 已订正：未打标完成（fail-closed），闸值/出口未动",
@@ -149,6 +155,18 @@ def structural(d, b):
     check("S13 双闸同值：Switch_Turn.max == CkTurn.max（防脱节）",
           d["Daily_Intimacy_Switch_Turn"]["custom_recognition_param"]["max"]
           == d["Daily_Intimacy_AllCapped_CkTurn"]["custom_recognition_param"]["max"])
+
+    # S14 整行判据正则行为矩阵（纯离线 re 求值；MAA 侧命中以帧测试为准，
+    # 见 tools/talkfix2_frame_test.py 与 TEST-RESULTS 2026-12-08 节）。
+    import re as _re
+    pats = ex["expected"]
+    assert isinstance(pats, list) and len(pats) == 1
+    _pat = _re.compile(pats[0])
+    for _t in ["今日剩余谈心次数0", "今日剩余谈心次数|0", "今日剩余谈心次数 | 0"]:
+        check(f"S14 正则命中（应命中）：{_t}", bool(_pat.search(_t)))
+    for _t in ["今日剩余谈心次数3", "今日剩余谈心次数6", "今日剩余谈心次数10",
+               "今日剩余谈心次数30", "今日剩余谈心次数|30", "今日剩余谈心次数 3"]:
+        check(f"S14 正则不命中（应不命中）：{_t}", not _pat.search(_t))
 
 
 # ---------------------------------------------------------------- C: 逻辑模拟

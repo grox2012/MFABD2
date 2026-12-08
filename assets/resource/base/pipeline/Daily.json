@@ -1443,16 +1443,16 @@
         "focus": "下一位谈心对象"
     },
     "Daily_Intimacy_Exhausted": {
-        "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：亲密度页顶栏剩余次数 OCR 实读为 0（roi [1029,30,24,28]、expected ^0）才走 Daily_Intimacy_End 打标完成。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号——转翻页发现池外成员或走 fail-closed 未完成出口，绝不单独构成完成。见 patches/manifest.json#daily-intimacy-completion-criterion-20261207",
+        "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：顶栏「今日剩余谈心次数」整行 OCR 实读为 0（roi [855,15,405,65]、expected 谈心次数\\s*\\|?\\s*0$、only_rec 关闭，目录页与详情页同判据）才走 Daily_Intimacy_End 打标完成。2026-12-08 续修：生产求值实际落在角色详情页，旧紧框 roi 在详情页上是头像缩略图区域、只读出纹理乱码（2026-12-07 生产 31/31），完成闸永不命中；紧框读数字与裸 ^0$ 亦已实证不可靠（角标 0 可误命中），禁用；only_rec 整框直读会把分隔符「|」与 0 并读成「10」，整行判据必须走检测+识别。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号。见 patches/manifest.json#daily-intimacy-exhausted-line-ocr-20261208",
         "recognition": "OCR",
         "roi": [
-            1029,
-            30,
-            24,
-            28
+            855,
+            15,
+            405,
+            65
         ],
-        "expected": "^0",
-        "only_rec": true,
+        "expected": ["谈心次数\\s*\\|?\\s*0$"],
+        "only_rec": false,
         "next": ["Daily_Intimacy_End"],
         "focus": "谈心次数已耗尽"
     },
