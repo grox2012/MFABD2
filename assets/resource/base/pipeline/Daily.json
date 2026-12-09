@@ -258,7 +258,6 @@
         "focus": "GOM.餐馆结算(Tpl)-主界面"
     },
     "Rec_<Daily_Busin_Claim>_Ocr": {
-        "desc": "主页,左侧按钮群-经管1",
         "recognition": "OCR",
         "roi": [
             85,
@@ -267,11 +266,10 @@
             29
         ],
         "expected": [
-            "经营管理"
+            "每日结算"
         ]
     },
     "Rec_<Daily_Busin_Claim>_Tpl": {
-        "desc": "主页,左侧按钮群-经管2。#322 sunyink:原漏green_mask致模板匹配偏低,补green_mask:true",
         "recognition": "TemplateMatch",
         "roi": [
             87,
@@ -280,37 +278,35 @@
             81
         ],
         "template": [
-            "MainBotmBusinGE.png",
-            "MainBotmBusin_F_GE.png"
+            "MainBotmBusinGE.png"
         ],
         "green_mask": true
     },
     "Daily_Busin_SubMenu": {
-        "desc": "确认餐馆子菜单已弹出",
         "recognition": "OCR",
         "roi": [
-            394,
-            119,
-            493,
-            241
+            80,
+            15,
+            400,
+            60
         ],
         "expected": [
-            "餐馆营业额",
-            "立刻前往",
-            "累计奖励"
+            "每日结算"
         ],
-        "timeout": 8000,
+        "timeout": 30000,
         "next": [
-            "[Anchor]MainMenu_GoFishing",
-            "[JumpBack]Daily_GetBusin_SubMenu_Claim",
-            "[JumpBack]Daily_GetBusinRewardBack",
-            "Daily_Busin_Enter"
+            "Daily_Busin_ClaimAll",
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_SettleDone",
+            "[JumpBack]Daily_Busin_SubMenu"
         ],
         "on_error": [
             "Daily_Busin_Hub_Post",
             "Global_Null_Exception"
         ],
-        "focus": "DM.经营子菜单 | Err,如果点多了会回到一级主菜单,用err回去"
+        "focus": "DM.每日结算整页(2026-12-05 整修:旧弹窗形态作废)",
+        "max_hit": 30,
+        "desc": "[每日结算]整页锚+轮询:max_hit 30 自循环等结算动画(进行中钮变停止)走完,timeout 30000(2026-12-07 二段:8000 时首遍页面未稳即 Failed 的实证修复),候选序=ClaimAll>RewardDismiss>SettleDone>自JumpBack;SettleDone 仅首评,完成须经 AnimGuard+SettleConfirm 复评链"
     },
     "Daily_GetBusin_SubMenu_Claim": {
         "desc": "点击'一键获得'一键领取(结合色核)。#322 sunyink:原expected误写'获得/结算/回收'三子按钮,实应识别'一键获得'单按钮(现靠'获得'左侧优先+颜色AND兜底才未出bug);改识别词'键获得'(det易丢'一')。roi底边416致按钮(y≈600)出框恒miss,下延至500",
@@ -734,7 +730,6 @@
         "focus": "GBM.无圣石情况"
     },
     "Daily_Busin_End": {
-        "desc": "餐馆日结的正常出口,三个完成分支(无圣石/无装饰币/装饰币已满)共用。打完标再走原来的返回链。注意Daily_Busin_DecorCoin_Hub的on_error也指向Daily_Busin_Quick_BackPVEPage_Str,那条是异常路径,不经过这里",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MarkComplete",
@@ -744,10 +739,150 @@
         },
         "post_delay": 0,
         "next": [
-            "Daily_Busin_Quick_BackPVEPage_Str",
-            "Global_BackToPve_2#"
+            "Global_BackToQC1"
         ],
         "focus": "GBM.餐馆日结完成,已记录"
+    },
+    "Daily_Busin_ClaimAll": {
+        "desc": "[每日结算]一键进行:And[OCR 一键进行, Sub_Ocr_Enable_Clr 亮色启用检];灰置时识别失败转 SettleDone",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "expected": [
+                    "一键进行"
+                ]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "post_delay": 500,
+        "next": [
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_SubMenu"
+        ],
+        "focus": "GBM.一键进行结算"
+    },
+    "Daily_Busin_RewardDismiss": {
+        "desc": "[每日结算]REWARD 横幅点消:点横幅下方暗区 (200,633)(UI-MAP 2026-12-03 量测,点横幅本体无效)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Reward_Ocr"
+        ],
+        "action": "Click",
+        "target": [
+            200,
+            633
+        ],
+        "post_delay": 500,
+        "focus": "GBM.奖励横幅点消"
+    },
+    "Daily_Busin_SettleDone": {
+        "desc": "[每日结算]完成首评:一键进行钮区灰像素计数>=4000(启用态实测448/已结态约12600,2026-12-05 标定);单命中不算完成——动画停止态灰计数亦越阈(12-06 点后+3.3s 抢先命中实证),须续经 RewardDismiss 尝试与 AnimGuard/SettleConfirm 复评链",
+        "recognition": "ColorMatch",
+        "roi": [
+            873,
+            655,
+            320,
+            40
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            60
+        ],
+        "upper": [
+            180,
+            80,
+            150
+        ],
+        "count": 4000,
+        "next": [
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_AnimGuard",
+            "Daily_Busin_SettleConfirm"
+        ],
+        "focus": "GBM.结算首评(钮灰置,待复评)",
+        "post_delay": 1000
+    },
+    "Daily_Busin_AnimGuard": {
+        "desc": "[每日结算]动画守卫:SettleDone 首评后,钮仍处动画/启用态(OCR 读到「停止」或亮色计数>=1000,启用色调色板同 Sub_Ocr_Enable_Clr;实测启用 11132/已结 0)则回 SubMenu 继续轮询,不许走完成;两腿均未命中才落 SettleConfirm",
+        "recognition": "Or",
+        "any_of": [
+            {
+                "sub_name": "StopText",
+                "recognition": "OCR",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "expected": [
+                    "停止"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1000
+            }
+        ],
+        "next": [
+            "Daily_Busin_SubMenu"
+        ],
+        "focus": "GBM.结算动画进行中(守卫回轮询)"
+    },
+    "Daily_Busin_SettleConfirm": {
+        "recognition": "ColorMatch",
+        "roi": [
+            873,
+            655,
+            320,
+            40
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            60
+        ],
+        "upper": [
+            180,
+            80,
+            150
+        ],
+        "count": 4000,
+        "desc": "[每日结算]完成复评:SettleDone 首评+RewardDismiss 尝试+AnimGuard 未命中之后,新鲜帧复评灰计数>=4000 仍成立才走 End;横幅留置时钮区被覆盖灰计数=0,本节点与首评均不命中,横幅必先经 RewardDismiss 点消",
+        "next": [
+            "Daily_Busin_End"
+        ],
+        "focus": "GBM.结算已完成(复评灰置)"
     },
     "Daily_Busin_StageUp": {
         "desc": "存在亮色按钮,餐厅星星阶段升级",
