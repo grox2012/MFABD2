@@ -599,60 +599,236 @@
       "retire_when": "上游为传送点选链节点自带命中上限，或传送交互改为点后校验状态变化，且实机验证通过。"
     },
     {
-      "id": "season-mamono-excise",
-      "title": "赛季魔兽子段摘除：Event_Mamono_Hub + SeasonEvent_ReMamono_Hub enabled:false，lvdown 加 max_hit 3 保险丝",
-      "kind": "local-custom",
+      "id": "daily-intimacy-failclosed-20261031",
+      "title": "谈心 fail-closed 出口：轮转上限改 100、未轮完时不再打标完成",
+      "kind": "shared-fix",
       "status": "active",
-      "introduced": "2026-10-16",
-      "issue": "https://github.com/grox2012/MFABD2/issues/9",
-      "intent": "赛季活动快速战斗的魔兽子段等级链按带数字等级 UI 的页面设计，狩猎期正式魔兽页（CHALLENGE 页签页）无此 UI：MamonoEnter 四个真出口全灭（Practice 读到「距离结束还剩4天」、lv1_Ck 的 roi 只有 boss 名后缀「(水)」、快速战斗 roi 落在队伍头像行、InMamono 无底部页签），只剩无 max_hit/timeout 的 JumpBack 兜底 Even_MamonoFollowUp_lvdown 反复点空白背景 (851,113)，EM.EM.等级下调 以 6.15s 周期活锁并饿死整个任务队列（2026-10-15、10-16 连续两晚实证，干净重启复卡）。根因为页面状态不符、调参无解。按用户 2026-10-16 裁定摘除：两 Hub（主链+回归链共用同一活锁源）一并 enabled:false，赛季段不再进魔兽页；魔兽战由日常阶段四正式段（战术配置法）承接。lvdown 加 max_hit 3 为保险丝，防 option override 重新放行时再成无上限活锁。依赖分析：赛季任务完成判定（图穷尽→Global_ToHomePage）、通行证与活动计数与魔兽子段零依赖，唯一让渡为脚本侧魔兽参与奖领取（⑮ 已承接）。",
+      "introduced": "2026-10-31",
+      "issue": "https://github.com/sunyink/MFABD2/issues/544",
+      "intent": "2026-10-31 夜谈心段经 AllCapped 出口打标完成、但剩余 2 次且尤里详情页谈心 1/1 可用。根因二：① Turn 上限 6 只计“下一位”点按，起始人 +6 次仅覆盖约 7 人，名册 87 人（DB 实查）远未轮完，原补丁“Turn 达上限意味着全员已轮过一遍”假设不成立；② 出口直通 Daily_Intimacy_End 打标完成，剩余次数 >0 的假完成无法被日报察觉。本修正：Turn 上限 6→100（CkTurn 与 Switch_Turn 双闸同改，防脱节）；CkTurn 出口改走新增 Daily_Intimacy_AllCapped_Unfinished（无 MarkComplete、仅回主界面），剩余次数 >0 时报未完成；原 WRN 文案保留作证据。正常出口（Exhausted 剩余 0 → End 打标）与 Up 判据（Sub_Intimacy_Number + Sub_Intimacy_LV）未动；详情页 1/1 态的判据补强待实例帧实证后另定 roi，不臆测。",
       "files": [
-        "EventBattle.json"
+        "Daily.json"
       ],
       "applied_markers": [
         {
-          "file": "EventBattle.json",
-          "node": "Event_Mamono_Hub",
-          "contains": "\"enabled\": false"
+          "file": "Daily.json",
+          "contains": "\"Daily_Intimacy_AllCapped_Unfinished\": {"
         },
         {
-          "file": "EventBattle.json",
-          "node": "SeasonEvent_ReMamono_Hub",
-          "contains": "\"enabled\": false"
-        },
-        {
-          "file": "EventBattle.json",
-          "node": "Even_MamonoFollowUp_lvdown",
-          "contains": "\"max_hit\": 3"
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_AllCapped_CkTurn",
+          "contains": "\"max\": 100"
         }
       ],
       "edits": [
         {
-          "file": "EventBattle.json",
-          "type": "node_replace",
-          "node": "Event_Mamono_Hub",
-          "count": 1,
-          "anchor": "\"enabled\": true,",
-          "replacement": "\"enabled\": false,"
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 2,
+          "anchor": "Intimacy_Switch_Turn max 6",
+          "replacement": "max 100（CkTurn 与 Switch_Turn 各一处）"
         },
         {
-          "file": "EventBattle.json",
-          "type": "node_replace",
-          "node": "SeasonEvent_ReMamono_Hub",
-          "count": 1,
-          "anchor": "\"enabled\": true,",
-          "replacement": "\"enabled\": false,"
-        },
-        {
-          "file": "EventBattle.json",
+          "file": "Daily.json",
           "type": "replace",
           "count": 1,
-          "anchor": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",",
-          "replacement": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",\n        \"max_hit\": 3,"
+          "anchor": "Daily_Intimacy_AllCapped_CkTurn next",
+          "replacement": "Daily_Intimacy_End → Daily_Intimacy_AllCapped_Unfinished"
+        },
+        {
+          "file": "Daily.json",
+          "type": "insert",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Switch_Set 定义处之前",
+          "replacement": "新增 Daily_Intimacy_AllCapped_Unfinished 节点（无 MarkComplete，next → Global_ToHomePage）"
         }
       ],
-      "verify": "UNVERIFIED（2026-10-16 诊断完成、过督导第一关；2026-11-16 锚点修正：PR 原版 edits 1-2 以 desc 行锚定，实装树因上游已删两 Hub 的 desc 行而 CONFLICT，改 node_replace 以节点内 enabled 行为锚（§6 避开 desc 行），离线自测重跑通过；部署后按 issue #9 的 solo 方案验证：默认全扇出单跑赛季任务自完成、魔兽界面确认打开与 EM.EM.等级下调 grep 双 0、其余子段轨迹同序、回主页、≤10 分钟）。",
-      "retire_when": "上游摘除或重构魔兽子段等级链，或赛季魔兽页恢复数字等级 UI 且子段实机验证通过。"
-    }
+      "verify": "离线结构测试通过（fork 与本机资源双文件，2026-10-31 夜）；实战首验待实例空闲（Solver (a) 与局 2 优先），须走到谈心段且见 Unfinished 出口或正常 Exhausted 出口才算验证。",
+      "retire_when": "上游为谈心段提供全名册轮转完成判定（或剩余次数 >0 时不打标的出口语义），且实机验证通过。"
+    },
+    {
+      "id": "daily-intimacy-greedy-20261103",
+      "title": "谈心贪心扫描修复：翻页交错 + 快速谈心兜底",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-11-03",
+      "issue": "#544",
+      "intent": "根因：Swip 在 CatalogCard next 末位、被 Switch_Turn（Turn<100 恒命中）全程遮蔽而结构上不可达，轮转永不翻页、只覆盖首屏约 6 行，首屏外可谈对象永不可达，Turn 空烧至 100。修复：目录评估次序插入翻页闸（每 6 步下一位触发滑屏，步数与 Turn 预算分离，翻页不复位 Turn，滑不动走 fail-closed）；普通谈心钮静默（Up_MSG 超时）后走快速谈心兜底（快速谈只给基础经验、不进剧情记录），快速钮亦静默则前进。正常完成路径、Exhausted/End、Up 判据、其它任务段未动。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        "Daily_Intimacy_CatalogCard.next 含 Daily_Intimacy_Scroll_Ck",
+        "Daily_Intimacy_Up_MSG.on_error 含 Daily_Intimacy_FastTalk",
+        "Daily_Intimacy_Swip_Page 在位"
+      ],
+      "edits": [
+        "CatalogCard.next：Up 之后、Switch_Turn 之前插入 Scroll_Ck",
+        "Switch_Turn.next：Turn_NextPerson → Scroll_Inc",
+        "Up_MSG：新增 timeout 15000 与 on_error FastTalk",
+        "新增 7 节点：Scroll_Inc、Scroll_Ck、Swip_Page、Scroll_Reset、FastTalk、FastTalk_Ck、FastTalk_Done"
+      ],
+      "verify": [
+        "离线：tools/talkfix_greedy_test.py 全绿（结构 S1-S13 + 逻辑 C1-C10，含全员耗尽+剩余>0→未完成、剩余=0→正常完成；2026-12-07 扩展至 50 项）",
+        "实战首验待补：有剩余次数的日常段、首屏下可谈者翻页命中、普通死钮+快速可用兜底、到底 fail-closed、正常完成路径不受影响"
+      ],
+      "retire_when": "上游谈心段原生支持翻页/快速谈路径且实战验证通过时退役"
+    },
+    {
+      "id": "daily-intimacy-completion-criterion-20261207",
+      "title": "谈心完成判据落字：完成＝剩余次数实读 0（唯一完成闸），池耗尽仅作中间信号",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-07",
+      "issue": "#544",
+      "intent": "2026-12-06 夜现行 live（Daily.json c6d0d5ff）谈心段 Switch_Turn 12 人轮换池全满即经 AllCapped 退出、段被日报当作完成，池外未满成员漏谈、剩余 3 次靠门 C 人工补谈（贝妮卡/布莱德/尤里）才归零。图级审计（S13）确认：live 与 greedy 分支的 MarkComplete 都只在 Daily_Intimacy_End、唯一入边为 Exhausted（亲密度页顶栏剩余次数 OCR 实读 ^0）——判据本身已是实读 0；缺口在发现路径（live 无翻页、池外不可达，见 daily-intimacy-greedy-20261103）与判据未落字（Exhausted 无 desc、CkTurn focus 残留旧文案“走补丁出口打标完成”与行为相反、易误读）。本条目只做判据落字与文案订正：Exhausted 增 desc 明示唯一完成闸与“池耗尽仅中间信号”；CkTurn focus 订正为“未打标完成（fail-closed）”。机器证明见 tools/talkfix_greedy_test.py S12b/S12c/S13 与 C8（live 型根因复现）/C9/C10。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "完成判据"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_AllCapped_CkTurn",
+          "contains": "未打标完成（fail-closed）"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "insert",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted 节点（原无 desc）",
+          "replacement": "新增 desc：完成判据＝剩余次数实读 0（唯一完成闸）；池/页/Set 耗尽仅中间信号"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_AllCapped_CkTurn focus 旧文案“走补丁出口打标完成”",
+          "replacement": "“走补丁出口、未打标完成（fail-closed）”"
+        }
+      ],
+      "verify": "离线：tools/talkfix_greedy_test.py 扩展后全绿（结构 39 + 逻辑 11 = 50 项，输出存 tools/talkfix_greedy_test_output_20261207.txt）；实机验证随 greedy 分支部署段一并进行（部署前以现行 live 帧核对 Exhausted roi [1029,30,24,28] 读数与亲密度页顶栏一致）。 2026-12-08 补记：本条目的 roi/expected 口径已被 daily-intimacy-exhausted-line-ocr-20261208 取代（生产求值落在角色详情页、改整行判据）；「唯一完成闸＝剩余实读 0」的判据语义不变。",
+      "deploy_notes": "部署 failclosed+greedy 到现行 live 时注意：live（c6d0d5ff）Switch_Turn 与 AllCapped_CkTurn 的 max 均为 12（2026-11-20 双闸改值），failclosed 条目 edits 锚点原文为 max 6，部署时按现行值 12 改 100；live Rec_Intimacy_Tpl 已带 threshold 0.8 与 order_by Score（2026-11-21），不在本条目与 greedy 条目 edits 范围，部署时保留不动；live Daily.json 另有 Busin 等后续改动，部署一律走节点级 edits、不整文件覆盖。",
+      "retire_when": "上游谈心段原生提供剩余次数实读完成判定与全名册发现路径，且实机验证通过。"
+    },
+    {
+      "id": "daily-intimacy-exhausted-line-ocr-20261208",
+      "title": "谈心完成闸整行判据：Exhausted 改顶栏整行 OCR（双页面）+ only_rec 关闭",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-08",
+      "issue": "#544",
+      "intent": "2026-12-07 生产首验：翻页发现成立（实谈 24 人次、池外成员被谈），但完成闸 Daily_Intimacy_Exhausted 全程 Succeeded 0 次、段 fail-closed 未打标，门 C 人工补谈约 6 次才归零。根因（maafw 轮转日志 31 次唯一求值全量提取 + 生产帧引擎复算定案）：谈心流程的 CatalogCard 求值实际落在角色详情页（循环经 RedHeart 进详情页、Talk_Out 后仍在详情页），而 Exhausted 的紧框 roi（原 [1029,30,24,28]、2026-12-07 在线修正版 [1135,25,24,28]）是按目录列表页顶栏量定的——在详情页上该位置是角色头像缩略图，31 次求值全为纹理乱码（X/A/福/万/大/K 等，score 0.08–0.59），闸永不命中。详情页与列表页的顶栏计数行位置不同（引擎实测行盒：详情页 [886,33,160,20]、列表页 [1005,28,148,20]），单一紧框无法覆盖两页。修法：roi 改 [855,15,405,65] 整行覆盖两页顶栏行，expected 改整行正则（次数后行尾实读 0）；且 only_rec 必须关闭——only_rec=true 时 OCR 整框单行直读（不做检测），会把分隔符「|」与 0 并读成「10」（2026-12-08 部署中间版帧测试实证），整行判据须走检测+识别。裸 ^0$ 不可用：宽框内顶栏角标「0」可误命中（列表页帧实证）。两位数剩余（10–30）下整行读数以完整数字结尾（如「…次数30」），正则要求次数后直接以 0 结尾、不误命中（S14 正则矩阵覆盖）。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "daily-intimacy-exhausted-line-ocr-20261208"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Exhausted",
+          "contains": "\"only_rec\": false"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted roi（1029,30,24,28 或 1135,25,24,28）",
+          "replacement": "roi [855, 15, 405, 65]（整行覆盖双页面顶栏行）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted expected \"^0\"",
+          "replacement": "expected [\"谈心次数\\\\s*\\\\|?\\\\s*0$\"]（整行行尾实读 0）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted only_rec true",
+          "replacement": "only_rec false（整行判据须走检测+识别）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Exhausted desc",
+          "replacement": "desc 换整行判据口径（保留「完成判据」标记，锚指向本条目）"
+        }
+      ],
+      "verify": "离线：tools/talkfix_greedy_test.py 全绿（59 项，含 S12b 整行判据新口径与 S14 正则行为矩阵 9 项，输出存 tools/talkfix_greedy_test_output_20261208.txt）。帧级：tools/talkfix2_frame_test.py 对 live bundle 求值节点本体——部署前旧节点在详情页剩余 0 生产帧 no-hit（节点级复现生产失败）、列表页 0 帧命中；部署后三帧矩阵全绿（详情页剩余 0 HIT，行盒 [862,33,185,21]；详情页剩余 3 no-hit；列表页剩余 0 HIT，行盒 [1002,28,151,21]）。生产首验：2026-12-08 晚日常批次 C 谈心段，终态按「脚本实谈数/人工补数」单列口径回件。",
+      "deploy_notes": "部署工具 tools/talkfix2b_apply.py（幂等，节点 span 内四字段手术、字节保真）。live 部署前 md5 4e1327d9f6ca68c5d32377009dd90734（roi [1135,25,24,28] 版），部署后 40240dd14bdc603401e6cfd710399f0a；备份 Daily.json.bak-20261208-talkfix2（部署前）与 Daily.json.bak-20261208-talkfix2-mid（整行中间版、only_rec 未关，帧测试 FAIL 版、勿用）。注意：资源树拷贝到异地目录后 OCR 模型加载失败（det/rec 为空、ocrer null），帧测试只能对 live bundle 本体跑；异地拷贝的 no-hit 是假象，勿据此判补丁无效（2026-12-08 实证）。",
+      "retire_when": "上游谈心段原生提供双页面可读的剩余次数完成判定，且实机验证通过。"
+    },
+    {
+          "id": "season-mamono-excise",
+          "title": "赛季魔兽子段摘除：Event_Mamono_Hub + SeasonEvent_ReMamono_Hub enabled:false，lvdown 加 max_hit 3 保险丝",
+          "kind": "local-custom",
+          "status": "active",
+          "introduced": "2026-10-16",
+          "issue": "https://github.com/grox2012/MFABD2/issues/9",
+          "intent": "赛季活动快速战斗的魔兽子段等级链按带数字等级 UI 的页面设计，狩猎期正式魔兽页（CHALLENGE 页签页）无此 UI：MamonoEnter 四个真出口全灭（Practice 读到「距离结束还剩4天」、lv1_Ck 的 roi 只有 boss 名后缀「(水)」、快速战斗 roi 落在队伍头像行、InMamono 无底部页签），只剩无 max_hit/timeout 的 JumpBack 兜底 Even_MamonoFollowUp_lvdown 反复点空白背景 (851,113)，EM.EM.等级下调 以 6.15s 周期活锁并饿死整个任务队列（2026-10-15、10-16 连续两晚实证，干净重启复卡）。根因为页面状态不符、调参无解。按用户 2026-10-16 裁定摘除：两 Hub（主链+回归链共用同一活锁源）一并 enabled:false，赛季段不再进魔兽页；魔兽战由日常阶段四正式段（战术配置法）承接。lvdown 加 max_hit 3 为保险丝，防 option override 重新放行时再成无上限活锁。依赖分析：赛季任务完成判定（图穷尽→Global_ToHomePage）、通行证与活动计数与魔兽子段零依赖，唯一让渡为脚本侧魔兽参与奖领取（⑮ 已承接）。",
+          "files": [
+            "EventBattle.json"
+          ],
+          "applied_markers": [
+            {
+              "file": "EventBattle.json",
+              "node": "Event_Mamono_Hub",
+              "contains": "\"enabled\": false"
+            },
+            {
+              "file": "EventBattle.json",
+              "node": "SeasonEvent_ReMamono_Hub",
+              "contains": "\"enabled\": false"
+            },
+            {
+              "file": "EventBattle.json",
+              "node": "Even_MamonoFollowUp_lvdown",
+              "contains": "\"max_hit\": 3"
+            }
+          ],
+          "edits": [
+            {
+              "file": "EventBattle.json",
+              "type": "node_replace",
+              "node": "Event_Mamono_Hub",
+              "count": 1,
+              "anchor": "\"enabled\": true,",
+              "replacement": "\"enabled\": false,"
+            },
+            {
+              "file": "EventBattle.json",
+              "type": "node_replace",
+              "node": "SeasonEvent_ReMamono_Hub",
+              "count": 1,
+              "anchor": "\"enabled\": true,",
+              "replacement": "\"enabled\": false,"
+            },
+            {
+              "file": "EventBattle.json",
+              "type": "replace",
+              "count": 1,
+              "anchor": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",",
+              "replacement": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",\n        \"max_hit\": 3,"
+            }
+          ],
+          "verify": "UNVERIFIED（2026-10-16 诊断完成、过督导第一关；2026-11-16 锚点修正：PR 原版 edits 1-2 以 desc 行锚定，实装树因上游已删两 Hub 的 desc 行而 CONFLICT，改 node_replace 以节点内 enabled 行为锚（§6 避开 desc 行），离线自测重跑通过；部署后按 issue #9 的 solo 方案验证：默认全扇出单跑赛季任务自完成、魔兽界面确认打开与 EM.EM.等级下调 grep 双 0、其余子段轨迹同序、回主页、≤10 分钟）。",
+          "retire_when": "上游摘除或重构魔兽子段等级链，或赛季魔兽页恢复数字等级 UI 且子段实机验证通过。"
+        }
   ]
 }
