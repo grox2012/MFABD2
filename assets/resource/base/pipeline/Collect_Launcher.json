@@ -186,7 +186,7 @@
         ]
     },
     "Collect_FeatureSwitch_EvenPack": {
-        "enabled": true,
+        "enabled": false,
         "max_hit": 1,
         "anchor": {
             "SmartSwipOut": ""
