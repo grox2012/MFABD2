@@ -959,6 +959,57 @@
       "verify": "离线：tools/talkfix3_test.py 对 staged 与部署后 live 各跑一轮、20 项 ALL PASS（识别 fixtures 复现 Up 28/28 全灭并证 Up_Any 置位后全命中；走位模拟四案：今晚形第二遍谈完 3 人→End、开局 0 即时 Exhausted 退出、无人可谈两遍后 Unfinished 显式失败、混合名册第一遍只谈 LV5）。本登记移植后对 fork 源码 Daily.json 重跑同套 ALL PASS，且与 live 功能差异（desc 剥离口径）为 []。实机验证（登记时未执行）：案一 剩余=0 跑谈心段，首周期 Exhausted.Succeeded→End 打标、段时长 ≪363 秒；案二 剩余>0 且含 LV≥10 对象，第二遍 Up_Any 命中、计数递减至 0 打标。随后续日常/专场验证后回填。",
       "deploy_notes": "部署工具 talkfix3_stage.py（块级文本手术＋断言，工件在 owed-items-20261205）；live 备份 Daily.json.bak-20261208-talkfix3（部署前 md5 40240dd1…）。本条目登记时 fork 源码以节点块级移植自 live 部署件落位（移植脚本逐节点断言与 live 功能一致）。",
       "retire_when": "上游合入同等修复（谈心段在偏好筛选挡尽时能保证归零且失败显式化），且实机验证通过。"
+    },
+    {
+      "id": "eventbattle-frontier-gate-20261208",
+      "title": "赛季前沿门控：快速战斗 MAX 前先跨难度核查前沿，前沿未清不放行烧票、改走逐关推进",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-08",
+      "issue": "https://github.com/grox2012/MFABD2/issues/38",
+      "intent": "2026-12-08 批次 B 实测：普通 15/15 已全通，普通页快速战斗对已通关选中关可用，Event_NormalBattleMAX 一次烧光剩余 3 张挑战票（代币 +720），挑战前沿 13/14/15 一关未打、票终态 0/5。图缺陷：Event_FastNormalBattle→BattleStatus_Enable 路径上没有任何跨难度前沿核查；第四轮补丁删掉的 TabTo_Challenge 绕道边曾是唯一的跨难度核查。修法：Event_FastNormalBattle.next 首位插入 Event_QB_FrontierGate_OnNormal/OnChallenge 两门控——And[TabTo_<另一难度> 页识别, Sub_Event_QB_NotChecked（CheckTag Event_QB_Checked max=1，本 run 未核查）, Anc_Ocr_Enable_Clr（本页快速战斗可用＝本难度全通）]，命中置位核查标记并切往另一难度经 Battle_Start 重入复判：另一页快速战斗不可用→既有 Unable→TabAutoBattle 打前沿（复用已修战后重入链）；可用→两难度皆清才放行 Enable→MAX 回刷。本页前沿未清时门控不命中、走位与原图一致。Enable/Unable/TabTo_*/IsMenu/Confirm/票门/MAX/Touch 十节点逐字未动。已部署 live（EventBattle.json md5 5477fb7a…→8a5a16a8…，节点 126→129）。",
+      "files": [
+        "EventBattle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_FrontierGate_OnNormal",
+          "contains": "eventbattle-frontier-gate-20261208"
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_FastNormalBattle",
+          "contains": "Event_QB_FrontierGate_OnNormal"
+        }
+      ],
+      "edits": [
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_FastNormalBattle",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"Event_Battle_BattleStatus_Enable\",\n            \"Event_Battle_BattleStatus_Unable\"\n        ],",
+          "replacement": "        \"next\": [\n            \"Event_QB_FrontierGate_OnNormal\",\n            \"Event_QB_FrontierGate_OnChallenge\",\n            \"Event_Battle_BattleStatus_Enable\",\n            \"Event_Battle_BattleStatus_Unable\"\n        ],"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_FastNormalBattle",
+          "count": 1,
+          "anchor": "见 RESULT 第四轮\"",
+          "replacement": "见 RESULT 第四轮；2026-12-08 前沿门控修正：该绕道删除使普通页在挑战前沿未清时直接 MAX 烧光挑战票（当晚 3 票烧于已通关普通关、挑战 13 关零推进），next 首位改加 Event_QB_FrontierGate_OnNormal/OnChallenge：本难度快速战斗可用（＝本难度已全通）时先跨难度核查另一难度前沿一次（Event_QB_Checked 标记），前沿未清先打前沿、两难度皆清才许快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Event_FastNormalBattle 节点块之后",
+          "replacement": "依次插入新节点 Sub_Event_QB_NotChecked、Event_QB_FrontierGate_OnNormal、Event_QB_FrontierGate_OnChallenge（定义与 live 部署件一致，各节点 desc 内含本条目锚注 eventbattle-frontier-gate-20261208）"
+        }
+      ],
+      "verify": "离线：tools/eventbattle_frontier_test.py 对 staged 与部署后 live 各跑一轮、11 项 ALL PASS（决策模拟五案：今晚形 3 票全数打 13/14/15 零 BURN、两难度皆清才放行 BURN、普通前沿先就地打、挑战页入场跨查回普通、仅 1 票必花前沿；含不变量断言：任一前沿未清时 BURN 不得触发）。本登记移植后对 fork 源码 EventBattle.json 重跑同套 ALL PASS；与 live 的功能差异仅余 4 个既存他线节点（不在本条目范围）。实跑未验（登记时明示）：2026-12-08 晚挑战票 0/5，无票可验；判据已立——明日票重置后首跑：Gate_OnNormal 命中切挑战页→打 13 关、票 −1 逐关推进、前沿未清时 MAX 不得出现；与终验3 ① 结算识别复验同场合并观察、判据独立。验证结果后续回填。",
+      "retire_when": "上游合入同等前沿门控修复，且实机验证通过。"
     }
   ]
 }
