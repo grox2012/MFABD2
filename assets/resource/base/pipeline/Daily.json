@@ -1269,7 +1269,9 @@
             78,
             167
         ],
-        "template": ["Intimacy_Intnet.png"]
+        "template": ["Intimacy_Intnet.png"],
+        "threshold": 0.8,
+        "order_by": "Score"
     },
     "Daily_Intimacy_Enter": {
         "recognition": "OCR",
