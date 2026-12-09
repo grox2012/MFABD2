@@ -1,0 +1,22 @@
+LV runtime pattern (Lv<10 case override): ^[1-9]$
+PASS fixture: LV fence (Lv<10) rejects every person seen tonight (reproduces Up 28/28 Failed) 
+PASS fixture: base LV pattern (Lv<20档) would have passed them (fence is the override, not OCR) 
+PASS fixture: Number pattern passes tonight's '1/1' reads 
+PASS fixture: Number pattern rejects '0/1' (person out of talks) 
+PASS fixture: Exhausted pattern rejects tonight's constant read '今日剩余谈心次数3' 
+PASS fixture: Exhausted pattern hits '今日剩余谈心次数0' 
+PASS fixture: old Up hits 0 of tonight's talkable persons 
+PASS fixture: new Up_Any hits all of them once Pass2 is set 
+PASS fixture: Up_Any stays closed in pass 1 (Pass2 unset) 
+PASS graph: CatalogCard candidate order (Up before Up_Any before Scroll_Ck) ['Daily_Intimacy_Switch_Set', 'Daily_Intimacy_Exhausted', 'Daily_Intimacy_Up', 'Daily_Intimacy_Up_Any', 'Daily_Intimacy_Scroll_Ck', 'Daily_Intimacy_Switch_Turn', 'Daily_Intimacy_AllCapped_CkSet', 'Daily_Intimacy_Swip']
+PASS graph: budgets cannot pre-empt zeroing (Turn max 1000, Swip_Page max_hit 30) 
+PASS sim A (all LV>=10, 3 talkable): ends at Exhausted/End END
+PASS sim A: all 3 talks done, incl. page-0 person #3 via pass-2 top return [3, 10, 21]
+PASS sim A: pass 2 entered exactly once, no Unfinished 
+PASS sim B (remaining=0): immediate Exhausted exit, zero talks 
+PASS sim C (nobody talkable): explicit fail-closed Unfinished, never End 
+PASS sim C: exactly two roster passes before failing 
+PASS sim D (mixed): completes at End with all 3 talks [2, 10, 21]
+PASS sim D: pass 1 talks ONLY the under-fence person #2 (preference preserved) [2]
+
+RESULT: ALL PASS
