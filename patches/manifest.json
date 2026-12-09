@@ -868,6 +868,97 @@
       ],
       "verify": "settlement_fix_test.py 帧级：旧参数 4 正例全 MISS（缺陷复现），主案 4 正例 HIT、6 负例（含 DEFEAT 屏、魔兽 BATTLE END 屏）全 MISS。生产复验：关账后票 ≥3 挑战锚 solo，判据＝单 run ≥2 次连续推进＋Settlement_Victory Succeeded ≥1＋Egress_Next 有 DONE。",
       "retire_when": "上游合入等效 roi/expected 且已安装发布包自带，并经实机验证。"
+    },
+    {
+      "id": "daily-intimacy-talkfix3-20261208",
+      "title": "谈心两遍制归零：第一遍保留 LV 围栏、第二遍放开围栏续谈；Exhausted 唯一正常退出、两遍未归零显式 fail-closed",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-08",
+      "issue": "https://github.com/grox2012/MFABD2/issues/36",
+      "intent": "2026-12-08 生产首验（整行判据 talkfix2 上线后）：计数行 OCR 28 次全读真值「今日剩余谈心次数3」（读数层已修好），但脚本实谈 0 人次、段以 Succeeded 静默收尾、剩余 3 靠门 C 人工补谈。节点级定案：Daily_Intimacy_Up＝And(Sub_Intimacy_Number, Sub_Intimacy_LV)，Number 通过（「1/1」@0.9994），LV 28/28 被拒——实例选档「Lv<10」（interface default_case）的 pipeline_override 把 Sub_Intimacy_LV 的 expected 收窄为 ^[1-9]$，当晚被评估对象 LV 全为 11/13/15/18/19，围栏（上游偏好筛选）按设计挡尽全员；旧图在名册走完时经 Swip_Page max_hit 3 撞墙、Scroll_Ck 空转约 107 秒后由 HUB 收束，AllCapped fail-closed 出口因 CkTurn 闸（Turn≥100）在步行 24 处先死而结构性不可达，任务仍报 Succeeded。修法：两遍制——第一遍保留 LV 围栏（偏好优先），名册走完仍未归零时 Pass2Gate 置位、复位走位并回滚名册顶部，第二遍以 Up_Any（Number＋Pass2 信号、放开围栏）续谈至归零；Exhausted 保持唯一正常退出（End 唯一入边，断言三关键节点逐字未动）；两遍走完仍未归零走 AllCapped_Unfinished 显式失败；Swip_Page max_hit 3→30、Switch_Turn/AllCapped_CkTurn 预算 100→1000 作后备，防预算先于归零截断。已部署 live（Daily.json md5 40240dd1…→9fb1777f…，节点 103→108）。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Up_Any",
+          "contains": "daily-intimacy-talkfix3-20261208"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Swip_Page",
+          "contains": "\"max_hit\": 30"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "            \"[JumpBack]Daily_Intimacy_Up\",",
+          "replacement": "            \"[JumpBack]Daily_Intimacy_Up\",\n            \"[JumpBack]Daily_Intimacy_Up_Any\","
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Switch_Turn",
+          "count": 1,
+          "anchor": "\"max\": 100",
+          "replacement": "\"max\": 1000"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_AllCapped_CkTurn",
+          "count": 1,
+          "anchor": "\"max\": 100",
+          "replacement": "\"max\": 1000"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Swip_Page",
+          "count": 1,
+          "anchor": "\"max_hit\": 3",
+          "replacement": "\"max_hit\": 30"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Swip_Page",
+          "count": 1,
+          "anchor": "\"on_error\": [\"Daily_Intimacy_AllCapped_Unfinished\"]",
+          "replacement": "\"on_error\": [\"Daily_Intimacy_Pass2Gate\", \"Daily_Intimacy_AllCapped_Unfinished\"]"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Swip_Page",
+          "count": 1,
+          "anchor": "daily-intimacy-greedy-20261103\"",
+          "replacement": "daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208\""
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Turn_NextPerson",
+          "count": 1,
+          "anchor": "        \"focus\": \"下一位谈心对象\"\n    }",
+          "replacement": "        \"focus\": \"下一位谈心对象\",\n        \"on_error\": [\"Daily_Intimacy_Pass2Gate\", \"Daily_Intimacy_AllCapped_Unfinished\"]\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Up 节点块之后",
+          "replacement": "依次插入新节点 Sub_Intimacy_Pass2、Daily_Intimacy_Up_Any、Daily_Intimacy_Pass2Gate、Daily_Intimacy_Pass2Reset、Daily_Intimacy_Pass2_Top（定义与 live 部署件一致，各节点 desc 内含本条目锚注 daily-intimacy-talkfix3-20261208）"
+        }
+      ],
+      "verify": "离线：tools/talkfix3_test.py 对 staged 与部署后 live 各跑一轮、20 项 ALL PASS（识别 fixtures 复现 Up 28/28 全灭并证 Up_Any 置位后全命中；走位模拟四案：今晚形第二遍谈完 3 人→End、开局 0 即时 Exhausted 退出、无人可谈两遍后 Unfinished 显式失败、混合名册第一遍只谈 LV5）。本登记移植后对 fork 源码 Daily.json 重跑同套 ALL PASS，且与 live 功能差异（desc 剥离口径）为 []。实机验证（登记时未执行）：案一 剩余=0 跑谈心段，首周期 Exhausted.Succeeded→End 打标、段时长 ≪363 秒；案二 剩余>0 且含 LV≥10 对象，第二遍 Up_Any 命中、计数递减至 0 打标。随后续日常/专场验证后回填。",
+      "deploy_notes": "部署工具 talkfix3_stage.py（块级文本手术＋断言，工件在 owed-items-20261205）；live 备份 Daily.json.bak-20261208-talkfix3（部署前 md5 40240dd1…）。本条目登记时 fork 源码以节点块级移植自 live 部署件落位（移植脚本逐节点断言与 live 功能一致）。",
+      "retire_when": "上游合入同等修复（谈心段在偏好筛选挡尽时能保证归零且失败显式化），且实机验证通过。"
     }
   ]
 }

@@ -1329,7 +1329,6 @@
         ]
     },
     "Daily_Intimacy_CatalogCard": {
-        "desc": "在亲密度目录卡中",
         "recognition": "OCR",
         "roi": [
             218,
@@ -1343,6 +1342,7 @@
             "[JumpBack]Daily_Intimacy_Switch_Set",
             "Daily_Intimacy_Exhausted",
             "[JumpBack]Daily_Intimacy_Up",
+            "[JumpBack]Daily_Intimacy_Up_Any",
             "Daily_Intimacy_Scroll_Ck",
             "[JumpBack]Daily_Intimacy_Switch_Turn",
             "Daily_Intimacy_AllCapped_CkSet",
@@ -1369,7 +1369,7 @@
         "custom_recognition": "CheckTag",
         "custom_recognition_param": {
             "tag": "Intimacy_Switch_Turn",
-            "max": 100
+            "max": 1000
         },
         "inverse": true,
         "next": [
@@ -1404,7 +1404,7 @@
         "custom_recognition": "CheckTag",
         "custom_recognition_param": {
             "tag": "Intimacy_Switch_Turn",
-            "max": 100
+            "max": 1000
         },
         "action": "Custom",
         "custom_action": "UpdateTag",
@@ -1412,7 +1412,9 @@
             "tag": "Intimacy_Switch_Turn",
             "value": 1
         },
-        "next": ["Daily_Intimacy_Scroll_Inc"]
+        "next": [
+            "Daily_Intimacy_Scroll_Inc"
+        ]
     },
     "Daily_Intimacy_Set_FirstPerson": {
         "desc": "设定第一位人员左边",
@@ -1457,6 +1459,116 @@
             "Daily_Intimacy_Up"
         ],
         "focus": "可以谈心-开始"
+    },
+    "Sub_Intimacy_Pass2": {
+        "desc": "[本地补丁] 谈心第二遍信号：Intimacy_Pass2 已置位（名册已完整走完一遍且剩余>0）时成立，放行放开等级围栏的谈心入口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Pass2",
+            "max": 1
+        },
+        "inverse": true
+    },
+    "Daily_Intimacy_Up_Any": {
+        "desc": "[本地补丁] 谈心第二遍入口：放开亲密度等级围栏，仅以『该对象仍有可谈次数』(Sub_Intimacy_Number) 判定可谈，确保剩余次数能谈到归零；第一遍仍走带围栏的 Daily_Intimacy_Up。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "And",
+        "all_of": [
+            "Sub_Intimacy_Number",
+            "Sub_Intimacy_Pass2"
+        ],
+        "action": "Click",
+        "target_offset": [
+            -10,
+            0,
+            0,
+            0
+        ],
+        "post_delay": 1000,
+        "next": [
+            "Daily_Intimacy_Up_MSG",
+            "Daily_Intimacy_Up_Any"
+        ],
+        "focus": "可以谈心-开始（第二遍放开围栏）"
+    },
+    "Daily_Intimacy_Pass2Gate": {
+        "desc": "[本地补丁] 谈心第二遍闸门：名册走完一遍（翻页滑不动/无下一位）且未归零时进入第二遍——置位 Intimacy_Pass2 并复位走位；第二遍再走完仍未归零时本闸识别失败、经 on_error 走 fail-closed 未完成出口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Pass2",
+            "max": 1
+        },
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Pass2",
+            "value": 1
+        },
+        "next": [
+            "Daily_Intimacy_Pass2Reset"
+        ],
+        "on_error": [
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ]
+    },
+    "Daily_Intimacy_Pass2Reset": {
+        "desc": "[本地补丁] 谈心第二遍复位：复位首位闸/轮换计数/翻页步数，第二遍自名册顶部重新走位。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "action": "Custom",
+        "custom_action": "ResetTag",
+        "custom_action_param": {
+            "tags": [
+                "Intimacy_Switch_Set",
+                "Intimacy_Switch_Turn",
+                "Intimacy_Scroll_Step"
+            ]
+        },
+        "next": [
+            "Daily_Intimacy_Pass2_Top"
+        ]
+    },
+    "Daily_Intimacy_Pass2_Top": {
+        "desc": "[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "max_hit": 4,
+        "recognition": "OCR",
+        "roi": [
+            85,
+            591,
+            92,
+            88
+        ],
+        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "action": "Custom",
+        "custom_action": "SmartSwipe",
+        "custom_action_param": {
+            "proxy_node": "Custom_Proxy_Swipe",
+            "action": "Swipe",
+            "begin": [
+                129,
+                188,
+                1,
+                1
+            ],
+            "end": [
+                129,
+                615,
+                1,
+                1
+            ],
+            "detect_roi": [
+                116,
+                612,
+                26,
+                25
+            ],
+            "duration": 800,
+            "end_hold": 1000,
+            "settle_delay": 500,
+            "retry_times": 2,
+            "threshold": 5.0
+        },
+        "next": ["Daily_Intimacy_Pass2_Top", "Daily_Intimacy_CatalogCard"],
+        "on_error": ["Daily_Intimacy_CatalogCard"]
     },
     "Sub_Intimacy_Number": {
         "desc": "谈心存在空余次数",
@@ -1554,7 +1666,6 @@
         "focus": "一轮谈心结束"
     },
     "Daily_Intimacy_Turn_NextPerson": {
-        "desc": "下一位谈心对象",
         "recognition": "ColorMatch",
         "roi": "[Anchor]SetBox",
         "roi_offset": [
@@ -1577,7 +1688,8 @@
         "target": "[Anchor]SetBox",
         "anchor": "SetBox",
         "post_delay": 3000,
-        "focus": "下一位谈心对象"
+        "focus": "下一位谈心对象",
+        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
     },
     "Daily_Intimacy_Exhausted": {
         "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：顶栏「今日剩余谈心次数」整行 OCR 实读为 0（roi [855,15,405,65]、expected 谈心次数\\s*\\|?\\s*0$、only_rec 关闭，目录页与详情页同判据）才走 Daily_Intimacy_End 打标完成。2026-12-08 续修：生产求值实际落在角色详情页，旧紧框 roi 在详情页上是头像缩略图区域、只读出纹理乱码（2026-12-07 生产 31/31），完成闸永不命中；紧框读数字与裸 ^0$ 亦已实证不可靠（角标 0 可误命中），禁用；only_rec 整框直读会把分隔符「|」与 0 并读成「10」，整行判据必须走检测+识别。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号。见 patches/manifest.json#daily-intimacy-exhausted-line-ocr-20261208",
@@ -1744,8 +1856,8 @@
         "on_error": ["Daily_Intimacy_Switch_Turn"]
     },
     "Daily_Intimacy_Swip_Page": {
-        "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103",
-        "max_hit": 3,
+        "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "max_hit": 30,
         "recognition": "OCR",
         "roi": [
             85,
@@ -1784,6 +1896,6 @@
             "threshold": 5.0
         },
         "next": ["Daily_Intimacy_Scroll_Reset"],
-        "on_error": ["Daily_Intimacy_AllCapped_Unfinished"]
+        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
     }
 }
