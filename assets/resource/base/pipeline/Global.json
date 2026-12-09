@@ -108,6 +108,7 @@
         "end_hold": 500,
         "duration": 600,
         "timeout": 5000,
+        "max_hit": 10,
         "next": [
             "Global_QuickCart_SwipTo_2P_Enter",
             "Global_QuickCart_SwipTo_2P"
