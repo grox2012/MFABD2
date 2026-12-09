@@ -829,6 +829,45 @@
           ],
           "verify": "UNVERIFIED（2026-10-16 诊断完成、过督导第一关；2026-11-16 锚点修正：PR 原版 edits 1-2 以 desc 行锚定，实装树因上游已删两 Hub 的 desc 行而 CONFLICT，改 node_replace 以节点内 enabled 行为锚（§6 避开 desc 行），离线自测重跑通过；部署后按 issue #9 的 solo 方案验证：默认全扇出单跑赛季任务自完成、魔兽界面确认打开与 EM.EM.等级下调 grep 双 0、其余子段轨迹同序、回主页、≤10 分钟）。",
           "retire_when": "上游摘除或重构魔兽子段等级链，或赛季魔兽页恢复数字等级 UI 且子段实机验证通过。"
+        },
+    {
+      "id": "settlement-victory-roi",
+      "title": "AutoBattle_Settlement_Victory roi [847,26,134,63]→[820,16,205,77]、expected 加 VICTOR",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-08",
+      "issue": "https://github.com/grox2012/MFABD2/issues/28",
+      "intent": "战后结算识别 roi 几何裁字：VICTORY 横幅全字框实测 [835,22,173,65]，节点 roi 左裁 12px、右裁 27px，末字母 Y 恒在框外，定格只读 VICTOR @0.9999，expected [VICTORY] 结构性永不命中，战后 Egress/重入复判链断裂（终验3 挑战锚 2026-12-08 两 run 确定性复现）。修复：roi 扩为两量测框并集带边距 [820,16,205,77]，expected 加 VICTOR 容忍裁尾读与动画中间态。已部署 live（AutoBattle.json md5 917f5d0b…）；帧级回归全绿；生产复验待执行，通过前终验3 ① 维持 FAIL。",
+      "files": [
+        "AutoBattle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "AutoBattle.json",
+          "node": "AutoBattle_Settlement_Victory",
+          "contains": "820,\n            16,\n            205,\n            77"
         }
+      ],
+      "edits": [
+        {
+          "file": "AutoBattle.json",
+          "type": "node_replace",
+          "node": "AutoBattle_Settlement_Victory",
+          "count": 1,
+          "anchor": "\"roi\": [\n            847,\n            26,\n            134,\n            63\n        ]",
+          "replacement": "\"roi\": [\n            820,\n            16,\n            205,\n            77\n        ]"
+        },
+        {
+          "file": "AutoBattle.json",
+          "type": "node_replace",
+          "node": "AutoBattle_Settlement_Victory",
+          "count": 1,
+          "anchor": "\"expected\": [\"VICTORY\"]",
+          "replacement": "\"expected\": [\"VICTORY\", \"VICTOR\"]"
+        }
+      ],
+      "verify": "settlement_fix_test.py 帧级：旧参数 4 正例全 MISS（缺陷复现），主案 4 正例 HIT、6 负例（含 DEFEAT 屏、魔兽 BATTLE END 屏）全 MISS。生产复验：关账后票 ≥3 挑战锚 solo，判据＝单 run ≥2 次连续推进＋Settlement_Victory Succeeded ≥1＋Egress_Next 有 DONE。",
+      "retire_when": "上游合入等效 roi/expected 且已安装发布包自带，并经实机验证。"
+    }
   ]
 }

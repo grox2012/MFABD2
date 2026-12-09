@@ -140,12 +140,12 @@
     "AutoBattle_Settlement_Victory": {
         "recognition": "OCR",
         "roi": [
-            847,
-            26,
-            134,
-            63
+            820,
+            16,
+            205,
+            77
         ],
-        "expected": ["VICTORY"],
+        "expected": ["VICTORY", "VICTOR"],
         "only_rec": true,
         "next": [
             "AutoBattle_Egress_Next",
