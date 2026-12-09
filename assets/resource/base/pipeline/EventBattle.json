@@ -361,7 +361,6 @@
         ]
     },
     "Event_FastNormalBattle": {
-        "desc": "识别并点击子菜单快速战斗",
         "recognition": "OCR",
         "roi": [
             143,
@@ -375,11 +374,60 @@
         "anchor": "Ocr_clr",
         "timeout": 4000,
         "next": [
-            "SeasonEvent_TabTo_Challenge",
+            "Event_QB_FrontierGate_OnNormal",
+            "Event_QB_FrontierGate_OnChallenge",
             "Event_Battle_BattleStatus_Enable",
             "Event_Battle_BattleStatus_Unable"
         ],
-        "focus": "EM.活动.快速战斗"
+        "focus": "EM.活动.快速战斗",
+        "desc": "[本地补丁] 删除 next 首位 TabTo_Challenge 绕道边:普通页有快速战斗时先就地判可用性(可用=已通关关回刷,不可用=前锋常规战斗),不再绕道挑战。见 RESULT 第四轮；2026-12-08 前沿门控修正：该绕道删除使普通页在挑战前沿未清时直接 MAX 烧光挑战票（当晚 3 票烧于已通关普通关、挑战 13 关零推进），next 首位改加 Event_QB_FrontierGate_OnNormal/OnChallenge：本难度快速战斗可用（＝本难度已全通）时先跨难度核查另一难度前沿一次（Event_QB_Checked 标记），前沿未清先打前沿、两难度皆清才许快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208"
+    },
+    "Sub_Event_QB_NotChecked": {
+        "desc": "[本地补丁] 前沿核查标记未置位（本 run 尚未跨难度核查过前沿）时成立。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_Checked",
+            "max": 1
+        }
+    },
+    "Event_QB_FrontierGate_OnNormal": {
+        "desc": "[本地补丁] 前沿门控（普通页）：普通页快速战斗可用＝普通已全通，但挑战前沿可能未清——置位核查标记并切往挑战页复判；挑战页快速战斗不可用则走常规战斗打前沿，可用（两难度皆清）才放行快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_TabTo_Challenge",
+            "Sub_Event_QB_NotChecked",
+            "Anc_Ocr_Enable_Clr"
+        ],
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Event_QB_Checked",
+            "value": 1
+        },
+        "next": [
+            "SeasonEvent_TabTo_Challenge"
+        ],
+        "focus": "EM.活动.前沿门控:普通已清,先核查挑战前沿"
+    },
+    "Event_QB_FrontierGate_OnChallenge": {
+        "desc": "[本地补丁] 前沿门控（挑战页）：挑战页快速战斗可用＝挑战已全通，但普通前沿可能未清——置位核查标记并切往普通页复判；普通页快速战斗不可用则走常规战斗打前沿，可用（两难度皆清）才放行快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_TabTo_Nomarl",
+            "Sub_Event_QB_NotChecked",
+            "Anc_Ocr_Enable_Clr"
+        ],
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Event_QB_Checked",
+            "value": 1
+        },
+        "next": [
+            "SeasonEvent_TabTo_Nomarl"
+        ],
+        "focus": "EM.活动.前沿门控:挑战已清,先核查普通前沿"
     },
     "Event_Battle_BattleStatus_Unable_Except": {
         "desc": "当前无快速战斗,需要获取手动战斗区域,然后判定颜色",

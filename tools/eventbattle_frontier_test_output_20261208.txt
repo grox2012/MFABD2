@@ -1,0 +1,13 @@
+PASS graph: gates precede Enable/Unable in FastNormalBattle.next 
+PASS graph: gate requires page-id + not-checked + quick-battle-enabled 
+PASS graph: Enable still leads to the quick-battle submenu (burn path intact for the all-clear case) 
+PASS graph: Unable still leads to the frontier-fight module 
+PASS sim A (tonight): no MAX burn at all ['DIVERT_N2C', 'FIGHT_C', 'FIGHT_C', 'FIGHT_C']
+PASS sim A: diverted once, then all 3 tickets spent fighting challenge 13/14/15 ['DIVERT_N2C', 'FIGHT_C', 'FIGHT_C', 'FIGHT_C']
+PASS sim A: challenge frontier fully cleared, exit on empty tickets 
+PASS sim B (both clear): exactly one cross-check divert, then burn allowed ['DIVERT_N2C', 'BURN_MAX']
+PASS sim C (normal frontier): frontier fought first (no divert while unable), burn only after both clear ['FIGHT_N', 'FIGHT_N', 'DIVERT_N2C', 'BURN_MAX']
+PASS sim D (challenge entry): diverted to normal, frontier fought, then burn ['DIVERT_C2N', 'FIGHT_N', 'BURN_MAX']
+PASS sim E (1 ticket): spent on the frontier, not on a burn ['DIVERT_N2C', 'FIGHT_C']
+
+RESULT: ALL PASS
