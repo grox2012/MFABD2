@@ -223,7 +223,6 @@
         "focus": "EM.活动.难度:挑战"
     },
     "SeasonEvent_EnterlBattle_Confirm": {
-        "desc": "确认已进入普通或挑战战斗页，再判断战斗次数；仅复用标题识别，不执行难度切换。",
         "recognition": "Or",
         "any_of": [
             "SeasonEvent_TabTo_Nomarl",
@@ -233,6 +232,8 @@
         "post_delay": 0,
         "timeout": 10000,
         "next": [
+            "ChallengeTicket_Positive",
+            "ChallengeTicket_Empty",
             "SeasonEvent_Battle_Recon_AP_Full",
             "SeasonEvent_Battle_Recon_AP_Empty",
             "[JumpBack]Global_WaitingForLoading"
@@ -240,6 +241,41 @@
         "on_error": [
             "Event_Battle_IsMenu"
         ]
+    },
+    "ChallengeTicket_Positive": {
+        "recognition": "OCR",
+        "roi": [
+            1141,
+            31,
+            35,
+            20
+        ],
+        "expected": [
+            "(?<!\\d)[1-5]\\s*[/:：|\\-~]\\s*5(?!\\d)"
+        ],
+        "only_rec": true,
+        "next": [
+            "Event_Battle_IsMenu"
+        ],
+        "focus": "挑战票有余,继续循环"
+    },
+    "ChallengeTicket_Empty": {
+        "recognition": "OCR",
+        "roi": [
+            1141,
+            31,
+            35,
+            20
+        ],
+        "expected": [
+            "(?<!\\d)0\\s*[/:：|\\-~]\\s*5(?!\\d)"
+        ],
+        "only_rec": true,
+        "next": [
+            "SeasonEvent_Main_Return",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "focus": "挑战票为空,复位赛季界面后,模块退出"
     },
     "SeasonEvent_Battle_Recon_AP_Full": {
         "desc": "判断AP为:满",
