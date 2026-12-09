@@ -773,6 +773,62 @@
       "verify": "离线：tools/talkfix_greedy_test.py 全绿（59 项，含 S12b 整行判据新口径与 S14 正则行为矩阵 9 项，输出存 tools/talkfix_greedy_test_output_20261208.txt）。帧级：tools/talkfix2_frame_test.py 对 live bundle 求值节点本体——部署前旧节点在详情页剩余 0 生产帧 no-hit（节点级复现生产失败）、列表页 0 帧命中；部署后三帧矩阵全绿（详情页剩余 0 HIT，行盒 [862,33,185,21]；详情页剩余 3 no-hit；列表页剩余 0 HIT，行盒 [1002,28,151,21]）。生产首验：2026-12-08 晚日常批次 C 谈心段，终态按「脚本实谈数/人工补数」单列口径回件。",
       "deploy_notes": "部署工具 tools/talkfix2b_apply.py（幂等，节点 span 内四字段手术、字节保真）。live 部署前 md5 4e1327d9f6ca68c5d32377009dd90734（roi [1135,25,24,28] 版），部署后 40240dd14bdc603401e6cfd710399f0a；备份 Daily.json.bak-20261208-talkfix2（部署前）与 Daily.json.bak-20261208-talkfix2-mid（整行中间版、only_rec 未关，帧测试 FAIL 版、勿用）。注意：资源树拷贝到异地目录后 OCR 模型加载失败（det/rec 为空、ocrer null），帧测试只能对 live bundle 本体跑；异地拷贝的 no-hit 是假象，勿据此判补丁无效（2026-12-08 实证）。",
       "retire_when": "上游谈心段原生提供双页面可读的剩余次数完成判定，且实机验证通过。"
-    }
+    },
+    {
+          "id": "season-mamono-excise",
+          "title": "赛季魔兽子段摘除：Event_Mamono_Hub + SeasonEvent_ReMamono_Hub enabled:false，lvdown 加 max_hit 3 保险丝",
+          "kind": "local-custom",
+          "status": "active",
+          "introduced": "2026-10-16",
+          "issue": "https://github.com/grox2012/MFABD2/issues/9",
+          "intent": "赛季活动快速战斗的魔兽子段等级链按带数字等级 UI 的页面设计，狩猎期正式魔兽页（CHALLENGE 页签页）无此 UI：MamonoEnter 四个真出口全灭（Practice 读到「距离结束还剩4天」、lv1_Ck 的 roi 只有 boss 名后缀「(水)」、快速战斗 roi 落在队伍头像行、InMamono 无底部页签），只剩无 max_hit/timeout 的 JumpBack 兜底 Even_MamonoFollowUp_lvdown 反复点空白背景 (851,113)，EM.EM.等级下调 以 6.15s 周期活锁并饿死整个任务队列（2026-10-15、10-16 连续两晚实证，干净重启复卡）。根因为页面状态不符、调参无解。按用户 2026-10-16 裁定摘除：两 Hub（主链+回归链共用同一活锁源）一并 enabled:false，赛季段不再进魔兽页；魔兽战由日常阶段四正式段（战术配置法）承接。lvdown 加 max_hit 3 为保险丝，防 option override 重新放行时再成无上限活锁。依赖分析：赛季任务完成判定（图穷尽→Global_ToHomePage）、通行证与活动计数与魔兽子段零依赖，唯一让渡为脚本侧魔兽参与奖领取（⑮ 已承接）。",
+          "files": [
+            "EventBattle.json"
+          ],
+          "applied_markers": [
+            {
+              "file": "EventBattle.json",
+              "node": "Event_Mamono_Hub",
+              "contains": "\"enabled\": false"
+            },
+            {
+              "file": "EventBattle.json",
+              "node": "SeasonEvent_ReMamono_Hub",
+              "contains": "\"enabled\": false"
+            },
+            {
+              "file": "EventBattle.json",
+              "node": "Even_MamonoFollowUp_lvdown",
+              "contains": "\"max_hit\": 3"
+            }
+          ],
+          "edits": [
+            {
+              "file": "EventBattle.json",
+              "type": "node_replace",
+              "node": "Event_Mamono_Hub",
+              "count": 1,
+              "anchor": "\"enabled\": true,",
+              "replacement": "\"enabled\": false,"
+            },
+            {
+              "file": "EventBattle.json",
+              "type": "node_replace",
+              "node": "SeasonEvent_ReMamono_Hub",
+              "count": 1,
+              "anchor": "\"enabled\": true,",
+              "replacement": "\"enabled\": false,"
+            },
+            {
+              "file": "EventBattle.json",
+              "type": "replace",
+              "count": 1,
+              "anchor": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",",
+              "replacement": "            \"Even_MamonoFollowUp_MamonoEnter\"\n        ],\n        \"action\": \"Click\",\n        \"max_hit\": 3,"
+            }
+          ],
+          "verify": "UNVERIFIED（2026-10-16 诊断完成、过督导第一关；2026-11-16 锚点修正：PR 原版 edits 1-2 以 desc 行锚定，实装树因上游已删两 Hub 的 desc 行而 CONFLICT，改 node_replace 以节点内 enabled 行为锚（§6 避开 desc 行），离线自测重跑通过；部署后按 issue #9 的 solo 方案验证：默认全扇出单跑赛季任务自完成、魔兽界面确认打开与 EM.EM.等级下调 grep 双 0、其余子段轨迹同序、回主页、≤10 分钟）。",
+          "retire_when": "上游摘除或重构魔兽子段等级链，或赛季魔兽页恢复数字等级 UI 且子段实机验证通过。"
+        }
   ]
 }

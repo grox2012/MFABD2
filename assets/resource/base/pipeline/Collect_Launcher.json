@@ -378,7 +378,7 @@
             63
         ],
         "expected": [
-            "生活玩法游戏卡"
+            "生活玩法"
         ],
         "action": "Click",
         "post_delay": 500,
@@ -881,7 +881,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             0,
-            580,
+            548,
             197,
             114
         ],
@@ -924,7 +924,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             119,
-            580,
+            548,
             230,
             114
         ],
@@ -966,7 +966,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             262,
-            580,
+            548,
             232,
             114
         ],
@@ -1007,7 +1007,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             406,
-            580,
+            548,
             233,
             114
         ],
@@ -1047,7 +1047,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             552,
-            580,
+            548,
             228,
             114
         ],
@@ -1086,7 +1086,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             697,
-            580,
+            548,
             230,
             114
         ],
@@ -1124,7 +1124,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             841,
-            580,
+            548,
             229,
             114
         ],
@@ -1161,7 +1161,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             985,
-            580,
+            548,
             228,
             114
         ],
@@ -1194,7 +1194,7 @@
         "recognition": "TemplateMatch",
         "roi": [
             1136,
-            580,
+            548,
             143,
             114
         ],
