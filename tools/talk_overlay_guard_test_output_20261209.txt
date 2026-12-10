@@ -1,0 +1,27 @@
+PASS fixture: guard pattern hits overlay title read '查看台词' 
+PASS fixture: guard pattern misses every normal-talk text sample 
+PASS pixel: guard roi covers title glyph bbox roi=[90, 18, 180, 58] title=(106, 29, 133, 34)
+PASS pixel: guard target covers X glyph bbox target=[1146, 23, 36, 36] x=(1154, 31, 21, 21)
+PASS pixel: guard target centre == X glyph centre (within 1px) 
+PASS pixel: live frame re-measure X bbox matches constants (np.int64(1731), np.int64(46), np.int64(1762), np.int64(78))
+PASS graph: Talk_Enter candidate order (guard second, rest unchanged) ['[JumpBack]PVP_PVPMes2', '[JumpBack]Daily_Intimacy_LinesOverlay', 'Daily_Intimacy_Talk_Out', '[JumpBack]Daily_Intimacy_TalkSkip', '[JumpBack]Daily_Intimacy_TalkSkip_Ck', '[JumpBack]Daily_Intimacy_TalkBox']
+PASS graph: guard is OCR + Click on fixed target, post_delay 1000 
+PASS graph: guard max_hit == 5 (bounded, production fix took 1 click) 
+PASS graph: TalkBox max_hit == 300 (~10x tonight legit full-segment ~25-30) 
+PASS graph: node count 109 (108 + guard) 109
+PASS sim A: overlay present -> TALK_DONE TALK_DONE
+PASS sim A: guard fired exactly once 1
+PASS sim A: talk completed its lines via TalkBox 3
+PASS sim A: bounded cycles 5
+PASS sim B: normal talk -> TALK_DONE TALK_DONE
+PASS sim B: guard never fired 0
+PASS sim B: all lines via TalkBox 5
+PASS sim C: frozen text, no overlay -> FAIL_CLOSED (no live-lock) FAIL_CLOSED
+PASS sim C: TalkBox stopped exactly at budget 300
+PASS sim C: cycles bounded << tonight incident (~4000 spins) 301
+PASS sim C: guard never fired without overlay 0
+PASS sim D: stubborn overlay -> FAIL_CLOSED FAIL_CLOSED
+PASS sim D: guard stopped exactly at its cap 5
+PASS sim D: TalkBox budget backstopped the exit 300
+
+RESULT: ALL PASS
