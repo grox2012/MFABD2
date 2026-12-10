@@ -336,7 +336,9 @@
     "Event_Battle_BattleStatus_Enable": {
         "recognition": "And",
         "all_of": [
-            "Anc_Ocr_Enable_Clr"
+            "Anc_Ocr_Enable_Clr",
+            "Sub_Event_QB_NormalConfirmed",
+            "Sub_Event_QB_ChallengeConfirmed"
         ],
         "action": "Click",
         "post_delay": 1000,
@@ -374,60 +376,187 @@
         "anchor": "Ocr_clr",
         "timeout": 4000,
         "next": [
+            "Event_QB_Confirm_OnNormal",
+            "Event_QB_Confirm_OnChallenge",
             "Event_QB_FrontierGate_OnNormal",
             "Event_QB_FrontierGate_OnChallenge",
             "Event_Battle_BattleStatus_Enable",
             "Event_Battle_BattleStatus_Unable"
         ],
         "focus": "EM.活动.快速战斗",
-        "desc": "[本地补丁] 删除 next 首位 TabTo_Challenge 绕道边:普通页有快速战斗时先就地判可用性(可用=已通关关回刷,不可用=前锋常规战斗),不再绕道挑战。见 RESULT 第四轮；2026-12-08 前沿门控修正：该绕道删除使普通页在挑战前沿未清时直接 MAX 烧光挑战票（当晚 3 票烧于已通关普通关、挑战 13 关零推进），next 首位改加 Event_QB_FrontierGate_OnNormal/OnChallenge：本难度快速战斗可用（＝本难度已全通）时先跨难度核查另一难度前沿一次（Event_QB_Checked 标记），前沿未清先打前沿、两难度皆清才许快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208"
-    },
-    "Sub_Event_QB_NotChecked": {
-        "desc": "[本地补丁] 前沿核查标记未置位（本 run 尚未跨难度核查过前沿）时成立。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
-        "recognition": "Custom",
-        "custom_recognition": "CheckTag",
-        "custom_recognition_param": {
-            "tag": "Event_QB_Checked",
-            "max": 1
-        }
+        "desc": "[本地补丁] 删除 next 首位 TabTo_Challenge 绕道边:普通页有快速战斗时先就地判可用性(可用=已通关关回刷,不可用=前锋常规战斗),不再绕道挑战。见 RESULT 第四轮；2026-12-08 前沿门控修正：该绕道删除使普通页在挑战前沿未清时直接 MAX 烧光挑战票（当晚 3 票烧于已通关普通关、挑战 13 关零推进），next 首位改加 Event_QB_FrontierGate_OnNormal/OnChallenge：本难度快速战斗可用（＝本难度已全通）时先跨难度核查另一难度前沿一次（Event_QB_Checked 标记），前沿未清先打前沿、两难度皆清才许快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208；2026-12-09 前沿门控 v2：v1 一次性闩（Event_QB_Checked）封顶后次轮回落 MAX 二度烧票（12-09 17:46:33 封顶拦截、17:46:36 MAX 仍触发、挑战 13 未清），改双难度分别确认（Confirm 节点）＋可重复重定向（门控专用切页节点、DivertCount 兜底）＋Enable 双确认守卫，任一前沿未清时 MAX 结构性不可达。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209"
     },
     "Event_QB_FrontierGate_OnNormal": {
-        "desc": "[本地补丁] 前沿门控（普通页）：普通页快速战斗可用＝普通已全通，但挑战前沿可能未清——置位核查标记并切往挑战页复判；挑战页快速战斗不可用则走常规战斗打前沿，可用（两难度皆清）才放行快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
+        "desc": "[本地补丁] 前沿门控 v2（普通页）：本页已确认已清、另一难度前沿未确认——经门控专用切页节点切往另一难度复判（可重复，重定向计数 Event_QB_DivertCount max=6 兜底）；v1 的一次性闩 Event_QB_Checked 已废除。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
         "recognition": "And",
         "all_of": [
             "SeasonEvent_TabTo_Challenge",
-            "Sub_Event_QB_NotChecked",
-            "Anc_Ocr_Enable_Clr"
+            "Sub_Event_QB_NormalConfirmed",
+            "Sub_Event_QB_ChallengeNotConfirmed",
+            "Anc_Ocr_Enable_Clr",
+            "Sub_Event_QB_DivertAvailable"
         ],
         "action": "Custom",
         "custom_action": "UpdateTag",
         "custom_action_param": {
-            "tag": "Event_QB_Checked",
+            "tag": "Event_QB_DivertCount",
             "value": 1
         },
         "next": [
-            "SeasonEvent_TabTo_Challenge"
+            "Event_QB_TabTo_Challenge"
         ],
-        "focus": "EM.活动.前沿门控:普通已清,先核查挑战前沿"
+        "focus": "EM.活动.前沿门控:普通已清,挑战前沿未确认,切往挑战复判"
     },
     "Event_QB_FrontierGate_OnChallenge": {
-        "desc": "[本地补丁] 前沿门控（挑战页）：挑战页快速战斗可用＝挑战已全通，但普通前沿可能未清——置位核查标记并切往普通页复判；普通页快速战斗不可用则走常规战斗打前沿，可用（两难度皆清）才放行快速战斗回刷。见 patches/manifest.json#eventbattle-frontier-gate-20261208",
+        "desc": "[本地补丁] 前沿门控 v2（挑战页）：本页已确认已清、另一难度前沿未确认——经门控专用切页节点切往另一难度复判（可重复，重定向计数 Event_QB_DivertCount max=6 兜底）；v1 的一次性闩 Event_QB_Checked 已废除。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
         "recognition": "And",
         "all_of": [
             "SeasonEvent_TabTo_Nomarl",
-            "Sub_Event_QB_NotChecked",
+            "Sub_Event_QB_ChallengeConfirmed",
+            "Sub_Event_QB_NormalNotConfirmed",
+            "Anc_Ocr_Enable_Clr",
+            "Sub_Event_QB_DivertAvailable"
+        ],
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Event_QB_DivertCount",
+            "value": 1
+        },
+        "next": [
+            "Event_QB_TabTo_Nomarl"
+        ],
+        "focus": "EM.活动.前沿门控:挑战已清,普通前沿未确认,切往普通复判"
+    },
+    "Sub_Event_QB_NormalNotConfirmed": {
+        "desc": "[本地补丁] 普通难度已清未确认（Event_QB_NormalClear 未置位）时成立。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_NormalClear",
+            "max": 1
+        }
+    },
+    "Sub_Event_QB_NormalConfirmed": {
+        "desc": "[本地补丁] 普通难度已清已确认（Event_QB_NormalClear 已置位，CheckTag 取 inverse）时成立。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_NormalClear",
+            "max": 1
+        },
+        "inverse": true
+    },
+    "Sub_Event_QB_ChallengeNotConfirmed": {
+        "desc": "[本地补丁] 挑战难度已清未确认（Event_QB_ChallengeClear 未置位）时成立。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_ChallengeClear",
+            "max": 1
+        }
+    },
+    "Sub_Event_QB_ChallengeConfirmed": {
+        "desc": "[本地补丁] 挑战难度已清已确认（Event_QB_ChallengeClear 已置位，CheckTag 取 inverse）时成立。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_ChallengeClear",
+            "max": 1
+        },
+        "inverse": true
+    },
+    "Sub_Event_QB_DivertAvailable": {
+        "desc": "[本地补丁] 前沿门控 v2 重定向预算未耗尽（Event_QB_DivertCount < 6）时成立，防切页落点持续失败时无限重定向。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Event_QB_DivertCount",
+            "max": 6
+        }
+    },
+    "Event_QB_Confirm_OnNormal": {
+        "desc": "[本地补丁] 前沿门控 v2 确认（普通页）：本页快速战斗可用＝本难度已全通——置位本页确认标记后回指 Event_FastNormalBattle 即时复判；另一页未确认则门控切页复判，两页皆确认才放行 Enable。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_TabTo_Challenge",
+            "Sub_Event_QB_NormalNotConfirmed",
             "Anc_Ocr_Enable_Clr"
         ],
         "action": "Custom",
         "custom_action": "UpdateTag",
         "custom_action_param": {
-            "tag": "Event_QB_Checked",
+            "tag": "Event_QB_NormalClear",
             "value": 1
         },
         "next": [
-            "SeasonEvent_TabTo_Nomarl"
+            "Event_FastNormalBattle"
         ],
-        "focus": "EM.活动.前沿门控:挑战已清,先核查普通前沿"
+        "focus": "EM.活动.前沿门控:普通已清(确认)"
+    },
+    "Event_QB_Confirm_OnChallenge": {
+        "desc": "[本地补丁] 前沿门控 v2 确认（挑战页）：本页快速战斗可用＝本难度已全通——置位本页确认标记后回指 Event_FastNormalBattle 即时复判；另一页未确认则门控切页复判，两页皆确认才放行 Enable。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_TabTo_Nomarl",
+            "Sub_Event_QB_ChallengeNotConfirmed",
+            "Anc_Ocr_Enable_Clr"
+        ],
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Event_QB_ChallengeClear",
+            "value": 1
+        },
+        "next": [
+            "Event_FastNormalBattle"
+        ],
+        "focus": "EM.活动.前沿门控:挑战已清(确认)"
+    },
+    "Event_QB_TabTo_Challenge": {
+        "desc": "[本地补丁] 门控专用切页（挑战）：克隆 SeasonEvent_TabTo_Challenge 的识别/锚点，去掉 max_hit=1——切页落点失败时门控可重复重定向（v1 依赖原节点单次切页、落点失败即回落 MAX）；切页后经 Event_Battle_IsMenu 回关卡页复判。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "OCR",
+        "roi": [
+            175,
+            8,
+            296,
+            75
+        ],
+        "expected": [
+            "普通",
+            "修炼",
+            "血染的结界"
+        ],
+        "anchor": {
+            "Auto_Battle": "SeasonEvent_EnterlBattle_Challenge"
+        },
+        "next": [
+            "Event_Battle_IsMenu",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "focus": "EM.活动.前沿门控:前往挑战复判"
+    },
+    "Event_QB_TabTo_Nomarl": {
+        "desc": "[本地补丁] 门控专用切页（普通）：克隆 SeasonEvent_TabTo_Nomarl 的识别/锚点，去掉 max_hit=1——切页落点失败时门控可重复重定向（v1 依赖原节点单次切页、落点失败即回落 MAX）；切页后经 Event_Battle_IsMenu 回关卡页复判。见 patches/manifest.json#eventbattle-frontier-gate-v2-20261209",
+        "recognition": "OCR",
+        "roi": [
+            175,
+            8,
+            296,
+            75
+        ],
+        "expected": [
+            "挑战",
+            "血界中死战"
+        ],
+        "anchor": {
+            "Auto_Battle": "SeasonEvent_EnterlBattle_Normal"
+        },
+        "next": [
+            "Event_Battle_IsMenu",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "focus": "EM.活动.前沿门控:前往普通复判"
     },
     "Event_Battle_BattleStatus_Unable_Except": {
         "desc": "当前无快速战斗,需要获取手动战斗区域,然后判定颜色",
