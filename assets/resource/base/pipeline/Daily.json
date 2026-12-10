@@ -1627,11 +1627,33 @@
         "post_delay": 3000,
         "next": [
             "[JumpBack]PVP_PVPMes2",
+            "[JumpBack]Daily_Intimacy_LinesOverlay",
             "Daily_Intimacy_Talk_Out",
             "[JumpBack]Daily_Intimacy_TalkSkip",
             "[JumpBack]Daily_Intimacy_TalkSkip_Ck",
             "[JumpBack]Daily_Intimacy_TalkBox"
         ]
+    },
+    "Daily_Intimacy_LinesOverlay": {
+        "desc": "[本地补丁] 「查看台词」覆盖层守卫：谈心剧情中误开台词回看层后，TalkBox 会把回看层里的台词气泡当对话文本反复点击（2026-12-09 生产实证：TalkSkip_Ck OCR 失效、Talk_Enter/TalkBox 约 11 分钟约 4000 次空转，现场点 X 关闭覆盖层后流程自恢复）。本节点挂在 Talk_Enter 的 next 里，仅当回看层标题「查看台词」OCR 命中时点右上角 X 关闭覆盖层（标题字形框 1280 空间 x106-239/y29-63，X 字形框 x1154-1175/y31-52、中心 1164,41，均为 2026-12-09 证据帧像素实测）；标题只存在于该覆盖层，正常谈心永不命中、零副作用。max_hit 5 使守卫自身有界：单次事件 1 击即解（生产实证），5 击仍不关闭则停发、由 TalkBox 的 max_hit 预算兜底收束。见 patches/manifest.json#daily-intimacy-lines-overlay-guard-20261209",
+        "recognition": "OCR",
+        "roi": [
+            90,
+            18,
+            180,
+            58
+        ],
+        "expected": ["查看台词"],
+        "action": "Click",
+        "target": [
+            1146,
+            23,
+            36,
+            36
+        ],
+        "post_delay": 1000,
+        "max_hit": 5,
+        "focus": "查看台词覆盖层-点X关闭"
     },
     "Daily_Intimacy_TalkSkip": {
         "desc": "点击对话快进",
@@ -1649,6 +1671,7 @@
         "post_delay": 2000
     },
     "Daily_Intimacy_TalkBox": {
+        "desc": "[本地补丁] max_hit 300 兜底（daily-intimacy-lines-overlay-guard-20261209）：TalkBox 是谈心子循环唯一的无条件命中点击（任意 ≥2 字文本即点），剧情无进展时（覆盖层未被守卫识别、文本冻结等）会无限空转（2026-12-09 回看层活锁实证）。2026-12-09 全段归零实测合法 TalkBox 命中约 25-30 次，300 约为 10 倍余量、正常谈心不可达；耗尽后 Talk_Enter 的 next 失去命中子节点而失败，目录循环经 Switch_Turn/Scroll/AllCapped 既有路径收束（前进下一位或显式失败），不再无限活锁。",
         "recognition": "OCR",
         "roi": [
             380,
@@ -1658,7 +1681,8 @@
         ],
         "expected": ["^.{2,}$"],
         "action": "Click",
-        "post_delay": 1500
+        "post_delay": 1500,
+        "max_hit": 300
     },
     "Daily_Intimacy_Talk_Out": {
         "recognition": "Or",

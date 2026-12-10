@@ -1010,6 +1010,57 @@
       ],
       "verify": "离线：tools/eventbattle_frontier_test.py 对 staged 与部署后 live 各跑一轮、11 项 ALL PASS（决策模拟五案：今晚形 3 票全数打 13/14/15 零 BURN、两难度皆清才放行 BURN、普通前沿先就地打、挑战页入场跨查回普通、仅 1 票必花前沿；含不变量断言：任一前沿未清时 BURN 不得触发）。本登记移植后对 fork 源码 EventBattle.json 重跑同套 ALL PASS；与 live 的功能差异仅余 4 个既存他线节点（不在本条目范围）。实跑未验（登记时明示）：2026-12-08 晚挑战票 0/5，无票可验；判据已立——明日票重置后首跑：Gate_OnNormal 命中切挑战页→打 13 关、票 −1 逐关推进、前沿未清时 MAX 不得出现；与终验3 ① 结算识别复验同场合并观察、判据独立。验证结果后续回填。",
       "retire_when": "上游合入同等前沿门控修复，且实机验证通过。"
+    },
+    {
+      "id": "daily-intimacy-lines-overlay-guard-20261209",
+      "title": "谈心「查看台词」覆盖层守卫：LinesOverlay 识别回看层标题点 X 关闭＋TalkBox max_hit 300 兜底收束",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-09",
+      "issue": "https://github.com/grox2012/MFABD2/issues/41",
+      "intent": "2026-12-09 生产谈心段（talkfix3 案二验证轮）：谈心途中误开「查看台词」台词回看覆盖层后活锁约 11 分钟——TalkBox 的 OCR（roi [380,194,522,321]、expected ^.{2,}$）把回看层里的台词气泡（「贝那卡」名签 box [505,223,53,21] 及台词行、score 0.999+）当对话文本反复点击、点击点 (539,229) 恒落气泡无效果；TalkSkip_Ck 判据在回看层上无对应控件反复失败；Talk_Enter/TalkSkip/Talk_Out/TalkBox 合计约 4,000 次空转（日志 maafw.bak.2026.12.09-18.23.12.26.log：18:16–18:19 窗口 TalkBox 提及 3849、Talk_Enter 1664；单周期约 2.7 秒）。18:20 现场点覆盖层右上角 X 后流程自恢复走完。根因：谈心子循环无任何节点认识回看层、无关闭动作；TalkBox 为无条件命中型点击且无 max_hit 预算，覆盖层在场即提供无限进展假象、子循环永不失败退出。修法：新增守卫节点 Daily_Intimacy_LinesOverlay 挂入 Talk_Enter.next（PVP_PVPMes2 之后）——仅当回看层标题「查看台词」OCR 命中（roi [90,18,180,58]；证据帧 1920×1080 像素实测标题字形框 x159–359/y44–124）时点右上角 X（target [1146,23,36,36]；X 字形框 x1731–1762/y46–78、1280 空间中心 1164,41）关闭；标题只存在于该覆盖层，正常谈心永不命中、零副作用；守卫 max_hit 5 使其自身有界（生产实证 1 击即解，5 击仍不关闭则停发）。TalkBox 加 max_hit 300 兜底：2026-12-09 全段归零实测合法 TalkBox 命中约 25–30 次（Succeeded 事件计数、锁窗外），300 约 10 倍余量、正常谈心不可达；任何无进展空转耗尽预算后 Talk_Enter 的 next 失去命中子节点而失败，目录循环经 Switch_Turn/Scroll/AllCapped 既有路径收束。本条目仅登记 fork，live 未部署（solo 实测通过后另行部署）。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_LinesOverlay",
+          "contains": "daily-intimacy-lines-overlay-guard-20261209"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_TalkBox",
+          "contains": "\"max_hit\": 300"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "            \"[JumpBack]PVP_PVPMes2\",",
+          "replacement": "            \"[JumpBack]PVP_PVPMes2\",\n            \"[JumpBack]Daily_Intimacy_LinesOverlay\","
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "Daily_Intimacy_Talk_Enter 节点块之后",
+          "replacement": "插入新节点 Daily_Intimacy_LinesOverlay（desc 内含本条目锚注 daily-intimacy-lines-overlay-guard-20261209）"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_TalkBox",
+          "count": 1,
+          "anchor": "        \"post_delay\": 1500\n    }",
+          "replacement": "        \"post_delay\": 1500,\n        \"max_hit\": 300\n    }"
+        }
+      ],
+      "verify": "离线：tools/talk_overlay_guard_test.py 全绿（识别 fixtures：守卫 expected 命中回看层标题实读「查看台词」、不命中正常谈心文本样本；像素定版断言：标题 roi 覆盖证据帧实测字形框、X target 框覆盖字形框且中心一致；图接线断言：Talk_Enter.next 顺序、守卫参数、TalkBox max_hit；走位模拟四案：覆盖层在场守卫 1 击解围续行、无覆盖层正常谈心守卫零触发、无覆盖层文本冻结靠 TalkBox 预算 300 有界收束、覆盖层点 X 不关闭时守卫封顶 5＋预算兜底）。连同 tools/talkfix3_test.py 既有 20 项对修改后 Daily.json 重跑 ALL PASS。实机验证（登记时未执行）：谈心 solo 实测——造覆盖层在场场景，判据＝守卫命中点 X、谈心续行至 Exhausted/End、无空转；通过后另行部署 live 并回填。",
+      "deploy_notes": "本条目为 fork 登记，live 未部署、未碰模拟器；live 部署须待 solo 实测通过后另行安排（部署前备份 Daily.json）。Daily.json 节点 108→109。",
+      "retire_when": "上游合入等效覆盖层守卫（谈心段能识别并关闭台词回看层、且子循环有界），且实机验证通过。"
     }
   ]
 }
