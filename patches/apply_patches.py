@@ -90,6 +90,12 @@ def node_block(text, node):
 
 def markers_ok(patch, files):
     for m in patch["applied_markers"]:
+        # 自由文本 marker（如 daily-intimacy-greedy-20261103 修复前的三条中文
+        # 描述）不是 {file, contains[, node]} 结构，无法判定命中：视为未命中，
+        # 不抛 TypeError。patch_state 随后按 edits 判定；edits 同样是自由文本
+        # 时 edit_state 返回 conflict（fail-closed），全程不崩溃。
+        if not isinstance(m, dict) or "file" not in m or "contains" not in m:
+            return False
         text = files[m["file"]][0]
         if text is None:
             return False
@@ -104,6 +110,10 @@ def markers_ok(patch, files):
 
 def edit_state(edit, files):
     """返回 (state, reason)：state ∈ applied|pending|conflict。"""
+    # 自由文本 edit（如 daily-intimacy-greedy-20261103 的四条中文描述）没有
+    # anchor/replacement/count，无法判定：fail-closed 判 conflict，不抛 TypeError。
+    if not isinstance(edit, dict):
+        return "conflict", "edit 为自由文本，无法判定已应用/待应用（manifest 不一致，请人工核对）"
     text = files[edit["file"]][0]
     if text is None:
         return "conflict", f"{edit['file']} 不存在"

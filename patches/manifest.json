@@ -658,9 +658,20 @@
         "Daily.json"
       ],
       "applied_markers": [
-        "Daily_Intimacy_CatalogCard.next 含 Daily_Intimacy_Scroll_Ck",
-        "Daily_Intimacy_Up_MSG.on_error 含 Daily_Intimacy_FastTalk",
-        "Daily_Intimacy_Swip_Page 在位"
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_CatalogCard",
+          "contains": "Daily_Intimacy_Scroll_Ck"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Up_MSG",
+          "contains": "Daily_Intimacy_FastTalk"
+        },
+        {
+          "file": "Daily.json",
+          "contains": "\"Daily_Intimacy_Swip_Page\": {"
+        }
       ],
       "edits": [
         "CatalogCard.next：Up 之后、Switch_Turn 之前插入 Scroll_Ck",
