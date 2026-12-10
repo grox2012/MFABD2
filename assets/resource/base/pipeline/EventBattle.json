@@ -152,10 +152,10 @@
         "focus": "EM.活动.难度:自动"
     },
     "SeasonEvent_Battle_Int_Anchor": {
-        "desc": "初始化锚点Auto_Battle",
+        "desc": "[本地补丁] Auto 入场锚由挑战改普通:入场前锋优先,从最靠前未通关普通关起推进,不再恒先挑战。见 owed-items-20261205 RESULT 第四轮；见 patches/manifest.json#eventbattle-live-three-fixes-20261205",
         "max_hit": 1,
         "anchor": {
-            "Auto_Battle": "SeasonEvent_EnterlBattle_Challenge"
+            "Auto_Battle": "SeasonEvent_EnterlBattle_Normal"
         }
     },
     "SeasonEvent_EnterlBattle_Normal": {
@@ -570,7 +570,7 @@
         ]
     },
     "SeasonEvent_NormlBattle": {
-        "desc": "无自动战斗时,常规战斗会出现在ROI中被识别.注意普通战斗点击无AP确认框,直接进入战斗",
+        "desc": "[本地补丁] 删除 next 首位 TabTo_Nomarl 回弹边:未通关关就地走常规战斗可用性判定,不再回弹普通难度。见 RESULT 第四轮；见 patches/manifest.json#eventbattle-live-three-fixes-20261205",
         "recognition": "OCR",
         "roi": [
             891,
@@ -582,7 +582,6 @@
         "only_rec": true,
         "anchor": "Ocr_clr",
         "next": [
-            "SeasonEvent_TabTo_Nomarl",
             "SeasonEvent_NormlBattle_Enable",
             "SeasonEvent_NormlBattle_Unable"
         ],
@@ -1205,7 +1204,7 @@
         "focus": "EM.活动.战斗结算"
     },
     "Event_NormalBattleIsOver": {
-        "desc": "判定，处于一般/挑战 战斗页面，用于流程结束位置判定。动作，空白处点击",
+        "desc": "[本地补丁] next 首位加 Battle_Start 重入:每关战后回票门复判(票空由 ChallengeTicket_Empty 退出),不再一关即以 Main_Return 假绿收尾。见 RESULT 第四轮；见 patches/manifest.json#eventbattle-live-three-fixes-20261205",
         "recognition": "Or",
         "any_of": [
             "Event_Battle_IsMenu"
@@ -1217,6 +1216,7 @@
         ],
         "post_delay": 1000,
         "next": [
+            "SeasonEvent_Battle_Start",
             "SeasonEvent_Main_Return",
             "[JumpBack]Global_BackPageHub_Once"
         ],

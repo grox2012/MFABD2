@@ -1,0 +1,98 @@
+== eventbattle_live_three_fixes_test.py (fork source) ==
+PASS anchor-normal
+PASS auto-entry-uses-anchor
+PASS isover-reentry-first
+PASS norml-no-bounce
+PASS tabto-leaves-retained
+PASS battle-start-branches
+PASS ticket-gate-after-reentry
+PASS norml-enable-fights-in-place
+PASS max-single-chain
+PASS frontier-v2-present
+PASS node-count-137
+PASS settlement-victory-fixed-params
+PASS settlement-egress-next-first
+PASS egress-next-loop
+PASS mutation-anchor-back-to-challenge
+     caught by: anchor-normal
+PASS mutation-isover-reentry-removed
+     caught by: isover-reentry-first
+PASS mutation-isover-reentry-not-first
+     caught by: isover-reentry-first
+PASS mutation-tabto-nomarl-reinserted
+     caught by: norml-no-bounce
+PASS mutation-max-chain-rewired
+     caught by: norml-enable-fights-in-place,max-single-chain
+
+RESULT: ALL PASS
+exit:0
+
+== eventbattle_frontier_test.py v2 (fork source, no regression) ==
+PASS graph: FastNormalBattle.next order (confirm, gates, guarded Enable, Unable) 
+PASS graph: Confirm nodes set own-page tag and re-enter FastNormalBattle 
+PASS graph: gates require own-confirmed + other-not-confirmed + divert budget, divert via gate TabTo clones 
+PASS graph: Enable guarded by both confirmations (burn path intact behind the guard) 
+PASS graph: Unable still leads to the frontier-fight module 
+PASS graph: Confirmed subs are inverse CheckTag on the clear tags; NotConfirmed are plain 
+PASS graph: gate TabTo clones drop max_hit (repeatable redirect) and keep upstream recognition/anchor 
+PASS graph: v1 one-shot latch retired (no node keys a tag on Event_QB_Checked) 
+PASS graph: divert budget allows re-divert (max >= 2) 
+PASS sim A (tonight): no MAX burn at all ['CONFIRM_N', 'DIVERT_N2C', 'FIGHT_C', 'FIGHT_C', 'FIGHT_C']
+PASS sim A: confirmed, diverted once, then all 3 tickets spent fighting challenge 13/14/15 ['CONFIRM_N', 'DIVERT_N2C', 'FIGHT_C', 'FIGHT_C', 'FIGHT_C']
+PASS sim A: challenge frontier fully cleared, exit on empty tickets 
+PASS sim A2 (12-09 log shape, landing fails): MAX never fires after gate + cap ['CONFIRM_N', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C']
+PASS sim A2: no ticket burned or fought away; exits on divert budget with frontier standing ['CONFIRM_N', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C']
+PASS sim B (both clear): confirm, cross-check divert, confirm other page, then burn allowed ['CONFIRM_N', 'DIVERT_N2C', 'CONFIRM_C', 'BURN_MAX']
+PASS sim B2 (both clear, landing fails): no burn without both confirmations ['CONFIRM_N', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C', 'DIVERT_N2C']
+PASS sim C (normal frontier): frontier fought first, burn only after both clear ['FIGHT_N', 'FIGHT_N', 'CONFIRM_N', 'DIVERT_N2C', 'CONFIRM_C', 'BURN_MAX']
+PASS sim D (challenge entry): confirm, divert to normal, frontier fought, confirm, then burn ['CONFIRM_C', 'DIVERT_C2N', 'FIGHT_N', 'CONFIRM_N', 'BURN_MAX']
+PASS sim E (1 ticket): spent on the frontier, not on a burn ['CONFIRM_N', 'DIVERT_N2C', 'FIGHT_C']
+PASS sim G (challenge frontier at entry): fought in place until tickets empty ['FIGHT_C', 'FIGHT_C']
+
+RESULT: ALL PASS
+exit:0
+PREEXISTING malformed applied_markers: daily-intimacy-greedy-20261103 ['Daily_Intimacy_CatalogCard.next 含 Daily_Intimacy_Scroll_Ck', 'Daily_Intimacy_Up_MSG.on_error 含 Daily_Intimacy_FastTalk']
+== applier self-test: pure origin/main tree, manifest filtered to this patch ==
+(full-manifest --check crashes on a pre-existing malformed entry above; not this patch)
+pure md5 475b822bdd549beea4eef3923a57551c
+$ apply_patches --check (exit 0)
+PENDING   eventbattle-live-three-fixes-20261205（3/3 条 edit 待应用，可 --apply 重打）
+（--check 模式，未写入任何文件）
+$ apply_patches --apply (exit 0)
+APPLIED   eventbattle-live-three-fixes-20261205 → EventBattle.json（备份 EventBattle.json.bak-20261210-eventbattle-live-three-fixes-20261205）
+applied md5 c996340754a934c8b9ab06ff60b5b46e
+$ apply_patches --check (exit 0)
+APPLIED   eventbattle-live-three-fixes-20261205
+（--check 模式，未写入任何文件）
+$ apply_patches --apply (exit 0)
+APPLIED   eventbattle-live-three-fixes-20261205
+idempotent md5 same: True
+== test on applier-produced tree ==
+PASS anchor-normal
+PASS auto-entry-uses-anchor
+PASS isover-reentry-first
+PASS norml-no-bounce
+PASS tabto-leaves-retained
+PASS battle-start-branches
+PASS ticket-gate-after-reentry
+PASS norml-enable-fights-in-place
+PASS max-single-chain
+PASS frontier-v2-present
+PASS node-count-137
+PASS settlement-victory-fixed-params
+PASS settlement-egress-next-first
+PASS egress-next-loop
+PASS mutation-anchor-back-to-challenge
+     caught by: anchor-normal
+PASS mutation-isover-reentry-removed
+     caught by: isover-reentry-first
+PASS mutation-isover-reentry-not-first
+     caught by: isover-reentry-first
+PASS mutation-tabto-nomarl-reinserted
+     caught by: norml-no-bounce
+PASS mutation-max-chain-rewired
+     caught by: norml-enable-fights-in-place,max-single-chain
+
+RESULT: ALL PASS
+exit 0
+backups: ['EventBattle.json.bak-20261210-eventbattle-live-three-fixes-20261205']
