@@ -1201,6 +1201,64 @@
       "verify": "离线：tools/talk_overlay_guard_test.py 全绿（识别 fixtures：守卫 expected 命中回看层标题实读「查看台词」、不命中正常谈心文本样本；像素定版断言：标题 roi 覆盖证据帧实测字形框、X target 框覆盖字形框且中心一致；图接线断言：Talk_Enter.next 顺序、守卫参数、TalkBox max_hit；走位模拟四案：覆盖层在场守卫 1 击解围续行、无覆盖层正常谈心守卫零触发、无覆盖层文本冻结靠 TalkBox 预算 300 有界收束、覆盖层点 X 不关闭时守卫封顶 5＋预算兜底）。连同 tools/talkfix3_test.py 既有 20 项对修改后 Daily.json 重跑 ALL PASS。实机验证（登记时未执行）：谈心 solo 实测——造覆盖层在场场景，判据＝守卫命中点 X、谈心续行至 Exhausted/End、无空转；通过后另行部署 live 并回填。",
       "deploy_notes": "本条目为 fork 登记，live 未部署、未碰模拟器；live 部署须待 solo 实测通过后另行安排（部署前备份 Daily.json）。Daily.json 节点 108→109。",
       "retire_when": "上游合入等效覆盖层守卫（谈心段能识别并关闭台词回看层、且子循环有界），且实机验证通过。"
+    },
+    {
+      "id": "eventbattle-live-three-fixes-20261205",
+      "title": "赛季段三处 live 已验修复：入场锚 Normal＋战后 Battle_Start 重入＋删 NormlBattle 回弹边",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-05",
+      "issue": "https://github.com/grox2012/MFABD2/issues/44",
+      "intent": "2026-12-05 第四轮赛季段假绿勾修复中长期只住 live、fork 缺失的三处（第四处 FastNormalBattle 删 TabTo_Challenge 绕道已随前沿门控入 fork）。① SeasonEvent_Battle_Int_Anchor 的 Auto_Battle 锚挑战→普通：Auto 入场前锋优先，不再恒先挑战。② SeasonEvent_NormlBattle 删 next 首位 SeasonEvent_TabTo_Nomarl 回弹边：未通关关就地走常规战斗可用性判定，不再回弹普通难度；TabTo 两节点保留作难度识别叶。③ Event_NormalBattleIsOver.next 首位加 SeasonEvent_Battle_Start：每关战后重入并经 EnterlBattle_Confirm 票门复判，票空由 ChallengeTicket_Empty 干净退出，不再一关即 Main_Return 假绿收尾。2026-12-10 前沿 v2 部署整文件比对发现欠交付：忽略 desc/doc 后 main 与 live 功能差异恰此三节点，整文件覆盖会回退。既有载体内容级核查（67 个 gmkwan refs＋本地上游 7 refs＋21 issues＋4 开放 PR）无载体，#38 明示不在其范围。本条目 edits 只含功能锚点（避开 desc 行，发布包/源码通用）；源码 desc 说明由本 PR 同步。",
+      "files": [
+        "EventBattle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_Battle_Int_Anchor",
+          "contains": "\"Auto_Battle\": \"SeasonEvent_EnterlBattle_Normal\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_NormalBattleIsOver",
+          "contains": "        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],"
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_NormlBattle",
+          "contains": "        \"next\": [\n            \"SeasonEvent_NormlBattle_Enable\",\n            \"SeasonEvent_NormlBattle_Unable\"\n        ],"
+        }
+      ],
+      "edits": [
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "SeasonEvent_Battle_Int_Anchor",
+          "count": 1,
+          "anchor": "\"Auto_Battle\": \"SeasonEvent_EnterlBattle_Challenge\"",
+          "replacement": "\"Auto_Battle\": \"SeasonEvent_EnterlBattle_Normal\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_NormalBattleIsOver",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],",
+          "replacement": "        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "SeasonEvent_NormlBattle",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"SeasonEvent_TabTo_Nomarl\",\n            \"SeasonEvent_NormlBattle_Enable\",\n            \"SeasonEvent_NormlBattle_Unable\"\n        ],",
+          "replacement": "        \"next\": [\n            \"SeasonEvent_NormlBattle_Enable\",\n            \"SeasonEvent_NormlBattle_Unable\"\n        ],"
+        }
+      ],
+      "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
+      "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
+      "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
     }
   ]
 }
