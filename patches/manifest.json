@@ -1270,6 +1270,115 @@
       "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
       "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
       "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
+    },
+    {
+      "id": "pvp-justusefree-fail-closed-20261211",
+      "title": "PVP 免费鸡尾酒开关二色均未命中改显性失败",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/54",
+      "intent": "PVP_JustUseFree 以全色域 ColorMatch 建立开关锚点，next 只有灰色关与黄色开两个候选；二色在 4000ms 预算内均未命中时，旧 on_error 直接回卡带/箱庭，零战斗可被报为完成。留存证据不支持盲改 roi、色阈值或 timeout：赛季结算候选本就在开关之前，近期到达开关的正常轮次均确认免费策略并开战。本补丁只把预算耗尽改走 DirectHit 的 PVP_JustUseFree_Failed（StopTask + 红色 ERR focus），成功二色路径与全部识别参数不变；同日免费场已用等状态若落到这里也会显性失败，由门检直读裁决，不再假绿。",
+      "files": [
+        "PVP.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "PVP.json",
+          "node": "PVP_JustUseFree",
+          "contains": "\"PVP_JustUseFree_Failed\""
+        },
+        {
+          "file": "PVP.json",
+          "contains": "\"PVP_JustUseFree_Failed\": {"
+        },
+        {
+          "file": "PVP.json",
+          "node": "PVP_JustUseFree_Failed",
+          "contains": "\"action\": \"StopTask\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "PVP.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "        \"on_error\": [\n            \"Global_BackToQC1\",\n            \"[JumpBack]Global_ToSandBox\"\n        ],\n        \"focus\": \"PM.PVP.开始验证免费鸡尾酒策略\"\n    },\n    \"PVP_JustUseFree_To_On\": {",
+          "replacement": "        \"on_error\": [\n            \"PVP_JustUseFree_Failed\"\n        ],\n        \"focus\": \"PM.PVP.开始验证免费鸡尾酒策略\"\n    },\n    \"PVP_JustUseFree_Failed\": {\n        \"desc\": \"[本地补丁] 免费鸡尾酒开关灰/黄二色在预算内均未命中时显性失败，禁止回箱庭假成功；赛季结算候选仍在开关之前。见 patches/manifest.json#pvp-justusefree-fail-closed-20261211\",\n        \"recognition\": \"DirectHit\",\n        \"pre_delay\": 0,\n        \"action\": \"StopTask\",\n        \"post_delay\": 0,\n        \"focus\": \"[color:red][ERR] PVP 免费鸡尾酒开关二色均未命中，任务显性失败 [/color]\"\n    },\n    \"PVP_JustUseFree_To_On\": {"
+        }
+      ],
+      "verify": "离线：tools/pvp_quickhunt_fail_closed_test.py 断言成功路径/识别参数不变、赛季结算仍在开关之前、二色均失只落显性失败，并含变异检查；manifest applier 在纯净资源树做 PENDING→APPLY→APPLIED→幂等自测。实机未执行：待模拟器空窗先证正常 PVP 不回归，再尽量以受控或自然遭遇证二色均失时出现 ERR 且任务停止；通过前不部署、不合并、不关闭 issue。",
+      "deploy_notes": "fork 案头补丁，live 未部署、未碰模拟器。PVP.json 节点 46→47。部署前须备份 PVP.json 并重启 MFA 载入资源。",
+      "retire_when": "上游合入等效显性失败出口（或能可靠区分免费场已用与开关失明且两者都不假绿），且实机验证通过。"
+    },
+    {
+      "id": "quickhunt-initialize-bounded-20261211",
+      "title": "快速狩猎复位无上限自循环加本轮上限与显性失败",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/54",
+      "intent": "QuickHunt_CollectMap_Initialize 无 recognition、无 max_hit，next 为复位出口 Ty1 在前、自身在后；错误页面上 Ty1 始终不命中时形成确定性无限自循环，历史事故数分钟内重复 246 次以上。导航为何误入手动战斗仍未定案，QuickHunt_Try_Click 只是嫌疑，故不盲删兜底点击。本补丁只封已证实后果：QuickHunt_Start 用既有 ClearNodeHitCount 清零复位计数（max_hit 可跨 run_task 累计），Initialize 加 max_hit=30，并在同一 next 末位加 DirectHit 的 QuickHunt_CollectMap_Initialize_Failed；正常出口仍为首候选，上限耗尽后按列表跳过语义落 StopTask + 红色 ERR。留存正常日志单日复位开始不超过 6 次，30 为保守保险丝而非正常配额。",
+      "files": [
+        "Battle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_Start",
+          "contains": "\"custom_action\": \"ClearNodeHitCount\""
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_CollectMap_Initialize",
+          "contains": "\"max_hit\": 30"
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_CollectMap_Initialize",
+          "contains": "\"QuickHunt_CollectMap_Initialize_Failed\""
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_CollectMap_Initialize_Failed",
+          "contains": "\"action\": \"StopTask\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Battle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"QuickHunt_Start\": {\n        \"next\": [\n            \"QuickHunt_Hub\"\n        ]\n    },",
+          "replacement": "    \"QuickHunt_Start\": {\n        \"desc\": \"[本地补丁] 每次快速狩猎入口清零复位节点命中计数，避免 max_hit 跨 run_task 累计。见 patches/manifest.json#quickhunt-initialize-bounded-20261211\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"ClearNodeHitCount\",\n        \"custom_action_param\": {\n            \"node_name\": \"QuickHunt_CollectMap_Initialize\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"QuickHunt_Hub\"\n        ]\n    },"
+        },
+        {
+          "file": "Battle.json",
+          "type": "node_replace",
+          "node": "QuickHunt_CollectMap_Initialize",
+          "count": 1,
+          "anchor": "        \"action\": \"Click\",\n        \"target\": [\n            139,\n            197\n        ],",
+          "replacement": "        \"max_hit\": 30,\n        \"action\": \"Click\",\n        \"target\": [\n            139,\n            197\n        ],"
+        },
+        {
+          "file": "Battle.json",
+          "type": "node_replace",
+          "node": "QuickHunt_CollectMap_Initialize",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"QuickHunt_CollectMap_Initialize_Out_Ty1\",\n            \"QuickHunt_CollectMap_Initialize\"\n        ],",
+          "replacement": "        \"next\": [\n            \"QuickHunt_CollectMap_Initialize_Out_Ty1\",\n            \"QuickHunt_CollectMap_Initialize\",\n            \"QuickHunt_CollectMap_Initialize_Failed\"\n        ],"
+        },
+        {
+          "file": "Battle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"QuickHunt_CollectMap_Initialize_Out_Ty1\": {",
+          "replacement": "    \"QuickHunt_CollectMap_Initialize_Failed\": {\n        \"desc\": \"[本地补丁] 复位出口始终不命中且复位节点达到本轮上限后显性失败，禁止错误页面无限自循环。见 patches/manifest.json#quickhunt-initialize-bounded-20261211\",\n        \"recognition\": \"DirectHit\",\n        \"pre_delay\": 0,\n        \"action\": \"StopTask\",\n        \"post_delay\": 0,\n        \"focus\": \"[color:red][ERR] 快速狩猎复位出口未命中且已达上限，任务显性失败 [/color]\"\n    },\n    \"QuickHunt_CollectMap_Initialize_Out_Ty1\": {"
+        }
+      ],
+      "verify": "离线：tools/pvp_quickhunt_fail_closed_test.py 模拟列表顺序与 max_hit 跳过语义，断言正常出口优先、错误页面恰在 30 次复位后显性失败、入口清零使下一轮不继承计数、Try_Click 未动，并含变异检查；manifest applier 在纯净资源树做 PENDING→APPLY→APPLIED→幂等自测。实机未执行：待模拟器空窗先证正常快速狩猎与 ClearNodeHitCount 注册不回归，再尽量以受控错误页面证有界停止；通过前不部署、不合并、不关闭 issue。",
+      "deploy_notes": "fork 案头补丁，live 未部署、未碰模拟器；不夹带 live 另有未登记改动。Battle.json 节点 92→93。部署前须备份 Battle.json、确认 ClearNodeHitCount 已注册并重启 MFA 载入资源。",
+      "retire_when": "上游合入等效有界复位与显性失败（且计数不跨轮误伤），或导航误入根因与错误页面出口均已修复并实机验证通过。"
     }
   ]
 }
