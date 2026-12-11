@@ -29,7 +29,7 @@ class T(unittest.TestCase):
         self.assertFalse(D["Collect_FeatureSwitch_EvenPack"]["enabled"])
     def test_per_pack_cooldowns_and_templates(self):
         packs = [k for k in D if k.startswith(("Collect_Pack_Story_", "Collect_Pack_Character_"))]
-        self.assertEqual(len(packs), 28)
+        self.assertEqual(len(packs), 39)
         for k in packs:
             self.assertIn("CheckCoolDown", json.dumps(D[k]), k)
             tpl = D[k]["all_of"][0]["template"][0]
