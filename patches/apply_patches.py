@@ -117,6 +117,16 @@ def edit_state(edit, files):
     text = files[edit["file"]][0]
     if text is None:
         return "conflict", f"{edit['file']} 不存在"
+    if edit["type"] == "node_remove":
+        block = node_block(text, edit["node"])
+        if block is None:
+            return "applied", ""
+        # Ignore documentation, but reject semantic drift before deletion.
+        actual = json.loads("{" + block + "}")[edit["node"]]
+        actual = {k: v for k, v in actual.items() if k not in ("desc", "doc")}
+        if actual == edit["expected"]:
+            return "pending", ""
+        return "conflict", f'{edit["file"]} node {edit["node"]} semantic drift'
     if edit["type"] == "replace":
         scope, where = text, edit["file"]
         # 插入新节点的 edit：replacement 以另一个节点的定义开头。
@@ -150,6 +160,19 @@ def apply_edit(edit, files):
     text = files[fname][0]
     if edit["type"] == "replace":
         files[fname][0] = text.replace(edit["anchor"], edit["replacement"])
+    elif edit["type"] == "node_remove":
+        block = node_block(text, edit["node"])
+        start = text.index(block)
+        end = start + len(block)
+        # Remove either the following comma or the preceding one for last node.
+        tail = text[end:]
+        if tail.lstrip().startswith(","):
+            end += len(tail) - len(tail.lstrip()) + 1
+        else:
+            before = text[:start].rstrip()
+            if before.endswith(","):
+                start = len(before) - 1
+        files[fname][0] = text[:start] + text[end:]
     else:  # node_replace
         block = node_block(text, edit["node"])
         files[fname][0] = text.replace(
@@ -159,7 +182,10 @@ def apply_edit(edit, files):
 def patch_state(patch, files):
     """返回 (state, detail)。markers 是「已应用」的语义定义，先于 edit 级判定：
     补丁可能被手工部署或上游部分采纳，edit 锚点对不上位置不等于没应用。"""
-    if markers_ok(patch, files):
+    removals_done = all(edit_state(e, files)[0] == "applied"
+                        for e in patch["edits"]
+                        if isinstance(e, dict) and e.get("type") == "node_remove")
+    if markers_ok(patch, files) and removals_done:
         return "applied", ""
     states = []
     for e in patch["edits"]:

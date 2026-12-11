@@ -134,6 +134,10 @@
 5. 部署与验证按 fix-lifecycle.md 走；部署后必须重启 MFAAvalonia。
 6. 同步 runbook `fix-lifecycle.md` §7 表格新增一行。
 
+新增的 `node_remove` edit 用于删除已废弃节点：`node` 指定节点，`expected`
+保存其非 `desc`/`doc` 语义字段。节点不存在即 APPLIED；语义不符即 CONFLICT，
+禁止删除漂移节点。测试：`python3 tools/test_manifest_node_remove.py`。
+
 ## 7. 红线
 
 - 不许静默丢补丁：更新完发现某条补丁没了又不处理，是本指南的第一大忌。
