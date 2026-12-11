@@ -1270,6 +1270,62 @@
       "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
       "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
       "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
+    },
+    {
+      "id": "daily-intimacy-pass2-20261211",
+      "title": "Pass2 non-inverse negative open signal",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/51",
+      "intent": "Keep first-pass level fence closed using max=0 and a one-shot -1 signal; preserve exhaustion fail-closed.",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Pass2Gate",
+          "contains": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"max\": 1\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Open\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_AllCapped_Unfinished\"\n        ]"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Pass2Open",
+          "contains": "        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"value\": -1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Reset\"\n        ]"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Sub_Intimacy_Pass2",
+          "contains": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"max\": 0\n        }"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Pass2Gate",
+          "count": 1,
+          "anchor": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"max\": 1\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Reset\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_AllCapped_Unfinished\"\n        ]",
+          "replacement": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"max\": 1\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Open\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_AllCapped_Unfinished\"\n        ]"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Sub_Intimacy_Pass2",
+          "count": 1,
+          "anchor": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2\",\n            \"max\": 1\n        },\n        \"inverse\": true",
+          "replacement": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"max\": 0\n        }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_Intimacy_Pass2Reset\": {",
+          "replacement": "    \"Daily_Intimacy_Pass2Open\": {\n        \"desc\": \"[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 本节点只置负值信号，随即走原复位链。\",\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"value\": -1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Reset\"\n        ]\n    },\n    \"Daily_Intimacy_Pass2Reset\": {"
+        }
+      ],
+      "verify": "PENDING real-run acceptance. Complete real log: first-pass Pass2=0 never succeeds Up_Any; second pass reached or equivalent full-segment evidence. LinesOverlay unchanged; natural X path remains unverified.",
+      "retire_when": "Equivalent upstream fix passes the same offline regressions and real-run acceptance gate."
     }
   ]
 }
