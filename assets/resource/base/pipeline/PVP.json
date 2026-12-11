@@ -309,10 +309,17 @@
             "PVP_JustUseFreeOK"
         ],
         "on_error": [
-            "Global_BackToQC1",
-            "[JumpBack]Global_ToSandBox"
+            "PVP_JustUseFree_Failed"
         ],
         "focus": "PM.PVP.开始验证免费鸡尾酒策略"
+    },
+    "PVP_JustUseFree_Failed": {
+        "desc": "[本地补丁] 免费鸡尾酒开关灰/黄二色在预算内均未命中时显性失败，禁止回箱庭假成功；赛季结算候选仍在开关之前。见 patches/manifest.json#pvp-justusefree-fail-closed-20261211",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "focus": "[color:red][ERR] PVP 免费鸡尾酒开关二色均未命中，任务显性失败 [/color]"
     },
     "PVP_JustUseFree_To_On": {
         "desc": "修改freeap滑块",
