@@ -1270,6 +1270,64 @@
       "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
       "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
       "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
+    },
+    {
+      "id": "collect-simpledone-aggregate-gate-20261211",
+      "title": "地图采集聚合门移除：Story/Character SetSimpleSkip 去聚合 CheckCoolDown＋Collect_AllLibGone 禁用",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/48",
+      "intent": "Collect_LocatePackFrame_Smart_Swip.on_error 经 SmartSwipOut 锚点打 MarkComplete(Pack_*_SimpleDone)：翻页失败/遍历结束即打聚合完成，与逐卡是否采完无关。实证：2026-12-07 Story 逐卡只打标 6 张即打聚合标记（05/08/09 停在 12-01、14/17/18/19 停在 11-10、20 无记录），12-08 Character 同型（3/6 停在 12-04、5 停在 11-26、8 无记录），12-10 两类聚合 CheckCoolDown 均 done 整类跳过。修法只动三节点：两个 SetSimpleSkip 去聚合 CheckCoolDown（anchor/next 不变，每轮遍历、逐卡 g_weekly 冷却跳过已采卡），Collect_AllLibGone enabled=false。EvenPack 保持禁用。补丁后 solo 实机有真实采集效果并逐卡打标 Story 8 张、Character 3 张，但漏卡仍在（Story 首轮翻页 SmartSwipe Failed、Story_20/Character_8 节点禁用、无节点卡），不宣称全清；漏卡本体另案，见 issue。",
+      "files": [
+        "Collect_Launcher.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_StoryPack_SetSimpleSkip",
+          "contains": "collect-simpledone-aggregate-gate-20261211"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_CharacterPack_SetSimpleSkip",
+          "contains": "collect-simpledone-aggregate-gate-20261211"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_AllLibGone",
+          "contains": "\"enabled\": false"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_StoryPack_SetSimpleSkip",
+          "count": 1,
+          "anchor": "        \"desc\": \"简单类跳过实现逻辑:发射锚点使得smart动作报err后进入特定存档节点,其他行为一致。此节点启用后读取存档，若通过，直接进入下一个节点链。通过锚点,初次必定为剧情卡,进入此;运行此节点后锚点到dit不用再此识别存档,直接下一步\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckCoolDown\",\n        \"custom_recognition_param\": {\n            \"card_name\": \"Pack_Story_SimpleDone\",\n            \"cycle_type\": \"g_weekly\"\n        },\n",
+          "replacement": "        \"desc\": \"简单类跳过实现逻辑:发射锚点使得smart动作报err后进入特定存档节点,其他行为一致。此节点启用后读取存档，若通过，直接进入下一个节点链。通过锚点,初次必定为剧情卡,进入此;运行此节点后锚点到dit不用再此识别存档,直接下一步 [collect-simpledone-aggregate-gate-20261211: 聚合 CheckCoolDown 已移除——SmartSwipe on_error 漏卡也打 SimpleDone，聚合门会整周挡重试；逐卡冷却跳过已采卡即可]\",\n"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_CharacterPack_SetSimpleSkip",
+          "count": 1,
+          "anchor": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckCoolDown\",\n        \"custom_recognition_param\": {\n            \"card_name\": \"Pack_Character_SimpleDone\",\n            \"cycle_type\": \"g_weekly\"\n        },\n",
+          "replacement": "        \"desc\": \"[collect-simpledone-aggregate-gate-20261211: 聚合 CheckCoolDown 已移除——SmartSwipe on_error 漏卡也打 SimpleDone，聚合门会整周挡重试；逐卡冷却跳过已采卡即可]\",\n"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_AllLibGone",
+          "count": 1,
+          "anchor": "        \"desc\": \"全类标签已达标,结束task\",\n",
+          "replacement": "        \"desc\": \"全类标签已达标,结束task [collect-simpledone-aggregate-gate-20261211: enabled=false——聚合 SimpleDone 漏卡也会被打上，all_done 不可作停任务依据]\",\n        \"enabled\": false,\n"
+        }
+      ],
+      "verify": "离线：tools/collect_simpledone_test.py（聚合门移除/anchor-next 不变/逐卡 28 节点冷却与模板在位/EvenPack 禁用/AllLibGone 禁用）＋ patches/apply_patches.py --check 本条 APPLIED。实机：补丁 solo 一轮两类重新遍历、有采集效果与逐卡打标，但未全清（翻页间歇失败等漏卡根因见 issue），全清验收未达成、PR 停 open。",
+      "deploy_notes": "只动 Collect_Launcher.json 三节点功能字段（desc 锚注除外）；部署前备份、部署后重启应用使资源重载。",
+      "retire_when": "上游把聚合完成改为逐卡全采才打标（或移除聚合门），且实机验证漏卡可重试。"
     }
   ]
 }

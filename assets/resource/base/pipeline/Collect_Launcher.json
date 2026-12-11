@@ -92,7 +92,8 @@
         ]
     },
     "Collect_AllLibGone": {
-        "desc": "全类标签已达标,结束task",
+        "desc": "全类标签已达标,结束task [collect-simpledone-aggregate-gate-20261211: enabled=false——聚合 SimpleDone 漏卡也会被打上，all_done 不可作停任务依据]",
+        "enabled": false,
         "recognition": "Custom",
         "custom_recognition": "CheckCoolDown",
         "custom_recognition_param": {
@@ -211,13 +212,7 @@
         ]
     },
     "Collect_StoryPack_SetSimpleSkip": {
-        "desc": "简单类跳过实现逻辑:发射锚点使得smart动作报err后进入特定存档节点,其他行为一致。此节点启用后读取存档，若通过，直接进入下一个节点链。通过锚点,初次必定为剧情卡,进入此;运行此节点后锚点到dit不用再此识别存档,直接下一步",
-        "recognition": "Custom",
-        "custom_recognition": "CheckCoolDown",
-        "custom_recognition_param": {
-            "card_name": "Pack_Story_SimpleDone",
-            "cycle_type": "g_weekly"
-        },
+        "desc": "简单类跳过实现逻辑:发射锚点使得smart动作报err后进入特定存档节点,其他行为一致。此节点启用后读取存档，若通过，直接进入下一个节点链。通过锚点,初次必定为剧情卡,进入此;运行此节点后锚点到dit不用再此识别存档,直接下一步 [collect-simpledone-aggregate-gate-20261211: 聚合 CheckCoolDown 已移除——SmartSwipe on_error 漏卡也打 SimpleDone，聚合门会整周挡重试；逐卡冷却跳过已采卡即可]",
         "anchor": {
             "SmartSwipOut": "Collect_LocatePack_SimpleSkip_Story",
             "SetSimpleSkip": "Collect_FirstBootPack_To1_Sandbox_Dit"
@@ -228,12 +223,7 @@
         ]
     },
     "Collect_CharacterPack_SetSimpleSkip": {
-        "recognition": "Custom",
-        "custom_recognition": "CheckCoolDown",
-        "custom_recognition_param": {
-            "card_name": "Pack_Character_SimpleDone",
-            "cycle_type": "g_weekly"
-        },
+        "desc": "[collect-simpledone-aggregate-gate-20261211: 聚合 CheckCoolDown 已移除——SmartSwipe on_error 漏卡也打 SimpleDone，聚合门会整周挡重试；逐卡冷却跳过已采卡即可]",
         "anchor": {
             "SmartSwipOut": "Collect_LocatePack_SimpleSkip_Character",
             "SetSimpleSkip": "Collect_FirstBootPack_To1_Sandbox_Dit"
