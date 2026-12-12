@@ -421,7 +421,8 @@
         ],
         "end_hold": 800,
         "duration": 500,
-        "post_delay": 1500
+        "post_delay": 1500,
+        "max_hit": 10
     },
     "Global_BackToPve_PVEBookSwipe_Lift": {
         "desc": "识别活动游戏卡-左划",
@@ -438,7 +439,8 @@
         ],
         "end_hold": 800,
         "duration": 500,
-        "post_delay": 1500
+        "post_delay": 1500,
+        "max_hit": 12
     },
     "Global_BackToPve_TouchPVE1#Pack": {
         "desc": "【传统卡带识别链-预设出口.pve1#】",

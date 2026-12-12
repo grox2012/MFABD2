@@ -28,7 +28,7 @@ DEFAULT_CONFIG = {
     "number_right_pad": 10,
     "scan_step": 3,
     "max_scan_windows": 24,
-    "number_ranges": {"story": [1, 19], "character": [1, 7], "event": [1, 7], "manager": []},
+    "number_ranges": {"story": [1, 20], "character": [1, 19], "event": [1, 7], "manager": []},
     "type_labels": {"story": "剧情游戏卡", "character": "角色游戏卡",
                     "event": "活动游戏卡", "manager": "店长游戏卡"},
     "type_patterns": {
