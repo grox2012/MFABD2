@@ -210,7 +210,7 @@ class CartridgeRescueTests(unittest.TestCase):
 
     def test_family_number_ranges_are_used(self):
         self.assertTrue(cart.valid_number("19", "story", cart.DEFAULT_CONFIG))
-        for number, family in [("19", "character"), ("8", "event"), ("15", "event"), ("1", "manager"), ("0", "story")]:
+        for number, family in [("20", "character"), ("8", "event"), ("15", "event"), ("1", "manager"), ("0", "story")]:
             self.assertFalse(cart.valid_number(number, family, cart.DEFAULT_CONFIG))
 
     def test_general_bad_digit_can_be_corrected_not_only_prefixed(self):
