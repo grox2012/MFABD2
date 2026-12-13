@@ -145,6 +145,29 @@ class ContractTest(unittest.TestCase):
 
 
 class BudgetTests(ContractTest):
+    def test_pause_with_clock_advancing_on_read(self):
+        for seconds in (0, -1, 0.1, 2):
+            with self.subTest(seconds=seconds):
+                now = 0.0
+                sleeps = []
+
+                def clock():
+                    nonlocal now
+                    now += 0.06
+                    return now
+
+                def sleep(delay):
+                    if delay < 0:
+                        raise ValueError("negative sleep")
+                    self.assertGreater(delay, 0)
+                    self.assertLessEqual(delay, 0.1)
+                    sleeps.append(delay)
+
+                budget = Budget(self.messages.append, clock=clock, sleep=sleep)
+                budget.pause(seconds)
+                # Two reads already exceed the short wait.
+                self.assertEqual(bool(sleeps), seconds == 2)
+
     def test_success_report_does_not_revoke_readiness_at_deadline(self):
         budget = self.budget()
         self.clock.now = 300.1

@@ -50,9 +50,12 @@ class Budget:
 
     def pause(self, seconds):
         until = min(self.clock() + seconds, self.deadline)
-        while self.clock() < until:
+        while True:
             self.check()
-            self.sleep(min(0.1, until - self.clock()))
+            remaining = until - self.clock()
+            if remaining <= 0:
+                break
+            self.sleep(min(0.1, remaining))
         self.check()
 
     def success(self):
