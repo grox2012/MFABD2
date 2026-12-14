@@ -1027,16 +1027,14 @@
         "template": [
             "Mirror_FantasiaSquare_Ico.png"
         ],
-        "timeout": 5000,
+        "timeout": 15000,
         "next": [
             "Daily_Pray",
             "Daily_DailyIco_1",
             "Daily_DailyIco_2"
         ],
         "on_error": [
-            "Global_BackToQC1",
-            "Global_Null_Exception",
-            "Global_Null_Panic"
+            "Daily_Square_End"
         ],
         "focus": "ROM.梦幻广场"
     },
