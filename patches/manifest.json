@@ -1493,6 +1493,38 @@
       "verify": "离线:tools/collect_shelf_paging_test.py(分区全覆盖/错误链/步长恢复/页数/禁用候选)+collect_simpledone_test.py+apply_patches --check。实机全清未达成,PR停open;神药范围/上限未定前不进卡。",
       "deploy_notes": "另需Cartridges/Q_cp9-19.png(仓库assets);部署前备份,部署后重启应用。未实机验前不部署live。",
       "retire_when": "上游等效修复槽位盲区与翻页收束且实机全清验证通过。"
+    },
+    {
+      "id": "collect-story19-roi-20261214",
+      "title": "Story_19 改为整条货架匹配",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-14",
+      "issue": "https://github.com/grox2012/MFABD2/issues/48",
+      "intent": "避免槽位锚点调度漏扫第19卡，保留逐卡周冷却。",
+      "files": [
+        "Collect_Launcher.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_Pack_Story_19",
+          "contains": "\"roi\": [0, 548, 1280, 114]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_Pack_Story_19",
+          "count": 1,
+          "anchor": "\"Collect_Pack_Story_19\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            {\n                \"recognition\": \"TemplateMatch\",\n                \"roi\": \"[Anchor]PackFrame_Loc\",\n                \"template\": [\n                    \"Cartridges/Q_sp19.png\"\n                ]\n            },\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"CheckCoolDown\",\n                \"custom_recognition_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        ],\n        \"box_index\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_PackEnd_Ck\",\n            \"patch\": {\n                \"action\": \"Custom\",\n                \"custom_action\": \"MarkComplete\",\n                \"custom_action_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        },\n        \"anchor\": \"Pack_Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Collect_Pack_Click\"\n        ]\n    }",
+          "replacement": "\"Collect_Pack_Story_19\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            {\n                \"recognition\": \"TemplateMatch\",\n                \"roi\": [0, 548, 1280, 114],\n                \"template\": [\n                    \"Cartridges/Q_sp19.png\"\n                ]\n            },\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"CheckCoolDown\",\n                \"custom_recognition_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        ],\n        \"box_index\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_PackEnd_Ck\",\n            \"patch\": {\n                \"action\": \"Custom\",\n                \"custom_action\": \"MarkComplete\",\n                \"custom_action_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        },\n        \"anchor\": \"Pack_Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Collect_Pack_Click\"\n        ]\n    }"
+        }
+      ],
+      "verify": "python3 tools/story19_roi_test.py",
+      "deploy_notes": "仅修改 Story_19 模板搜索范围。",
+      "retire_when": "上游等效修复 Story_19 漏扫并验证逐卡标记。"
     }
   ]
 }

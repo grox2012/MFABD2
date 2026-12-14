@@ -2379,7 +2379,7 @@
         "all_of": [
             {
                 "recognition": "TemplateMatch",
-                "roi": "[Anchor]PackFrame_Loc",
+                "roi": [0, 548, 1280, 114],
                 "template": [
                     "Cartridges/Q_sp19.png"
                 ]
