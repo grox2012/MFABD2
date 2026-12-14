@@ -1270,6 +1270,372 @@
       "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
       "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
       "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
+    },
+    {
+      "id": "setup-swip-guard-20261213",
+      "title": "滑动上限与失败复位",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/63",
+      "intent": "目标未现时 JumpBack 无上限，滑到底仍重试。入口清计数，最多滑四次，超时或失败走 Bail，不操作设置。用合成状态机验第三次失败、正常命中与上限。实机报告称 Bail 已复位，仍待核原件。",
+      "files": [
+        "Setup.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_freshRate_Ck",
+          "contains": "\"next\": [\n            \"Setup_Main_Swip_ClearHit\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_freshRate_Ck",
+          "contains": "\"timeout\": 8000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_freshRate_Ck",
+          "contains": "\"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip",
+          "contains": "\"max_hit\": 4"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip",
+          "contains": "\"timeout\": 8000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip",
+          "contains": "\"next\": [\n            \"Setup_Main_SkipAv\",\n            \"Setup_Main_Swip\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip",
+          "contains": "\"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"action\": \"Custom\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"custom_action\": \"ClearNodeHitCount\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"custom_action_param\": {\n            \"node_name\": [\n                \"Setup_Main_Swip\"\n            ]\n        }"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"timeout\": 8000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"next\": [\n            \"Setup_Main_SkipAv\",\n            \"Setup_Main_Swip\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_ClearHit",
+          "contains": "\"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Swip_Bail",
+          "contains": "\"next\": [\n            \"[Anchor]StartGame_Setup_Change\",\n            \"Global_ToSandBox\"\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_Main_freshRate_Ck",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"Setup_Main_SkipAv\",\n            \"[JumpBack]Setup_Main_Swip\"\n        ]",
+          "replacement": "        \"next\": [\n            \"Setup_Main_Swip_ClearHit\"\n        ],\n        \"timeout\": 8000,\n        \"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_Main_Swip",
+          "count": 1,
+          "anchor": "            \"unchanged_streak\": 3\n        }",
+          "replacement": "            \"unchanged_streak\": 3\n        },\n        \"max_hit\": 4,\n        \"timeout\": 8000,\n        \"next\": [\n            \"Setup_Main_SkipAv\",\n            \"Setup_Main_Swip\"\n        ],\n        \"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Setup_Main_Swip\": {",
+          "replacement": "    \"Setup_Main_Swip_ClearHit\": {\n        \"action\": \"Custom\",\n        \"custom_action\": \"ClearNodeHitCount\",\n        \"custom_action_param\": {\n            \"node_name\": [\n                \"Setup_Main_Swip\"\n            ]\n        },\n        \"timeout\": 8000,\n        \"next\": [\n            \"Setup_Main_SkipAv\",\n            \"Setup_Main_Swip\"\n        ],\n        \"on_error\": [\n            \"Setup_Main_Swip_Bail\"\n        ]\n    },\n    \"Setup_Main_Swip_Bail\": {\n        \"focus\": \"Setup.[ERR]图像设置未见关闭,跳过剩余主设置并复位\",\n        \"next\": [\n            \"[Anchor]StartGame_Setup_Change\",\n            \"Global_ToSandBox\"\n        ]\n    },\n    \"Setup_Main_Swip\": {"
+        }
+      ],
+      "verify": "督导核原件，并观察自然日常 Setup 触发或明示接受临时直达测试。 核验滑动上限与失败复位。",
+      "retire_when": "上游原生实现滑动上限与失败复位且实机验证通过。"
+    },
+    {
+      "id": "setup-ocr-bounds-20261213",
+      "title": "关闭与使用整词识别",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/63",
+      "intent": "控件纵向漂移超出旧框，高度 200 的剪影框仍漏下方点，短词还可能匹配长标签。扩大两框并整词匹配关闭、使用。测上下点、矮框与长词反例。报告仅为临时直达全链，未验自然触发。",
+      "files": [
+        "Setup.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_SkipAv",
+          "contains": "\"roi\": [\n            816,\n            100,\n            355,\n            300\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_SkipAv",
+          "contains": "\"expected\": [\n            \"^关闭$\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Silhouette",
+          "contains": "\"roi\": [\n            454,\n            260,\n            344,\n            340\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_Silhouette",
+          "contains": "\"expected\": [\n            \"^使用$\"\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_Main_SkipAv",
+          "count": 1,
+          "anchor": "        \"roi\": [\n            816,\n            180,\n            355,\n            99\n        ],\n        \"expected\": [\n            \"关闭\"\n        ]",
+          "replacement": "        \"roi\": [\n            816,\n            100,\n            355,\n            300\n        ],\n        \"expected\": [\n            \"^关闭$\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_Main_Silhouette",
+          "count": 1,
+          "anchor": "        \"roi\": [\n            454,\n            368,\n            344,\n            79\n        ],\n        \"expected\": [\n            \"使用\"\n        ]",
+          "replacement": "        \"roi\": [\n            454,\n            260,\n            344,\n            340\n        ],\n        \"expected\": [\n            \"^使用$\"\n        ]"
+        }
+      ],
+      "verify": "督导核原件，并观察自然日常 Setup 触发或明示接受临时直达测试。 核验关闭与使用整词识别。",
+      "retire_when": "上游原生实现关闭与使用整词识别且实机验证通过。"
+    },
+    {
+      "id": "setup-restart-confirm-20261213",
+      "title": "退出后优先确认重启",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/63",
+      "intent": "旧出口直接复位，返回键取消重启提示，变更可能未生效。退出先查弹窗，匹配确认后回启动链。测顺序、文案、确认框及取消点排除。报告仅为临时直达全链，未验自然触发。",
+      "files": [
+        "Setup.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ClothingChange_Ck",
+          "contains": "\"next\": [\n            \"Setup_Main_ExitBack\",\n            \"Global_ToSandBox\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"recognition\": \"TemplateMatch\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"roi\": [\n            1,\n            1,\n            231,\n            124\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"template\": [\n            \"BackButGe.png\",\n            \"BackButGe2.png\",\n            \"UI_qsback.png\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"green_mask\": true"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"action\": \"Click\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"post_delay\": 3000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_ExitBack",
+          "contains": "\"next\": [\n            \"Setup_Main_RestartPopup\",\n            \"Global_ToSandBox\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartPopup",
+          "contains": "\"recognition\": \"OCR\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartPopup",
+          "contains": "\"roi\": [\n            430,\n            325,\n            420,\n            60\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartPopup",
+          "contains": "\"expected\": [\n            \"变更内容将于重启后生效\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartPopup",
+          "contains": "\"timeout\": 10000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartPopup",
+          "contains": "\"next\": [\n            \"Setup_Main_RestartConfirm\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"recognition\": \"OCR\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"roi\": [\n            640,\n            380,\n            160,\n            80\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"expected\": [\n            \"^确认$\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"action\": \"Click\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"post_delay\": 8000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"timeout\": 240000"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_Main_RestartConfirm",
+          "contains": "\"next\": [\n            \"StartGame_Logo\",\n            \"StartGame_LoadingPage\",\n            \"StartGame_TouchStart\",\n            \"Global_ToHomePage_Enter\",\n            \"Global_ToSandBox_Enter\"\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_Main_ClothingChange_Ck",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"[Anchor]StartGame_Setup_Change\",\n            \"Global_ToSandBox\"\n        ]",
+          "replacement": "        \"next\": [\n            \"Setup_Main_ExitBack\",\n            \"Global_ToSandBox\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Setup_Main_ClothingChange_Ck\": {",
+          "replacement": "    \"Setup_Main_ExitBack\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            1,\n            1,\n            231,\n            124\n        ],\n        \"template\": [\n            \"BackButGe.png\",\n            \"BackButGe2.png\",\n            \"UI_qsback.png\"\n        ],\n        \"green_mask\": true,\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Setup_Main_RestartPopup\",\n            \"Global_ToSandBox\"\n        ],\n        \"focus\": \"Setup.退出主设置查重启弹窗\"\n    },\n    \"Setup_Main_RestartPopup\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            430,\n            325,\n            420,\n            60\n        ],\n        \"expected\": [\n            \"变更内容将于重启后生效\"\n        ],\n        \"timeout\": 10000,\n        \"next\": [\n            \"Setup_Main_RestartConfirm\"\n        ],\n        \"focus\": \"Setup.重启弹窗已确认\"\n    },\n    \"Setup_Main_RestartConfirm\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            640,\n            380,\n            160,\n            80\n        ],\n        \"expected\": [\n            \"^确认$\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 8000,\n        \"timeout\": 240000,\n        \"next\": [\n            \"StartGame_Logo\",\n            \"StartGame_LoadingPage\",\n            \"StartGame_TouchStart\",\n            \"Global_ToHomePage_Enter\",\n            \"Global_ToSandBox_Enter\"\n        ],\n        \"focus\": \"Setup.确认重启使声音变更生效\"\n    },\n    \"Setup_Main_ClothingChange_Ck\": {"
+        }
+      ],
+      "verify": "督导核原件，并观察自然日常 Setup 触发或明示接受临时直达测试。 核验退出后优先确认重启。",
+      "retire_when": "上游原生实现退出后优先确认重启且实机验证通过。"
+    },
+    {
+      "id": "setup-equip-more-20261213",
+      "title": "分解菜单展开顺序",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/63",
+      "intent": "子菜单折叠时 Hub 只有直接入口和旧回退，缺少展开步骤。中间插入 More，最多两次。测模板、次序和上限。最终组合未整段复跑。",
+      "files": [
+        "Setup.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_Hub",
+          "contains": "\"next\": [\n            \"Setup_EquipDec\",\n            \"[JumpBack]Setup_EquipDec_More\",\n            \"[JumpBack]Equip_EquipDec\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"max_hit\": 2"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"recognition\": \"TemplateMatch\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"roi\": [\n            1001,\n            646,\n            55,\n            28\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"template\": [\n            \"more.png\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"action\": \"Click\""
+        },
+        {
+          "file": "Setup.json",
+          "node": "Setup_EquipDec_More",
+          "contains": "\"post_delay\": 2000"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Setup.json",
+          "type": "node_replace",
+          "node": "Setup_EquipDec_Hub",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"Setup_EquipDec\",\n            \"[JumpBack]Equip_EquipDec\"\n        ]",
+          "replacement": "        \"next\": [\n            \"Setup_EquipDec\",\n            \"[JumpBack]Setup_EquipDec_More\",\n            \"[JumpBack]Equip_EquipDec\"\n        ]"
+        },
+        {
+          "file": "Setup.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Setup_EquipDec_Hub\": {",
+          "replacement": "    \"Setup_EquipDec_More\": {\n        \"max_hit\": 2,\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            1001,\n            646,\n            55,\n            28\n        ],\n        \"template\": [\n            \"more.png\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 2000,\n        \"focus\": \"Setup.装备分解子菜单\"\n    },\n    \"Setup_EquipDec_Hub\": {"
+        }
+      ],
+      "verify": "督导核原件，并观察自然日常 Setup 触发或明示接受临时直达测试。 核验分解菜单展开顺序。",
+      "retire_when": "上游原生实现分解菜单展开顺序且实机验证通过。"
     }
   ]
 }
