@@ -467,7 +467,7 @@
             "Auto_Battle": "SeasonEvent_EnterlBattle_Challenge"
         },
         "next": [
-            "SeasonEvent_Battle_Start",
+            "Event_QB_Hub_ToChallenge",
             "[JumpBack]Global_BackPageHub_Once"
         ],
         "focus": "EM.活动.前沿门控:前往挑战复判"
@@ -489,7 +489,7 @@
             "Auto_Battle": "SeasonEvent_EnterlBattle_Normal"
         },
         "next": [
-            "SeasonEvent_Battle_Start",
+            "Event_QB_Hub_ToNormal",
             "[JumpBack]Global_BackPageHub_Once"
         ],
         "focus": "EM.活动.前沿门控:前往普通复判"
@@ -1230,6 +1230,7 @@
         "action": "Click",
         "post_delay": 8000,
         "next": [
+            "Event_Error100001",
             "Event_NormalBattleIsOver",
             "Event_NormalBattleBack",
             "Event_TouchNormalBattle",
@@ -2218,6 +2219,7 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "Event_Error100001",
             "AutoBattle_Entry",
             "[JumpBack]AutoBattle_Egress_TurnBack_SkipTalk",
             "[JumpBack]Global_WaitingForLoading",
@@ -2234,6 +2236,7 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "Event_Error100001",
             "Event_FastNormalBattle",
             "AutoBattle_Entry",
             "Event_NoHaveAP"
@@ -2356,5 +2359,74 @@
         "on_error": [
             "Global_ToHomePage"
         ]
+    },
+    "Event_QB_Hub_ToChallenge": {
+        "desc": "[本地补丁] Issue #56：难度选项 override 整表替换 SeasonEvent_Battle_Start.next，指定难度档下锚点消费者 Event_EnterBattle_Auto 不可达，跨难度复判须经 Hub 守卫直达目标入场。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Event_Main"
+        ],
+        "next": [
+            "SeasonEvent_EnterlBattle_Challenge"
+        ],
+        "focus": "EM.活动.前沿门控:Hub直达挑战(绕难度override)"
+    },
+    "Event_QB_Hub_ToNormal": {
+        "desc": "[本地补丁] Issue #56：难度选项 override 整表替换 SeasonEvent_Battle_Start.next，指定难度档下锚点消费者 Event_EnterBattle_Auto 不可达，跨难度复判须经 Hub 守卫直达目标入场。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Event_Main"
+        ],
+        "next": [
+            "SeasonEvent_EnterlBattle_Normal"
+        ],
+        "focus": "EM.活动.前沿门控:Hub直达普通(绕难度override)"
+    },
+    "Event_Error100001": {
+        "desc": "[本地补丁] Issue #56：数量不足 error:100001 = 消耗后客户端状态未刷新/重复请求。见码点确认后 StopTask，禁止重复消耗；门检重进/重启直读票数与代币再决定。",
+        "recognition": "OCR",
+        "roi": [
+            500,
+            310,
+            280,
+            70
+        ],
+        "expected": [
+            "100001"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Event_Error100001_Confirm"
+        ],
+        "on_error": [
+            "Event_Error100001_Stop"
+        ],
+        "focus": "[color:red][ERR] error:100001 数量不足，停重复消耗 [/color]"
+    },
+    "Event_Error100001_Confirm": {
+        "desc": "[本地补丁] Issue #56：关闭 100001 弹窗后显性停止。",
+        "recognition": "OCR",
+        "roi": [
+            500,
+            375,
+            280,
+            55
+        ],
+        "expected": [
+            "确认"
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "Event_Error100001_Stop"
+        ]
+    },
+    "Event_Error100001_Stop": {
+        "desc": "[本地补丁] Issue #56：100001 终点，门检须重进直读。",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "focus": "[color:red][ERR] error:100001 已停，门检重进直读票数/代币 [/color]"
     }
 }
