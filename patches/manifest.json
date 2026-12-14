@@ -1270,6 +1270,55 @@
       "verify": "实机已验（live，登记前）：12-05 离线全断言+5 变异 ALL PASS、部署后 live 副本复跑全绿；12-06 两轮 solo 均 EnterlBattle_Normal、EnterlBattle_Challenge 提及 0、TabTo 两节点本体执行 0、票门干净退出；12-07 NormalBattleIsOver 16:13:36→Battle_Start 16:13:41→Confirm/ChallengeTicket_Empty 16:13:45 战后重入 verify close；12-08 挑战页两轮 NormlBattle→NormlBattle_Enable→TabAutoBattle_Challenge 实打且 EnterlBattle_Normal DONE=0（单 run 逐关推进整体 FAIL 系结算识别断裂另单 #28，不推翻就地边）。本单离线：tools/eventbattle_live_three_fixes_test.py（三处语义/票门/MAX 单链/结算链断言+5 变异）与 tools/eventbattle_frontier_test.py 20 项对 fork 源码运行，输出存 tools/eventbattle_live_three_fixes_test_output_20261210.txt；applier 纯净树 PENDING→APPLIED→幂等自测。帧级 settlement_fix_test.py 需 ADB 模拟器，案头单不运行。",
       "deploy_notes": "live 自 2026-12-05 已部署且为正确语义，本单只补 fork 源码+manifest，不写 live、不碰模拟器。EventBattle.json 节点 137 不变。",
       "retire_when": "上游合入等效修复（Auto 入场前锋优先、未通关关不回弹、战后回票门复判），且实机验证通过。"
+    },
+    {
+      "id": "redemption-tower-entry-20261213",
+      "title": "进塔长按与入口识别",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/64",
+      "intent": "移动结束仍未到塔入口，报告仅证实人工长按可达塔页。原长按和等待偏短、入口框偏窄；长按 5000→9000 ms、等待 3000→4000 ms，框改为 [500,360,260,140]。测三值和合成入口点；未验自动战斗。",
+      "files": [
+        "Redemption.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Move",
+          "contains": "\"duration\": 9000"
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Move",
+          "contains": "\"post_delay\": 4000"
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Redemption_In",
+          "contains": "\"roi\": [\n            500,\n            360,\n            260,\n            140\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Evil_Move",
+          "count": 1,
+          "anchor": "        \"duration\": 5000,\n        \"post_delay\": 3000",
+          "replacement": "        \"duration\": 9000,\n        \"post_delay\": 4000"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Evil_Redemption_In",
+          "count": 1,
+          "anchor": "        \"roi\": [\n            524,\n            391,\n            190,\n            78\n        ]",
+          "replacement": "        \"roi\": [\n            500,\n            360,\n            260,\n            140\n        ]"
+        }
+      ],
+      "verify": "待免费钥匙首验 MFA 全任务战斗段。 核验进塔长按与入口识别。",
+      "retire_when": "上游原生实现进塔长按与入口识别且实机验证通过。"
     }
   ]
 }

@@ -114,8 +114,8 @@
             651,
             171
         ],
-        "duration": 5000,
-        "post_delay": 3000,
+        "duration": 9000,
+        "post_delay": 4000,
         "next": [
             "Redemption_Evil_Redemption_Start"
         ],
@@ -129,10 +129,10 @@
     "Redemption_Evil_Redemption_In": {
         "recognition": "OCR",
         "roi": [
-            524,
-            391,
-            190,
-            78
+            500,
+            360,
+            260,
+            140
         ],
         "expected": [
             "^(?=.*[救赎])(?=.*[之塔]).{3,5}$"
