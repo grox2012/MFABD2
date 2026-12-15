@@ -9,8 +9,8 @@
 改为链内埋两个动作节点：
 
 - **A `GoldSnapshot`** —— 挂在「物品已被 OCR 确认存在」之后、点击之前，记基准值。
-  每次执行都清除旧基准和结论，再覆盖记录新基准；读数失败也不会留下旧基准。
-  重试回边应放在基准节点之后，不能在成交后重新记录购前值。
+  由主控在每轮入口清理旧状态。同轮重入保留首次尝试（包括不可读），
+  避免把交易后余额当作基准或丢失尚未领取的结论。
 - **B `GoldVerdict`** —— 挂在 `Arbitrage_Sell_End`（复位态确认）上，取终值算差额。
 
 两者只**测量**，不判"卖成没卖成" —— 判据归主控，它才知道还有没有别的候选要试。
@@ -32,7 +32,8 @@ B 未执行（链条中途断了、没走到复位态）时 `take_verdict()` 返
 ## Pipeline 直接接入
 
 - action GoldSnapshot：custom_action_param.node 可选，默认 Arbitrage_Sell_GoldRead。
-  每次覆盖基准并清旧结论；读取失败仍返回 True，但后续金币识别不会命中。
+  轮前用 GoldClear 或 clear_verdict() 重置。首次读取失败仍返回 True，
+  但本轮后续金币识别不会命中；重试不能代替新一轮的显式重置。
 - recognition GoldVerdict：custom_recognition_param.node 同上；direction 必填，
   decrease 表示金币减少（购买），increase 表示金币增加（出售）。
   使用本次识别画面；无基准、读不到或方向不符均不命中。不消耗基准、不写结论。
@@ -101,10 +102,16 @@ _GOLD_NODE_DEFAULT = "Arbitrage_Sell_GoldRead"
 # 位数上界：超过这个位数不可能是真金币，是把别的元素也吃进来了。
 _GOLD_MAX_DIGITS = 12
 
-# Snapshot 覆盖；动作 Verdict 消费，识别 Verdict 只读，Clear 清除。
+# None 表示尚未快照；{"gold": None} 表示首读失败。动作 Verdict 消费，识别只读。
 _BASELINE: Optional[dict] = None
 # B 写、主控一次性消费。
 _VERDICT: Optional[dict] = None
+# 一键购买全部收藏的金币确认节点（节点名含历史拼写 Glod）。只给这一节点
+# 记采购收据：补买精确核对会重复调用 GoldVerdict、出售侧也共用本识别器，
+# 若见命中就记会把逐笔收据记重或记串。收据只写日志，不授权交易、不供选量、
+# 不参与命中判定；金额是整笔一键购买的金币差额，拆不出逐卡带/逐商品明细。
+_FAVORITE_BUY_CONFIRM_NODE = "Arbitrage_Favorit_Buy_GlodConfirm"
+_PURCHASE_RECEIPT: Optional[dict] = None
 
 
 def _node_of(argv) -> str:
@@ -215,6 +222,19 @@ def get_baseline() -> Optional[int]:
     return _BASELINE.get("gold") if _BASELINE is not None else None
 
 
+def clear_purchase_receipt() -> None:
+    """采购轮次入口与新基准首次快照时清除一键购买收据，防旧收据串轮。"""
+    global _PURCHASE_RECEIPT
+    _PURCHASE_RECEIPT = None
+
+
+def take_purchase_receipt() -> Optional[dict]:
+    """取走本轮一键购买收据并清空；None 表示金币减少确认从未命中。"""
+    global _PURCHASE_RECEIPT
+    receipt, _PURCHASE_RECEIPT = _PURCHASE_RECEIPT, None
+    return receipt
+
+
 # ==========================================
 # 链内测量点
 # ==========================================
@@ -224,10 +244,12 @@ class GoldSnapshot(CustomAction):
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         global _BASELINE
-        clear_verdict()
+        # 同轮重入不重读，也不清掉识别已记的收据或动作已写的结论。
+        if _BASELINE is not None or _VERDICT is not None:
+            return True
+        clear_purchase_receipt()
         gold = _read_gold(context, _node_of(argv))
-        if gold is not None:
-            _BASELINE = {"gold": gold}
+        _BASELINE = {"gold": gold}
         mfaalog.info(
             f"[Gold] 📌 基准 {gold:,}" if gold is not None else "[Gold] 📌 基准读数不可用"
         )
@@ -279,6 +301,19 @@ class GoldVerdictRecognition(CustomRecognition):
             if expected is not None and delta != expected:
                 return None
             if (direction == "decrease" and delta < 0) or (direction == "increase" and delta > 0):
+                # 仅日志收据：命中判定已在上面完成，本段不改返回值与基准。
+                # 同一基准重复评估只记首个命中，避免一笔购买在账里出现两次。
+                global _PURCHASE_RECEIPT
+                if (getattr(argv, "node_name", None) == _FAVORITE_BUY_CONFIRM_NODE
+                        and direction == "decrease" and expected is None
+                        and _PURCHASE_RECEIPT is None):
+                    _PURCHASE_RECEIPT = {"before": before, "after": after,
+                                         "spent": -delta, "direction": direction}
+                    mfaalog.info(
+                        f"[PurchaseReceipt] kind=favorite_one_click status=confirmed "
+                        f"spent={-delta} before={before} after={after} "
+                        f"source=gold_decrease node={_FAVORITE_BUY_CONFIRM_NODE}"
+                    )
                 return CustomRecognition.AnalyzeResult(
                     box=(0, 0, 1, 1),
                     detail={"before": before, "after": after, "delta": delta, "direction": direction},
