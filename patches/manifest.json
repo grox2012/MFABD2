@@ -1495,21 +1495,42 @@
       "retire_when": "上游等效修复槽位盲区与翻页收束且实机全清验证通过。"
     },
     {
-      "id": "collect-story19-roi-20261214",
-      "title": "Story_19 改为整条货架匹配",
+      "id": "collect-story19-static-scan-20261215",
+      "title": "货架静止后有界补扫当前页",
       "kind": "shared-fix",
       "status": "active-local",
-      "introduced": "2026-12-14",
+      "introduced": "2026-12-15",
       "issue": "https://github.com/grox2012/MFABD2/issues/48",
-      "intent": "避免槽位锚点调度漏扫第19卡，保留逐卡周冷却。",
+      "intent": "回到末页后翻页静止可能跳过整页；恢复 Story_19 槽位锚点以免抢占相邻卡，进卡后重置补扫门。",
       "files": [
-        "Collect_Launcher.json"
+        "Collect_Launcher.json",
+        "Collect_Navigation.json"
       ],
       "applied_markers": [
         {
           "file": "Collect_Launcher.json",
           "node": "Collect_Pack_Story_19",
-          "contains": "\"roi\": [0, 548, 1280, 114]"
+          "contains": "\"roi\": \"[Anchor]PackFrame_Loc\""
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_LocatePackFrame_Smart_Swip_Recovery",
+          "contains": "\"on_error\": [\n            \"Collect_StaticScan_Gate\",\n            \"[Anchor]SmartSwipOut\",\n            \"Global_Null\"\n        ]"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_StaticScan_Gate",
+          "contains": "        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Collect_StaticScan\",\n            \"max\": 1\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Collect_StaticScan\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Collect_StaticScan_DisableSwip\"\n        ]"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_StaticScan_DisableSwip",
+          "contains": "        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_LocatePackFrame_Smart_Swip\",\n            \"patch\": {\n                \"custom_recognition_param\": {\n                    \"tag\": \"LocPage_SmartSwip\",\n                    \"max\": 0\n                }\n            }\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Loc1\"\n        ]"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_OperationsMain_Sandplay",
+          "contains": "\"tags\": [\n                \"LocPage_SmartSwip\",\n                \"Tab3_OnFoot\",\n                \"NviMap_Sub_Err\",\n                \"Collect_StaticScan\"\n            ]"
         }
       ],
       "edits": [
@@ -1518,13 +1539,36 @@
           "type": "node_replace",
           "node": "Collect_Pack_Story_19",
           "count": 1,
-          "anchor": "\"Collect_Pack_Story_19\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            {\n                \"recognition\": \"TemplateMatch\",\n                \"roi\": \"[Anchor]PackFrame_Loc\",\n                \"template\": [\n                    \"Cartridges/Q_sp19.png\"\n                ]\n            },\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"CheckCoolDown\",\n                \"custom_recognition_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        ],\n        \"box_index\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_PackEnd_Ck\",\n            \"patch\": {\n                \"action\": \"Custom\",\n                \"custom_action\": \"MarkComplete\",\n                \"custom_action_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        },\n        \"anchor\": \"Pack_Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Collect_Pack_Click\"\n        ]\n    }",
-          "replacement": "\"Collect_Pack_Story_19\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            {\n                \"recognition\": \"TemplateMatch\",\n                \"roi\": [0, 548, 1280, 114],\n                \"template\": [\n                    \"Cartridges/Q_sp19.png\"\n                ]\n            },\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"CheckCoolDown\",\n                \"custom_recognition_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        ],\n        \"box_index\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_PackEnd_Ck\",\n            \"patch\": {\n                \"action\": \"Custom\",\n                \"custom_action\": \"MarkComplete\",\n                \"custom_action_param\": {\n                    \"card_name\": \"Story_19_被遗忘的战争\",\n                    \"cycle_type\": \"g_weekly\"\n                }\n            }\n        },\n        \"anchor\": \"Pack_Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Collect_Pack_Click\"\n        ]\n    }"
+          "anchor": "\"roi\": [0, 548, 1280, 114]",
+          "replacement": "\"roi\": \"[Anchor]PackFrame_Loc\""
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_LocatePackFrame_Smart_Swip_Recovery",
+          "count": 1,
+          "anchor": "\"on_error\": [\n            \"[Anchor]SmartSwipOut\",\n            \"Global_Null\"\n        ]",
+          "replacement": "\"on_error\": [\n            \"Collect_StaticScan_Gate\",\n            \"[Anchor]SmartSwipOut\",\n            \"Global_Null\"\n        ]"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {",
+          "replacement": "    \"Collect_StaticScan_Gate\": {\n        \"desc\": \"滑动静止不代表当前页已扫描。只补扫一次，进卡后重置。\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"Collect_StaticScan\",\n            \"max\": 1\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Collect_StaticScan\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Collect_StaticScan_DisableSwip\"\n        ]\n    },\n    \"Collect_StaticScan_DisableSwip\": {\n        \"action\": \"Custom\",\n        \"custom_action\": \"PatchPipeline\",\n        \"custom_action_param\": {\n            \"target\": \"Collect_LocatePackFrame_Smart_Swip\",\n            \"patch\": {\n                \"custom_recognition_param\": {\n                    \"tag\": \"LocPage_SmartSwip\",\n                    \"max\": 0\n                }\n            }\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Loc1\"\n        ]\n    },\n    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_OperationsMain_Sandplay",
+          "count": 1,
+          "anchor": "\"tags\": [\n                \"LocPage_SmartSwip\",\n                \"Tab3_OnFoot\",\n                \"NviMap_Sub_Err\"\n            ]",
+          "replacement": "\"tags\": [\n                \"LocPage_SmartSwip\",\n                \"Tab3_OnFoot\",\n                \"NviMap_Sub_Err\",\n                \"Collect_StaticScan\"\n            ]"
         }
       ],
-      "verify": "python3 tools/story19_roi_test.py",
-      "deploy_notes": "仅修改 Story_19 模板搜索范围。",
-      "retire_when": "上游等效修复 Story_19 漏扫并验证逐卡标记。"
+      "verify": "python3 tools/story19_roi_test.py；实机须核对 Story_19 runnable、单独标记且 unmarked 不含 19。",
+      "deploy_notes": "与货架分页补丁配套，Launcher 与 Navigation 同步；待实机验证。",
+      "retire_when": "上游已等效处理末页漏扫且逐卡标记通过实机验证。"
     }
   ]
 }

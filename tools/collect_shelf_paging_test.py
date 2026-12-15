@@ -32,7 +32,7 @@ class T(unittest.TestCase):
         r = D["Collect_LocatePackFrame_Smart_Swip_Recovery"]; q = r["custom_action_param"]
         self.assertNotEqual(q["begin"], p["begin"]); self.assertNotEqual(q["duration"], p["duration"])
         self.assertEqual(r["next"], ["Collect_LocatePackFrame_Smart_Swip_UpdateTag"])
-        self.assertEqual(r["on_error"][0], "[Anchor]SmartSwipOut")
+        self.assertEqual(r["on_error"], ["Collect_StaticScan_Gate", "[Anchor]SmartSwipOut", "Global_Null"])
         for a in (p, q):
             self.assertEqual(a["detect_roi"], [1064, 601, 213, 52]); self.assertEqual(a["threshold"], 3.0)
     def test_pages_to_8(self):

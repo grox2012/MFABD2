@@ -1549,8 +1549,43 @@
             "Collect_LocatePackFrame_Smart_Swip_UpdateTag"
         ],
         "on_error": [
+            "Collect_StaticScan_Gate",
             "[Anchor]SmartSwipOut",
             "Global_Null"
+        ]
+    },
+    "Collect_StaticScan_Gate": {
+        "desc": "滑动静止不代表当前页已扫描。只补扫一次，进卡后重置。",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Collect_StaticScan",
+            "max": 1
+        },
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Collect_StaticScan",
+            "value": 1
+        },
+        "next": [
+            "Collect_StaticScan_DisableSwip"
+        ]
+    },
+    "Collect_StaticScan_DisableSwip": {
+        "action": "Custom",
+        "custom_action": "PatchPipeline",
+        "custom_action_param": {
+            "target": "Collect_LocatePackFrame_Smart_Swip",
+            "patch": {
+                "custom_recognition_param": {
+                    "tag": "LocPage_SmartSwip",
+                    "max": 0
+                }
+            }
+        },
+        "next": [
+            "Collect_LocatePackFrame_Loc1"
         ]
     },
     "Collect_LocatePackFrame_Smart_Swip_UpdateTag": {
@@ -2379,7 +2414,7 @@
         "all_of": [
             {
                 "recognition": "TemplateMatch",
-                "roi": [0, 548, 1280, 114],
+                "roi": "[Anchor]PackFrame_Loc",
                 "template": [
                     "Cartridges/Q_sp19.png"
                 ]
