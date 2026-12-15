@@ -22,7 +22,7 @@ from maa.custom_recognition import CustomRecognition
 from utils import mfaalog
 from utils.ocr_score import select_best_ocr
 from utils.name_i18n import canon
-from utils.ocr_item_name import clean, resolve_item_ocr, is_category_label
+from utils.ocr_item_name import clean, is_premium_label, resolve_item_ocr, sell_list_receipt, is_category_label
 
 
 @AgentServer.custom_recognition("OCRBestScore")
@@ -75,13 +75,14 @@ class OCRItemName(CustomRecognition):
             result = context.run_recognition(source, argv.image, {source: {"expected": []}})
             if result is None:
                 raise ValueError("商品名称 OCR 未执行")
-            candidates, unknown, observations = [], [], []
+            candidates, unknown, observations, tokens = [], [], [], []
             items = getattr(result, "filtered_results", None) or []
             for match in items:
                 candidate = select_best_ocr([match])
                 if candidate is None:
                     unknown.append({"basis": "invalid_candidate"})
                     continue
+                tokens.append(candidate)
                 text = clean(candidate["text"])
                 # The list ROI also contains quantities, prices and category labels.
                 if (not re.search(r"[一-龥]", text)
@@ -89,16 +90,39 @@ class OCRItemName(CustomRecognition):
                         or is_category_label(text)):
                     continue
                 resolved = resolve_item_ocr(context, source, argv.image, candidate)
+                resolved.update(box=candidate["box"], score=candidate["score"])
                 observations.append(resolved)
-                if not resolved["confirmed"]:
-                    unknown.append(resolved)
-                elif resolved["name"] == target:
+                if resolved["confirmed"] and resolved["name"] == target:
                     candidates.append(candidate)
+            shape = getattr(argv.image, "shape", ())
+            scale = shape[1] / 1280 if len(shape) >= 2 and shape[1] else 1.0
+            confirmed = [entry for entry in observations if entry["confirmed"]]
+            # A premium percent label bound to an already-named card is
+            # not an unconfirmed item name; anything else unresolved
+            # stays unconfirmed so the caller still fails closed.
+            ignored = []
+            kept = []
+            for entry in observations:
+                token = {"text": entry.get("raw", ""), "box": entry.get("box") or []}
+                if not entry["confirmed"] and is_premium_label(token, confirmed, scale=scale):
+                    ignored.append({"raw": entry.get("raw"), "box": entry.get("box"),
+                                    "score": entry.get("score")})
+                else:
+                    kept.append(entry)
+                    if not entry["confirmed"]:
+                        unknown.append(entry)
+            observations = kept
             best = select_best_ocr(candidates)
             return self.AnalyzeResult(box=best["box"] if best else None, detail={
                 "source": source, "source_reco_id": result.reco_id, "item_name": target,
                 "candidate_count": len(candidates), "best": best, "names": observations,
                 "unconfirmed_names": unknown, "name_read_failed": not observations,
+                "sell_receipt": {
+                    "source": source, "source_reco_id": result.reco_id,
+                    "recipes": sell_list_receipt(observations, tokens, scale=scale),
+                    "unconfirmed": [{"raw": entry.get("raw"), "box": entry.get("box"),
+                                     "quantity": "unconfirmed"} for entry in unknown],
+                    "ignored_premium_labels": ignored},
                 "reason": "highest_score" if best else "no_confirmed_item"})
         except Exception as exc:
             mfaalog.warning(f"[OCRItemName] {exc}")

@@ -132,3 +132,97 @@ def has_unconfirmed_item_name(detail):
     if isinstance(detail, list):
         return any(has_unconfirmed_item_name(value) for value in detail)
     return False
+
+
+@lru_cache(maxsize=1)
+def recipe_names():
+    data = Path(__file__).resolve().parents[1] / "data"
+    items = json.loads((data / "bd2_item_names_i18n.json").read_text(encoding="utf-8"))
+    return frozenset(item["cn"] for item in items if item.get("category") == "Recipe")
+
+
+# Sell-list premium labels sit left of the card name (observed OCR:
+# "83%套" box [392,222,71,17], the card's confirmed name
+# 三文鱼芥末寿司 at [477,223,116,20]). OCR may glue one stray CJK glyph to
+# the percent. Such a token is a label only when that same card already
+# has a confirmed name in the same row; otherwise it stays unconfirmed
+# and the caller must fail closed. A trailing catalog name (米/虾/盐)
+# or two-plus CJK characters are never treated as a label.
+_PREMIUM_LABEL = re.compile(r"^[+\-↓↑◆▲▼]*\d{1,4}(?:\.\d+)?%(?P<tail>[一-龥])?$")
+
+
+def is_premium_label(token, confirmed, *, scale=1.0, aliases=None):
+    """True only for a percent token geometrically bound to a named card."""
+    match = _PREMIUM_LABEL.fullmatch(clean(token.get("text", "")))
+    box = token.get("box") or []
+    if not match or len(box) != 4:
+        return False
+    tail = match.group("tail")
+    if tail and tail in (item_aliases() if aliases is None else aliases):
+        return False
+    x, y, w, _h = box
+    for entry in confirmed:
+        name_box = entry.get("box") or []
+        if len(name_box) != 4 or not entry.get("confirmed"):
+            continue
+        nx, ny = name_box[0], name_box[1]
+        if (abs(ny - y) <= 12 * scale and 60 * scale <= nx - x <= 110 * scale
+                and x + w <= nx):
+            return True
+    return False
+
+
+def sell_list_receipt(entries, tokens, *, scale=1.0, recipes=None):
+    """Per-recipe receipt from one sell-list frame; log evidence only.
+
+    Quantity is the unique numeric token under the card icon (left of
+    the name column, below the name row; calibrated against confirmed
+    sell-list cards, all with the token right edge 13-15px left of the
+    name at 1280px width). The right-edge band matters: a dropped-digit
+    OCR read was observed with a 26px gap, so such a token must come
+    out unconfirmed rather than as a truncated quantity. Anything not
+    unique or outside the band is the explicit string "unconfirmed".
+    This receipt never authorizes a sale or supplies a sell quantity; the
+    quantity window remains the only source for that.
+    """
+    recipes = recipe_names() if recipes is None else recipes
+    rows = []
+    for entry in entries:
+        if not entry.get("confirmed") or entry.get("name") not in recipes:
+            continue
+        box = entry.get("box") or []
+        quantity = "unconfirmed"
+        if len(box) == 4:
+            nx, ny = box[0], box[1]
+            found = []
+            for token in tokens:
+                tbox = token.get("box") or []
+                text = clean(token.get("text", ""))
+                if (len(tbox) == 4 and re.fullmatch(r"\d{1,7}", text)
+                        and float(token.get("score", 0)) >= 0.6
+                        and nx - 110 * scale <= tbox[0]
+                        and 8 * scale <= nx - (tbox[0] + tbox[2]) <= 22 * scale
+                        and 35 * scale <= tbox[1] - ny <= 70 * scale):
+                    found.append(int(text))
+            if len(found) == 1:
+                quantity = found[0]
+        rows.append({"name": entry["name"], "quantity": quantity,
+                     "box": list(box), "score": entry.get("score")})
+    return rows
+
+
+def find_sell_receipt(detail):
+    """Find the sell_receipt dict through native Or/Custom wrappers."""
+    if isinstance(detail, dict):
+        if isinstance(detail.get("sell_receipt"), dict):
+            return detail["sell_receipt"]
+        for value in detail.values():
+            found = find_sell_receipt(value)
+            if found is not None:
+                return found
+    elif isinstance(detail, list):
+        for value in detail:
+            found = find_sell_receipt(value)
+            if found is not None:
+                return found
+    return None
