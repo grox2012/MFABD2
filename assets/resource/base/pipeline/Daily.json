@@ -1016,28 +1016,28 @@
         ]
     },
     "Daily_FantasiaSquare": {
-    "desc": "广场身份确认后15s无许愿/移动图标命中=未证实(按钮不在场与认不出来分不开),走Daily_Square_Unconfirmed不打完成标记,本周期下次运行还会重试。旧写法把超时当今日已祈祷打标,2026-12-17实证OCR16次全空仍打标,已废",
-    "recognition": "TemplateMatch",
-    "roi": [
-        656,
-        622,
-        77,
-        66
-    ],
-    "template": [
-        "Mirror_FantasiaSquare_Ico.png"
-    ],
-    "timeout": 15000,
-    "next": [
-        "Daily_Pray",
-        "Daily_DailyIco_1",
-        "Daily_DailyIco_2"
-    ],
-    "on_error": [
-        "Daily_Square_Unconfirmed"
-    ],
-    "focus": "ROM.梦幻广场"
-},
+        "desc": "广场身份确认后15s无许愿/移动图标命中=未证实(按钮不在场与认不出来分不开),走Daily_Square_Unconfirmed不打完成标记,本周期下次运行还会重试。旧写法把超时当今日已祈祷打标,2026-12-17实证OCR16次全空仍打标,已废",
+        "recognition": "TemplateMatch",
+        "roi": [
+            656,
+            622,
+            77,
+            66
+        ],
+        "template": [
+            "Mirror_FantasiaSquare_Ico.png"
+        ],
+        "timeout": 15000,
+        "next": [
+            "Daily_Pray",
+            "Daily_DailyIco_1",
+            "Daily_DailyIco_2"
+        ],
+        "on_error": [
+            "Daily_Square_Unconfirmed"
+        ],
+        "focus": "ROM.梦幻广场"
+    },
     "Daily_DailyIco_1": {
         "recognition": "TemplateMatch",
         "roi": [
