@@ -19,7 +19,9 @@ sys.path.insert(0, str(ROOT / "agent"))
 Library.version()
 from maa.agent.agent_server import AgentServer
 with patch.object(AgentServer, "custom_action", return_value=lambda cls: cls), \
-     patch.object(AgentServer, "custom_recognition", return_value=lambda cls: cls):
+     patch.object(AgentServer, "custom_recognition", return_value=lambda cls: cls), \
+     patch.object(AgentServer, "_set_api_properties"), \
+     patch.object(AgentServer, "context_sink", return_value=lambda cls: cls):
     from action import inventory_archive as action, arbitrage_flow as flow
 from utils import arbitrage_store as store, inventory_archive as history
 from verify_inventory_archive import ArchiveFixture, MemoryStore
