@@ -19,7 +19,7 @@ def is_category_label(text):
     Do not use substring matching: a truncated item name such as 茶 must remain
     unconfirmed, so the sale search cannot incorrectly conclude zero inventory.
     """
-    return clean(text).lstrip('◆◇■□●•·') in {
+    return clean(text).lstrip('◆◇■□●○▲▼△▽★☆•·') in {
         '食物', '食材', '材料', '料理', '料理食材', '售罄', '已售完',
         '装备材料', '裝備材料', '装備材料', '裝备材料', '圣石', '聖石',
     }
@@ -226,3 +226,78 @@ def find_sell_receipt(detail):
             if found is not None:
                 return found
     return None
+
+# A card badge can OCR as one stray CJK glyph between the premium
+# percent and an already-confirmed card name. Ignore it only when every
+# guard holds: one non-catalog character, score below the name threshold,
+# same row as a premium percent on its left, and immediately left of a
+# confirmed card. Anything else stays unconfirmed and blocks zero.
+_PERCENT_TOKEN = re.compile(r"^[+\-↓↑◆▲▼]*[\d.]+%")
+
+
+def is_badge_glyph(entry, confirmed, tokens, *, scale=1.0, aliases=None):
+    text = clean(entry.get("raw", ""))
+    box = entry.get("box") or []
+    if (len(text) != 1 or not re.fullmatch(r"[一-龥]", text)
+            or text in (item_aliases() if aliases is None else aliases)
+            or float(entry.get("score", 1.0)) >= 0.6 or len(box) != 4):
+        return False
+    x, y, w, _h = box
+    if not any(len(t.get("box") or []) == 4
+               and _PERCENT_TOKEN.match(clean(t.get("text", "")))
+               and abs(t["box"][1] - y) <= 12 * scale
+               and t["box"][0] + t["box"][2] <= x + 4 * scale
+               for t in tokens):
+        return False
+    for card in confirmed:
+        name_box = card.get("box") or []
+        if len(name_box) != 4 or not card.get("confirmed"):
+            continue
+        nx, ny = name_box[0], name_box[1]
+        if abs(ny - y) <= 12 * scale and 0 <= nx - (x + w) <= 40 * scale:
+            return True
+    return False
+
+# Missing receipt quantities get one bounded OCR reread of the icon crop.
+# Acceptance still goes through sell_list_receipt, so its geometry band
+# and uniqueness rules do not loosen. This is log evidence only; a
+# recovered quantity never authorizes a sale or supplies a sell amount.
+def sell_quantity_roi(box, *, scale=1.0):
+    nx, ny = box[0], box[1]
+    return [round(nx - 100 * scale), round(ny + 32 * scale),
+            round(95 * scale), round(52 * scale)]
+
+
+def reread_missing_quantities(context, node, image, entries, rows, tokens,
+                              *, scale=1.0, recipes=None):
+    by_name = {}
+    for entry in entries:
+        if entry.get("confirmed"):
+            by_name.setdefault(entry.get("name"), []).append(entry)
+    out = []
+    for row in rows:
+        if row.get("quantity") != "unconfirmed" or len(row.get("box") or []) != 4:
+            out.append(row)
+            continue
+        extra = []
+        try:
+            if not getattr(getattr(context, "tasker", None), "stopping", False):
+                roi = sell_quantity_roi(row["box"], scale=scale)
+                result = context.run_recognition(node, image, {node: {
+                    "roi": roi, "roi_offset": [0, 0, 0, 0], "expected": []}})
+                for item in getattr(result, "filtered_results", None) or []:
+                    value = select_best_ocr([item])
+                    if value is not None:
+                        extra.append(value)
+        except Exception:
+            extra = []
+        recovered = row
+        for entry in by_name.get(row.get("name"), []):
+            if list(entry.get("box") or []) != list(row["box"]):
+                continue
+            redo = sell_list_receipt([entry], list(tokens) + extra,
+                                     scale=scale, recipes=recipes)
+            if redo and redo[0]["quantity"] != "unconfirmed":
+                recovered = {**redo[0], "quantity_source": "crop_reread"}
+        out.append(recovered)
+    return out

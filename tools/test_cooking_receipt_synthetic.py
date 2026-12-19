@@ -65,7 +65,9 @@ name_i18n = types.ModuleType("utils.name_i18n"); name_i18n.canon = lambda s: s
 sys.modules["utils.name_i18n"] = name_i18n
 
 from recognition.ocr_score import OCRItemName  # noqa: E402
-from utils.ocr_item_name import has_unconfirmed_item_name, is_premium_label  # noqa: E402
+from utils.ocr_item_name import (has_unconfirmed_item_name, is_badge_glyph,
+                               is_category_label, is_premium_label,
+                               reread_missing_quantities)  # noqa: E402
 
 
 class Result:
@@ -159,6 +161,36 @@ def main():
     # Guard 4: an unknown item-like name still blocks the absent judgement.
     r4 = run(ITEMS + [token([742, 223, 80, 20], "未知料理甲", 0.99)])
     assert r4.detail["unconfirmed_names"] and has_unconfirmed_item_name(r4.detail)
+
+    # Category labels: exact set only, main bullets and live geometric
+    # prefixes both accepted; a decorated item name is not a heading.
+    assert is_category_label("◆食物") and is_category_label("•食物")
+    assert is_category_label("★料理食材") and not is_category_label("◆鸡肉卷")
+    assert not is_category_label("茶")
+
+    # Badge glyph: every geometric/score/catalog guard has to hold.
+    card=[{"confirmed":True,"name":"烤蜂蜜苹果","box":[477,223,84,20]}]
+    pct=[token([392,222,42,17],"◆87%",0.9)]
+    badge={"raw":"关","box":[448,224,14,12],"score":0.382,"confirmed":False}
+    assert is_badge_glyph(badge,card,pct,aliases={"米":"米"})
+    assert not is_badge_glyph({**badge,"score":0.9},card,pct,aliases={})
+    assert not is_badge_glyph({**badge,"raw":"米"},card,pct,aliases={"米":"米"})
+    assert not is_badge_glyph(badge,card,[],aliases={})
+    assert not is_badge_glyph(badge,[],pct,aliases={})
+
+    # Quantity reread: a crop token inside the original band recovers the
+    # receipt; a stray token outside it does not. Neither authorizes sale.
+    entry={"confirmed":True,"name":"鸡肉卷","box":[476,136,54,20],"score":0.99}
+    row={"name":"鸡肉卷","quantity":"unconfirmed","box":[476,136,54,20],"score":0.99}
+    class CropCtx:
+        tasker=types.SimpleNamespace(stopping=False)
+        def __init__(self,items): self.items=items
+        def run_recognition(self,node,image,override=None):
+            return types.SimpleNamespace(filtered_results=self.items)
+    got2=reread_missing_quantities(CropCtx([token([430,188,32,18],"42")]),"n",Img(),[entry],[row],[],recipes={"鸡肉卷"})
+    assert got2[0]["quantity"]==42 and got2[0]["quantity_source"]=="crop_reread",got2
+    got3=reread_missing_quantities(CropCtx([token([476,188,32,18],"42")]),"n",Img(),[entry],[row],[],recipes={"鸡肉卷"})
+    assert got3[0]["quantity"]=="unconfirmed",got3
 
     print("PASS", json.dumps({"recipes": got,
                               "ignored": rec["ignored_premium_labels"]},

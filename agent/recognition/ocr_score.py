@@ -22,7 +22,9 @@ from maa.custom_recognition import CustomRecognition
 from utils import mfaalog
 from utils.ocr_score import select_best_ocr
 from utils.name_i18n import canon
-from utils.ocr_item_name import clean, is_premium_label, resolve_item_ocr, sell_list_receipt, is_category_label
+from utils.ocr_item_name import (clean, is_badge_glyph, is_category_label,
+                                 is_premium_label, reread_missing_quantities,
+                                 resolve_item_ocr, sell_list_receipt)
 
 
 @AgentServer.custom_recognition("OCRBestScore")
@@ -100,13 +102,16 @@ class OCRItemName(CustomRecognition):
             # A premium percent label bound to an already-named card is
             # not an unconfirmed item name; anything else unresolved
             # stays unconfirmed so the caller still fails closed.
-            ignored = []
+            ignored, ignored_badge = [], []
             kept = []
             for entry in observations:
                 token = {"text": entry.get("raw", ""), "box": entry.get("box") or []}
                 if not entry["confirmed"] and is_premium_label(token, confirmed, scale=scale):
                     ignored.append({"raw": entry.get("raw"), "box": entry.get("box"),
                                     "score": entry.get("score")})
+                elif not entry["confirmed"] and is_badge_glyph(entry, confirmed, tokens, scale=scale):
+                    ignored_badge.append({"raw": entry.get("raw"), "box": entry.get("box"),
+                                          "score": entry.get("score")})
                 else:
                     kept.append(entry)
                     if not entry["confirmed"]:
@@ -119,10 +124,14 @@ class OCRItemName(CustomRecognition):
                 "unconfirmed_names": unknown, "name_read_failed": not observations,
                 "sell_receipt": {
                     "source": source, "source_reco_id": result.reco_id,
-                    "recipes": sell_list_receipt(observations, tokens, scale=scale),
+                    "recipes": reread_missing_quantities(
+                        context, source, argv.image, observations,
+                        sell_list_receipt(observations, tokens, scale=scale),
+                        tokens, scale=scale),
                     "unconfirmed": [{"raw": entry.get("raw"), "box": entry.get("box"),
                                      "quantity": "unconfirmed"} for entry in unknown],
-                    "ignored_premium_labels": ignored},
+                    "ignored_premium_labels": ignored,
+                    "ignored_badge_glyphs": ignored_badge},
                 "reason": "highest_score" if best else "no_confirmed_item"})
         except Exception as exc:
             mfaalog.warning(f"[OCRItemName] {exc}")

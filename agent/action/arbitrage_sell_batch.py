@@ -66,9 +66,19 @@ class ArbitrageSaleConfirmed(CustomAction):
         try:
             batch = _batch(argv)
             check_scope(context, batch)
-            batch.confirm(gold_proof(argv.reco_detail))
+            proof = gold_proof(argv.reco_detail)
+            batch.confirm(proof)
             mfaalog.info(f"[Arbitrage] [{batch.request['item_name']}] 本批报价核对通过，"
                          f"确认卖出{batch.actual_quantity}个，剩余{batch.inventory_after}个")
+            # The exact-delta proof used to live only in the framework
+            # log, so the application log could not close the round net.
+            # Log the same object that confirmed the batch: no second
+            # gold read and no new authorization.
+            mfaalog.info(
+                f"[SaleReceipt] item={batch.request['item_name']} status=confirmed "
+                f"quantity={batch.actual_quantity} inventory_after={batch.inventory_after} "
+                f"before={proof['before']} after={proof['after']} delta={proof['delta']} "
+                f"source=gold_exact_delta")
             return True
         except Exception as exc:
             if batch is not None:
@@ -116,7 +126,8 @@ def _log_cooking_receipt(detail, page, target):
         f"source={receipt.get('source')} reco_id={receipt.get('source_reco_id')} "
         f"recipes={json.dumps(receipt.get('recipes') or [], ensure_ascii=False)} "
         f"unconfirmed={json.dumps(receipt.get('unconfirmed') or [], ensure_ascii=False)} "
-        f"ignored_premium={json.dumps(receipt.get('ignored_premium_labels') or [], ensure_ascii=False)}")
+        f"ignored_premium={json.dumps(receipt.get('ignored_premium_labels') or [], ensure_ascii=False)} "
+        f"ignored_badge={json.dumps(receipt.get('ignored_badge_glyphs') or [], ensure_ascii=False)}")
 
 
 @AgentServer.custom_action("ArbitrageSaleSearch")
