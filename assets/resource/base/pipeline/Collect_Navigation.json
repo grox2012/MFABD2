@@ -15,7 +15,8 @@
             "tags": [
                 "LocPage_SmartSwip",
                 "Tab3_OnFoot",
-                "NviMap_Sub_Err"
+                "NviMap_Sub_Err",
+                "Collect_StaticScan"
             ]
         },
         "anchor": {"Pack_Click": ""},
