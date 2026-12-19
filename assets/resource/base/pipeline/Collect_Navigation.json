@@ -408,9 +408,11 @@
         "next": [
             "[JumpBack]Collect_TargetMap_Special_ClickTpCircleIco",
             "Collect_TargetMap4_Special",
+            "Collect_Story19_DarkEntrance",
             "Collect_QuickCart_TargetMapEnd",
             "Collect_QuickCart_FastUI",
             "Collect_Architecture_Underlying_Logic_Protection",
+            "[JumpBack]Collect_Story19_Weiling",
             "[JumpBack]Collect_ClickTelepor_ButNotActive",
             "[JumpBack]Collect_ClickTeleporCircleIco",
             "[JumpBack]Collect_Protection_ReturnToAreaMap",
@@ -518,8 +520,23 @@
             "通往暗夜世界入口之路"
         ],
         "next": [
-            "Collect_TargetMap3"
-        ]
+            "Collect_Story19_DarkEntrance",
+            "Collect_QuickCart_TargetMapEnd",
+            "Collect_QuickCart_FastUI",
+            "Collect_Architecture_Underlying_Logic_Protection",
+            "[JumpBack]Collect_ClickTelepor_ButNotActive",
+            "[JumpBack]Collect_ClickTeleporCircleIco",
+            "[JumpBack]Collect_Protection_ReturnToAreaMap",
+            "[JumpBack]Collect_ClickTelepor_Abnormal_Overlap",
+            "Collect_MapRight_NoFind",
+            "[JumpBack]Collect_TeleporNotFind"
+        ],
+        "on_error": [
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "确认区域地图tp6通往暗夜世界入口之路｜Story_19第六页，采集出口仿tp4",
+        "timeout": 3000
     },
     "Collect_MapRight_NoFind": {
         "desc": "EP6.特殊地图，最后一图是紧接战斗2的狩猎图,特征是无右侧箭头。处理，直接结束箱庭内流程|EP.15/17吸取第三图直接是最后一图,需要这个方式退出",
@@ -691,7 +708,7 @@
             "Collect_ClickTelepor_TargetClass_Gold",
             "Collect_ClickTelepor_TargetClass_White"
         ],
-        "focus": "CM.N.区域地图.tp1.找到传送阵图标"
+        "focus": "CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1"
     },
     "Collect_ClickTelepor_TargetClass_Purple": {
         "desc": "紫色传送阵,点一次就消失了,留下一个位置异常.应该去点白色",
@@ -748,7 +765,7 @@
             "Global_Null_Exception",
             "Global_Null_Panic"
         ],
-        "focus": "CM.N.区域地图.tp1.首选金环判定(有环点首选/无环点次选)"
+        "focus": "CM.N.区域地图.tp1.首选金环判定(有环点首选/无环点次选)｜当前区共用节点，非仅tp1"
     },
     "Collect_ClickTelepor_TargetClass_PurpleProcess": {
         "recognition": "TemplateMatch",
@@ -777,7 +794,9 @@
     "Collect_ClickTelepor_TargetClass_White": {
         "desc": "详细地图内传送阵选择",
         "recognition": "Or",
-        "any_of": ["Collect_ClickTeleporCircleIco"],
+        "any_of": [
+            "Collect_ClickTeleporCircleIco"
+        ],
         "action": "Click",
         "post_delay": 5000,
         "next": [
@@ -787,7 +806,7 @@
             "Collect_ClickTelepor_TargetClass_White",
             "[JumpBack]Global_WaitingForLoading"
         ],
-        "focus": "CM.N.区域地图.tp1.选择首选传送阵图标"
+        "focus": "CM.N.区域地图.tp1.选择首选传送阵图标｜当前区共用节点，非仅tp1"
     },
     "Collect_Skill_Entry": {
         "desc": "[入口]调用快捷技能模块,传入状态参数。当前只传出口锚QuickSkill_Egress→Collect_Skill_Egress,清锚由Egress自己做。【识别不可改成DirectHit】它同时兼任'确实已进箱庭'的门禁,必中会让上游调用点的自引用重试永远轮不到。",
@@ -852,7 +871,7 @@
         "next": [
             "Collect_OperationsMain_OperationsEnd"
         ],
-        "focus": "CM.N.[WRN]区域地图传送阵没有激活!"
+        "focus": "CM.N.[WRN]区域地图传送阵没有激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记"
     },
     "Collect_ClickTelepor_Abnormal_Overlap": {
         "desc": "当传送阵地图中存在重叠时的处理,找三角(无法处理紫色情况) | 注意:特征太泛,少用",
@@ -886,7 +905,7 @@
             "[JumpBack]Global_WaitingForLoading",
             "Collect_ClickTelepor_Abnormal_Overlap"
         ],
-        "focus": "CM.N.区域地图.tp1.找到传送阵图标"
+        "focus": "CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1"
     },
     "Collect_ClickBackOnSecureMap": {
         "desc": "详细地图确定位置",
@@ -915,7 +934,7 @@
             "Collect_Skill_Entry",
             "Collect_ClickBackOnSecureMap"
         ],
-        "focus": "CM.N.区域地图.tp1.已正确"
+        "focus": "CM.N.区域地图.tp1.已正确｜当前区共用节点，非仅tp1"
     },
     "Collect_OperationsMain_OperationsEnd": {
         "desc": "确认区域地图，准备切图",
@@ -1156,7 +1175,7 @@
             "罗戴夫旅馆",
             "封印指定室",
             "第四记忆空间",
-            "夜世界入口",
+            "^(?!.*通往)(?!.*之路).*夜世界入口",
             "学校操场",
             "^禁闭室",
             "旅馆$",
@@ -1274,6 +1293,166 @@
         "next": [
             "Collect_OperationsMain_OperationsEnd"
         ],
-        "focus": "CM.N.[WRN]区域地图传送阵尚未激活!"
+        "focus": "CM.N.[WRN]区域地图传送阵尚未激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记"
+    },
+    "Collect_Story19_Weiling": {
+        "recognition": "OCR",
+        "roi": [
+            408,
+            622,
+            466,
+            47
+        ],
+        "expected": [
+            "慰灵之所"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Collect_Story19_Weiling_Icon",
+            "Collect_Story19_Weiling_NoArray",
+            "Collect_Story19_Weiling_Unresolved"
+        ],
+        "focus": "CM.N.Story_19慰灵之所分发｜先看阵图标、再看文案，每种结果都打具名收据"
+    },
+    "Collect_Story19_Weiling_Icon": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTeleporCircleIco"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Collect_Story19_Weiling_Missing_NotYet",
+            "Collect_Story19_Weiling_Missing_NoActive",
+            "Collect_Story19_Weiling_ArrayPresent"
+        ]
+    },
+    "Collect_Story19_Weiling_Missing_NotYet": {
+        "recognition": "And",
+        "all_of": [
+            "Collect_OperationsMain_ToAreaMap",
+            "Cpt_Collect_NotYetActive_Ocr"
+        ],
+        "next": [
+            "Collect_OperationsMain_OperationsEnd"
+        ],
+        "focus": "CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=慰灵之所 reason=teleport_not_yet_active｜见传送阵图标但文案说尚未激活，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_Weiling_Missing_NoActive": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTelepor_ButNotActive"
+        ],
+        "next": [
+            "Collect_OperationsMain_OperationsEnd"
+        ],
+        "focus": "CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=慰灵之所 reason=teleport_icon_but_no_active｜见传送阵图标但文案说没有已激活的魔法阵，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_Weiling_ArrayPresent": {
+        "recognition": "DirectHit",
+        "next": [
+            "Collect_ClickTeleporCircleIco"
+        ],
+        "focus": "CM.N.见阵收据 ARRAY_PRESENT card=Story_19 zone=慰灵之所 reason=teleport_icon_found｜侦察预期无阵却见传送阵图标，不走白名单、走既有采集腿；本行只证明见阵，不证明技能组已跑完"
+    },
+    "Collect_Story19_Weiling_NoArray": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTelepor_ButNotActive"
+        ],
+        "next": [
+            "Collect_OperationsMain_OperationsEnd"
+        ],
+        "focus": "CM.N.[WRN]无阵区跳过收据 NO_ARRAY_ZONE card=Story_19 zone=慰灵之所 reason=recon_no_array_unproven confidence=field_sweep_full｜侦察未见阵、按无阵区跳过；区域地图无阵图标，实地全区扫完无阵无手形提示，西侧小凸出部已实证站进去（recon2 012）、北墙两缺口是柱间空档（008/010）；扫的是可走地面和视线内区域，大概率无阵不是证明无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_Weiling_Unresolved": {
+        "recognition": "DirectHit",
+        "next": [
+            "Collect_OperationsMain_OperationsEnd"
+        ],
+        "focus": "CM.N.[WRN]未定区跳过收据 UNRESOLVED_ZONE card=Story_19 zone=慰灵之所 reason=no_icon_no_noactive_text｜无传送阵图标、也没有已激活文案，认不出是无阵还是识别失败，不许当无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_DarkEntrance": {
+        "recognition": "OCR",
+        "roi": [
+            408,
+            622,
+            466,
+            47
+        ],
+        "expected": [
+            "^(?!.*通往)(?!.*之路).*夜世界入口"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Collect_Story19_DarkEntrance_Icon",
+            "Collect_Story19_DarkEntrance_NoArray",
+            "Collect_Story19_DarkEntrance_Unresolved"
+        ],
+        "focus": "CM.N.Story_19暗夜世界入口分发｜先看阵图标、再看文案，每种结果都打具名收据"
+    },
+    "Collect_Story19_DarkEntrance_Icon": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTeleporCircleIco"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Collect_Story19_DarkEntrance_Missing_NotYet",
+            "Collect_Story19_DarkEntrance_Missing_NoActive",
+            "Collect_Story19_DarkEntrance_ArrayPresent"
+        ]
+    },
+    "Collect_Story19_DarkEntrance_Missing_NotYet": {
+        "recognition": "And",
+        "all_of": [
+            "Collect_OperationsMain_ToAreaMap",
+            "Cpt_Collect_NotYetActive_Ocr"
+        ],
+        "next": [
+            "Collect_QuickCart_TargetMapEnd",
+            "Collect_OperationsMain_OperationsEnd",
+            "Collect_MapRight_NoFind"
+        ],
+        "focus": "CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=暗夜世界入口 reason=teleport_not_yet_active｜见传送阵图标但文案说尚未激活，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_DarkEntrance_Missing_NoActive": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTelepor_ButNotActive"
+        ],
+        "next": [
+            "Collect_QuickCart_TargetMapEnd",
+            "Collect_OperationsMain_OperationsEnd",
+            "Collect_MapRight_NoFind"
+        ],
+        "focus": "CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=暗夜世界入口 reason=teleport_icon_but_no_active｜见传送阵图标但文案说没有已激活的魔法阵，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_DarkEntrance_ArrayPresent": {
+        "recognition": "DirectHit",
+        "next": [
+            "Collect_ClickTeleporCircleIco"
+        ],
+        "focus": "CM.N.见阵收据 ARRAY_PRESENT card=Story_19 zone=暗夜世界入口 reason=teleport_icon_found｜侦察预期无阵却见传送阵图标，不走白名单、走既有采集腿；本行只证明见阵，不证明技能组已跑完"
+    },
+    "Collect_Story19_DarkEntrance_NoArray": {
+        "recognition": "Or",
+        "any_of": [
+            "Collect_ClickTelepor_ButNotActive"
+        ],
+        "next": [
+            "Collect_QuickCart_TargetMapEnd",
+            "Collect_OperationsMain_OperationsEnd",
+            "Collect_MapRight_NoFind"
+        ],
+        "focus": "CM.N.[WRN]无阵区跳过收据 NO_ARRAY_ZONE card=Story_19 zone=暗夜世界入口 reason=recon_no_array_unproven confidence=field_sweep_main｜侦察未见阵、按无阵区跳过；区域地图无阵图标，主干到东北顶边（029 站位实证）、西/东南/西南三边贴到（032/034/036/037），东北宽部中央偏东一小片只在视线内扫过、没逐格踩，不是全区逐格；028 区外紫金符文台上不去、无交互无图标；大概率无阵不是证明无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
+    },
+    "Collect_Story19_DarkEntrance_Unresolved": {
+        "recognition": "DirectHit",
+        "next": [
+            "Collect_QuickCart_TargetMapEnd",
+            "Collect_OperationsMain_OperationsEnd",
+            "Collect_MapRight_NoFind"
+        ],
+        "focus": "CM.N.[WRN]未定区跳过收据 UNRESOLVED_ZONE card=Story_19 zone=暗夜世界入口 reason=no_icon_no_noactive_text｜无传送阵图标、也没有已激活文案，认不出是无阵还是识别失败，不许当无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）"
     }
 }

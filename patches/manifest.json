@@ -2186,6 +2186,322 @@
       "verify": "python3 tools/story19_roi_test.py；实机须核对 Story_19 runnable、单独标记且 unmarked 不含 19。",
       "deploy_notes": "与货架分页补丁配套，Launcher 与 Navigation 同步；待实机验证。",
       "retire_when": "上游已等效处理末页漏扫且逐卡标记通过实机验证。"
+    },
+    {
+      "id": "collect-story19-no-array-20261217",
+      "title": "Story_19 无阵区具名收据：静默跳过不再能骗绿",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/83",
+      "intent": "两区各加分发节点，传送阵图标压过未激活文案；见阵、缺区、无阵、未定都打恰好一张具名收据。第六页补采集出口，终点 OCR 排除通往/之路，第七页不再被终点吞掉。检查器随管线进仓，先对账两区收据和侦察档位，再按口径判清。",
+      "files": [
+        "Collect_Navigation.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_TargetMap4",
+          "contains": "\"Collect_Story19_DarkEntrance\","
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_TargetMap4_Special",
+          "contains": "\"Collect_Story19_DarkEntrance\","
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTeleporCircleIco",
+          "contains": "\"focus\": \"CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTelepor_TargetClass_Gold",
+          "contains": "\"focus\": \"CM.N.区域地图.tp1.首选金环判定(有环点首选/无环点次选)｜当前区共用节点，非仅tp1\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTelepor_TargetClass_White",
+          "contains": "\"focus\": \"CM.N.区域地图.tp1.选择首选传送阵图标｜当前区共用节点，非仅tp1\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTelepor_ButNotActive",
+          "contains": "\"focus\": \"CM.N.[WRN]区域地图传送阵没有激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTelepor_Abnormal_Overlap",
+          "contains": "\"focus\": \"CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickBackOnSecureMap",
+          "contains": "\"focus\": \"CM.N.区域地图.tp1.已正确｜当前区共用节点，非仅tp1\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Cpt_Collect_TargetMapEnd_Ocr",
+          "contains": "\"^(?!.*通往)(?!.*之路).*夜世界入口\","
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_ClickTelepor_NotYetActive",
+          "contains": "\"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling",
+          "contains": "\"Collect_Story19_Weiling\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_Icon",
+          "contains": "\"Collect_Story19_Weiling_Icon\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_Missing_NotYet",
+          "contains": "\"Collect_Story19_Weiling_Missing_NotYet\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_Missing_NoActive",
+          "contains": "\"Collect_Story19_Weiling_Missing_NoActive\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_ArrayPresent",
+          "contains": "\"Collect_Story19_Weiling_ArrayPresent\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_NoArray",
+          "contains": "\"Collect_Story19_Weiling_NoArray\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_Weiling_Unresolved",
+          "contains": "\"Collect_Story19_Weiling_Unresolved\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance",
+          "contains": "\"Collect_Story19_DarkEntrance\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_Icon",
+          "contains": "\"Collect_Story19_DarkEntrance_Icon\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_Missing_NotYet",
+          "contains": "\"Collect_Story19_DarkEntrance_Missing_NotYet\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_Missing_NoActive",
+          "contains": "\"Collect_Story19_DarkEntrance_Missing_NoActive\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_ArrayPresent",
+          "contains": "\"Collect_Story19_DarkEntrance_ArrayPresent\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_NoArray",
+          "contains": "\"Collect_Story19_DarkEntrance_NoArray\""
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "node": "Collect_Story19_DarkEntrance_Unresolved",
+          "contains": "\"Collect_Story19_DarkEntrance_Unresolved\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_TargetMap4",
+          "count": 1,
+          "anchor": "\"Collect_TargetMap4\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"被遗忘的神殿\",\n            \"商场1楼\",\n            \"妖怪镇\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"[JumpBack]Collect_TargetMap_Special_ClickTpCircleIco\",\n            \"Collect_TargetMap4_Special\",\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_QuickCart_FastUI\",\n            \"Collect_Architecture_Underlying_Logic_Protection\",\n            \"[JumpBack]Collect_ClickTelepor_ButNotActive\",\n            \"[JumpBack]Collect_ClickTeleporCircleIco\",\n            \"[JumpBack]Collect_Protection_ReturnToAreaMap\",\n            \"[JumpBack]Collect_ClickTelepor_Abnormal_Overlap\",\n            \"Collect_MapRight_NoFind\",\n            \"[JumpBack]Collect_TeleporNotFind\"\n        ],\n        \"on_error\": [\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ],\n        \"focus\": \"确认区域地图tp4\"\n    }",
+          "replacement": "\"Collect_TargetMap4\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"被遗忘的神殿\",\n            \"商场1楼\",\n            \"妖怪镇\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"[JumpBack]Collect_TargetMap_Special_ClickTpCircleIco\",\n            \"Collect_TargetMap4_Special\",\n            \"Collect_Story19_DarkEntrance\",\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_QuickCart_FastUI\",\n            \"Collect_Architecture_Underlying_Logic_Protection\",\n            \"[JumpBack]Collect_Story19_Weiling\",\n            \"[JumpBack]Collect_ClickTelepor_ButNotActive\",\n            \"[JumpBack]Collect_ClickTeleporCircleIco\",\n            \"[JumpBack]Collect_Protection_ReturnToAreaMap\",\n            \"[JumpBack]Collect_ClickTelepor_Abnormal_Overlap\",\n            \"Collect_MapRight_NoFind\",\n            \"[JumpBack]Collect_TeleporNotFind\"\n        ],\n        \"on_error\": [\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ],\n        \"focus\": \"确认区域地图tp4\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_TargetMap4_Special",
+          "count": 1,
+          "anchor": "\"Collect_TargetMap4_Special\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"通往暗夜世界入口之路\"\n        ],\n        \"next\": [\n            \"Collect_TargetMap3\"\n        ]\n    }",
+          "replacement": "\"Collect_TargetMap4_Special\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"通往暗夜世界入口之路\"\n        ],\n        \"next\": [\n            \"Collect_Story19_DarkEntrance\",\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_QuickCart_FastUI\",\n            \"Collect_Architecture_Underlying_Logic_Protection\",\n            \"[JumpBack]Collect_ClickTelepor_ButNotActive\",\n            \"[JumpBack]Collect_ClickTeleporCircleIco\",\n            \"[JumpBack]Collect_Protection_ReturnToAreaMap\",\n            \"[JumpBack]Collect_ClickTelepor_Abnormal_Overlap\",\n            \"Collect_MapRight_NoFind\",\n            \"[JumpBack]Collect_TeleporNotFind\"\n        ],\n        \"timeout\": 3000,\n        \"on_error\": [\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ],\n        \"focus\": \"确认区域地图tp6通往暗夜世界入口之路｜Story_19第六页，采集出口仿tp4\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTeleporCircleIco",
+          "count": 1,
+          "anchor": "\"Collect_ClickTeleporCircleIco\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            209,\n            82,\n            912,\n            487\n        ],\n        \"template\": [\n            \"TpCircleMap.png\"\n        ],\n        \"order_by\": \"Score\",\n        \"next\": [\n            \"Collect_ClickTelepor_NotYetActive\",\n            \"Collect_ClickTelepor_TargetClass_Purple\",\n            \"Collect_ClickTelepor_TargetClass_Gold\",\n            \"Collect_ClickTelepor_TargetClass_White\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.找到传送阵图标\"\n    }",
+          "replacement": "\"Collect_ClickTeleporCircleIco\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            209,\n            82,\n            912,\n            487\n        ],\n        \"template\": [\n            \"TpCircleMap.png\"\n        ],\n        \"order_by\": \"Score\",\n        \"next\": [\n            \"Collect_ClickTelepor_NotYetActive\",\n            \"Collect_ClickTelepor_TargetClass_Purple\",\n            \"Collect_ClickTelepor_TargetClass_Gold\",\n            \"Collect_ClickTelepor_TargetClass_White\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTelepor_TargetClass_Gold",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_TargetClass_Gold\": {\n        \"recognition\": \"ColorMatch\",\n        \"roi\": \"Collect_ClickTeleporCircleIco\",\n        \"roi_offset\": [\n            -24,\n            -24,\n            48,\n            48\n        ],\n        \"lower\": [\n            22,\n            80,\n            150\n        ],\n        \"upper\": [\n            50,\n            255,\n            255\n        ],\n        \"count\": 40,\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_ClickTelepor_TargetClass_White\"\n        ],\n        \"on_error\": [\n            \"Collect_ClickTelepor_TargetClass_PurpleProcess\",\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.首选金环判定(有环点首选/无环点次选)\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_TargetClass_Gold\": {\n        \"recognition\": \"ColorMatch\",\n        \"roi\": \"Collect_ClickTeleporCircleIco\",\n        \"roi_offset\": [\n            -24,\n            -24,\n            48,\n            48\n        ],\n        \"lower\": [\n            22,\n            80,\n            150\n        ],\n        \"upper\": [\n            50,\n            255,\n            255\n        ],\n        \"count\": 40,\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_ClickTelepor_TargetClass_White\"\n        ],\n        \"on_error\": [\n            \"Collect_ClickTelepor_TargetClass_PurpleProcess\",\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.首选金环判定(有环点首选/无环点次选)｜当前区共用节点，非仅tp1\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTelepor_TargetClass_White",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_TargetClass_White\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_ClickTelepor_TargetClass_White\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.选择首选传送阵图标\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_TargetClass_White\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_ClickTelepor_TargetClass_White\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.选择首选传送阵图标｜当前区共用节点，非仅tp1\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTelepor_ButNotActive",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_ButNotActive\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            511,\n            577,\n            262,\n            47\n        ],\n        \"expected\": \"^(?=.*[没有])(?=.*[已激活的])(?=.*[魔法阵]).{6,}$\",\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵没有激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_ButNotActive\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            511,\n            577,\n            262,\n            47\n        ],\n        \"expected\": \"^(?=.*[没有])(?=.*[已激活的])(?=.*[魔法阵]).{6,}$\",\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵没有激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTelepor_Abnormal_Overlap",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_Abnormal_Overlap\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            100,\n            71,\n            1133,\n            534\n        ],\n        \"template\": [\n            \"map_tcArrowGE.png\"\n        ],\n        \"green_mask\": true,\n        \"threshold\": [\n            0.82\n        ],\n        \"order_by\": \"Score\",\n        \"action\": \"Click\",\n        \"target_offset\": [\n            0,\n            28,\n            0,\n            0\n        ],\n        \"post_delay\": 5000,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_ClickTelepor_TargetClass_White\",\n            \"[JumpBack]Global_WaitingForLoading\",\n            \"Collect_ClickTelepor_Abnormal_Overlap\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.找到传送阵图标\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_Abnormal_Overlap\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            100,\n            71,\n            1133,\n            534\n        ],\n        \"template\": [\n            \"map_tcArrowGE.png\"\n        ],\n        \"green_mask\": true,\n        \"threshold\": [\n            0.82\n        ],\n        \"order_by\": \"Score\",\n        \"action\": \"Click\",\n        \"target_offset\": [\n            0,\n            28,\n            0,\n            0\n        ],\n        \"post_delay\": 5000,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_ClickTelepor_TargetClass_White\",\n            \"[JumpBack]Global_WaitingForLoading\",\n            \"Collect_ClickTelepor_Abnormal_Overlap\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.找到传送阵图标｜当前区共用节点，非仅tp1\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickBackOnSecureMap",
+          "count": 1,
+          "anchor": "\"Collect_ClickBackOnSecureMap\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"达普雷镇\",\n            \"雷瓦汀基地\",\n            \"拉勒凯镇\",\n            \"罗戴夫镇\",\n            \"安全\"\n        ],\n        \"action\": \"Click\",\n        \"target\": [\n            120,\n            35\n        ],\n        \"post_wait_freezes\": 1500,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_ClickBackOnSecureMap\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.已正确\"\n    }",
+          "replacement": "\"Collect_ClickBackOnSecureMap\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"达普雷镇\",\n            \"雷瓦汀基地\",\n            \"拉勒凯镇\",\n            \"罗戴夫镇\",\n            \"安全\"\n        ],\n        \"action\": \"Click\",\n        \"target\": [\n            120,\n            35\n        ],\n        \"post_wait_freezes\": 1500,\n        \"next\": [\n            \"[Anchor]SandBox_Bypass\",\n            \"Collect_Skill_Entry\",\n            \"Collect_ClickBackOnSecureMap\"\n        ],\n        \"focus\": \"CM.N.区域地图.tp1.已正确｜当前区共用节点，非仅tp1\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Cpt_Collect_TargetMapEnd_Ocr",
+          "count": 1,
+          "anchor": "\"Cpt_Collect_TargetMapEnd_Ocr\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"达雷普旅馆\",\n            \"雷瓦汀基地救护站\",\n            \"拉勒凯旅馆\",\n            \"罗戴夫旅馆\",\n            \"封印指定室\",\n            \"第四记忆空间\",\n            \"夜世界入口\",\n            \"学校操场\",\n            \"^禁闭室\",\n            \"旅馆$\",\n            \"安全\"\n        ],\n        \"focus\": \"CM.N.卡带内流程进入END环节\"\n    }",
+          "replacement": "\"Cpt_Collect_TargetMapEnd_Ocr\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"达雷普旅馆\",\n            \"雷瓦汀基地救护站\",\n            \"拉勒凯旅馆\",\n            \"罗戴夫旅馆\",\n            \"封印指定室\",\n            \"第四记忆空间\",\n            \"^(?!.*通往)(?!.*之路).*夜世界入口\",\n            \"学校操场\",\n            \"^禁闭室\",\n            \"旅馆$\",\n            \"安全\"\n        ],\n        \"focus\": \"CM.N.卡带内流程进入END环节\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "node_replace",
+          "node": "Collect_ClickTelepor_NotYetActive",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!｜当前区未采集，跳过换页；缺区口径认具名收据（NO_ARRAY_ZONE/MISSING_ZONE/UNRESOLVED_ZONE/ARRAY_PRESENT），本行不证明本卡已清或未标记\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"慰灵之所\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_Story19_Weiling_Icon\",\n            \"Collect_Story19_Weiling_NoArray\",\n            \"Collect_Story19_Weiling_Unresolved\"\n        ],\n        \"focus\": \"CM.N.Story_19慰灵之所分发｜先看阵图标、再看文案，每种结果都打具名收据\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_Icon\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_Story19_Weiling_Missing_NotYet\",\n            \"Collect_Story19_Weiling_Missing_NoActive\",\n            \"Collect_Story19_Weiling_ArrayPresent\"\n        ]\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_Missing_NotYet\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=慰灵之所 reason=teleport_not_yet_active｜见传送阵图标但文案说尚未激活，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_Missing_NoActive\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTelepor_ButNotActive\"\n        ],\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=慰灵之所 reason=teleport_icon_but_no_active｜见传送阵图标但文案说没有已激活的魔法阵，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_ArrayPresent\": {\n        \"recognition\": \"DirectHit\",\n        \"next\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"focus\": \"CM.N.见阵收据 ARRAY_PRESENT card=Story_19 zone=慰灵之所 reason=teleport_icon_found｜侦察预期无阵却见传送阵图标，不走白名单、走既有采集腿；本行只证明见阵，不证明技能组已跑完\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_NoArray\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTelepor_ButNotActive\"\n        ],\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]无阵区跳过收据 NO_ARRAY_ZONE card=Story_19 zone=慰灵之所 reason=recon_no_array_unproven confidence=field_sweep_full｜侦察未见阵、按无阵区跳过；区域地图无阵图标，实地全区扫完无阵无手形提示，西侧小凸出部已实证站进去（recon2 012）、北墙两缺口是柱间空档（008/010）；扫的是可走地面和视线内区域，大概率无阵不是证明无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_Weiling_Unresolved\": {\n        \"recognition\": \"DirectHit\",\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]未定区跳过收据 UNRESOLVED_ZONE card=Story_19 zone=慰灵之所 reason=no_icon_no_noactive_text｜无传送阵图标、也没有已激活文案，认不出是无阵还是识别失败，不许当无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            408,\n            622,\n            466,\n            47\n        ],\n        \"expected\": [\n            \"^(?!.*通往)(?!.*之路).*夜世界入口\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_Story19_DarkEntrance_Icon\",\n            \"Collect_Story19_DarkEntrance_NoArray\",\n            \"Collect_Story19_DarkEntrance_Unresolved\"\n        ],\n        \"focus\": \"CM.N.Story_19暗夜世界入口分发｜先看阵图标、再看文案，每种结果都打具名收据\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_Icon\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_Story19_DarkEntrance_Missing_NotYet\",\n            \"Collect_Story19_DarkEntrance_Missing_NoActive\",\n            \"Collect_Story19_DarkEntrance_ArrayPresent\"\n        ]\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_Missing_NotYet\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"next\": [\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_MapRight_NoFind\"\n        ],\n        \"focus\": \"CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=暗夜世界入口 reason=teleport_not_yet_active｜见传送阵图标但文案说尚未激活，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_Missing_NoActive\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTelepor_ButNotActive\"\n        ],\n        \"next\": [\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_MapRight_NoFind\"\n        ],\n        \"focus\": \"CM.N.[WRN]缺区跳过收据 MISSING_ZONE card=Story_19 zone=暗夜世界入口 reason=teleport_icon_but_no_active｜见传送阵图标但文案说没有已激活的魔法阵，白名单不适用；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_ArrayPresent\": {\n        \"recognition\": \"DirectHit\",\n        \"next\": [\n            \"Collect_ClickTeleporCircleIco\"\n        ],\n        \"focus\": \"CM.N.见阵收据 ARRAY_PRESENT card=Story_19 zone=暗夜世界入口 reason=teleport_icon_found｜侦察预期无阵却见传送阵图标，不走白名单、走既有采集腿；本行只证明见阵，不证明技能组已跑完\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_NoArray\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Collect_ClickTelepor_ButNotActive\"\n        ],\n        \"next\": [\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_MapRight_NoFind\"\n        ],\n        \"focus\": \"CM.N.[WRN]无阵区跳过收据 NO_ARRAY_ZONE card=Story_19 zone=暗夜世界入口 reason=recon_no_array_unproven confidence=field_sweep_main｜侦察未见阵、按无阵区跳过；区域地图无阵图标，主干到东北顶边（029 站位实证）、西/东南/西南三边贴到（032/034/036/037），东北宽部中央偏东一小片只在视线内扫过、没逐格踩，不是全区逐格；028 区外紫金符文台上不去、无交互无图标；大概率无阵不是证明无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        },
+        {
+          "file": "Collect_Navigation.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    }",
+          "replacement": "\"Collect_ClickTelepor_NotYetActive\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Collect_OperationsMain_ToAreaMap\",\n            \"Cpt_Collect_NotYetActive_Ocr\"\n        ],\n        \"timeout\": 3000,\n        \"next\": [\n            \"Collect_OperationsMain_OperationsEnd\"\n        ],\n        \"focus\": \"CM.N.[WRN]区域地图传送阵尚未激活!\"\n    },\n    \"Collect_Story19_DarkEntrance_Unresolved\": {\n        \"recognition\": \"DirectHit\",\n        \"next\": [\n            \"Collect_QuickCart_TargetMapEnd\",\n            \"Collect_OperationsMain_OperationsEnd\",\n            \"Collect_MapRight_NoFind\"\n        ],\n        \"focus\": \"CM.N.[WRN]未定区跳过收据 UNRESOLVED_ZONE card=Story_19 zone=暗夜世界入口 reason=no_icon_no_noactive_text｜无传送阵图标、也没有已激活文案，认不出是无阵还是识别失败，不许当无阵；本区未采集；19已清与否认检查器 field-swept-only 口径和对账门（督导 2026-12-17 23:18 已批升档）\"\n    }"
+        }
+      ],
+      "verify": "待自然周轮次：两区收据对账 complete、第六页传送阵点击和技能组、第七页留传送界面帧。19 绿认侦察加对账，不是证明无阵。",
+      "retire_when": "上游原生处理无阵区并给出可核销的逐区完成证据，检查器口径随之更新并实机验证通过。"
     }
   ]
 }
