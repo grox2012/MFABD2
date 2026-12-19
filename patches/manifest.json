@@ -1887,6 +1887,93 @@
       ],
       "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
       "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
+    },
+    {
+      "id": "daily-square-done-20261213",
+      "title": "广场超时完成标记",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-13",
+      "issue": "https://github.com/grox2012/MFABD2/issues/65",
+      "intent": "已祈祷时图标不出现，原 5 秒超时直接走公共复位，绕过完成记录。延至 15 秒，失败转 Daily_Square_End，正常 next 不变。测等待、两路边及 MarkComplete。报告仅一例已祈祷日干净复位。风险：15 秒无图标一律标完成，识别异常日可能误标。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_FantasiaSquare",
+          "contains": "\"timeout\": 15000"
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_FantasiaSquare",
+          "contains": "\"on_error\": [\n            \"Daily_Square_End\"\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_FantasiaSquare",
+          "count": 1,
+          "anchor": "        \"timeout\": 5000",
+          "replacement": "        \"timeout\": 15000"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_FantasiaSquare",
+          "count": 1,
+          "anchor": "        \"on_error\": [\n            \"Global_BackToQC1\",\n            \"Global_Null_Exception\",\n            \"Global_Null_Panic\"\n        ]",
+          "replacement": "        \"on_error\": [\n            \"Daily_Square_End\"\n        ]"
+        }
+      ],
+      "verify": "待未祈祷日自然触发，确认正常祈祷并标记，或督导明示接受单例。 核验广场超时完成标记。",
+      "retire_when": "上游原生实现广场超时完成标记且实机验证通过。"
+    },
+    {
+      "id": "daily-square-unconfirmed-20261217",
+      "title": "广场祈祷未证实出口：超时不再误打完成标记",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/65",
+      "intent": "旧设计假设按钮不在场等于今天祈祷过，把识别失败和按钮真不在场压成同一个结论，2026-12-17 16 轮零命中后假标记写下。on_error 改指无动作的 Daily_Square_Unconfirmed，不打标就是最诚实的失败态；End 只剩真命中一条入边。",
+      "files": [
+        "Daily.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Daily.json",
+          "node": "Daily_FantasiaSquare",
+          "contains": "\"desc\": \"广场身份确认后15s无许愿/移动图标命中=未证实(按钮不在场与认不出来分不开),走Daily_Square_Unconfirmed不打完成标记,本周期下次运行还会重试。旧写法把超时当今日已祈祷打标,2026-12-17实证OCR16次全空仍打标,已废\","
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Square_Unconfirmed",
+          "contains": "\"Daily_Square_Unconfirmed\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_FantasiaSquare",
+          "count": 1,
+          "anchor": "\"Daily_FantasiaSquare\": {\n        \"desc\": \"广场身份已确认后15s无许愿/移动图标=今日已祈祷(UI女神像祈祷0实证),标记完成干净退出\",\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            656,\n            622,\n            77,\n            66\n        ],\n        \"template\": [\n            \"Mirror_FantasiaSquare_Ico.png\"\n        ],\n        \"timeout\": 15000,\n        \"next\": [\n            \"Daily_Pray\",\n            \"Daily_DailyIco_1\",\n            \"Daily_DailyIco_2\"\n        ],\n        \"on_error\": [\n            \"Daily_Square_End\"\n        ],\n        \"focus\": \"ROM.梦幻广场\"\n    }",
+          "replacement": "\"Daily_FantasiaSquare\": {\n        \"desc\": \"广场身份确认后15s无许愿/移动图标命中=未证实(按钮不在场与认不出来分不开),走Daily_Square_Unconfirmed不打完成标记,本周期下次运行还会重试。旧写法把超时当今日已祈祷打标,2026-12-17实证OCR16次全空仍打标,已废\",\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            656,\n            622,\n            77,\n            66\n        ],\n        \"template\": [\n            \"Mirror_FantasiaSquare_Ico.png\"\n        ],\n        \"timeout\": 15000,\n        \"next\": [\n            \"Daily_Pray\",\n            \"Daily_DailyIco_1\",\n            \"Daily_DailyIco_2\"\n        ],\n        \"on_error\": [\n            \"Daily_Square_Unconfirmed\"\n        ],\n        \"focus\": \"ROM.梦幻广场\"\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_VisitCabin_Hub\": {",
+          "replacement": "    \"Daily_Square_Unconfirmed\": {\n        \"desc\": \"广场祈求的未证实出口:Daily_FantasiaSquare的next表15s零命中超时。故意不挂MarkComplete——cycles里不留痕,周期检查下次仍判runnable;Switch/Hub都max_hit=1,同一任务内不会重入广场空转。钓鱼借道时Fishing_Move_Hub只patch了next没patch on_error,本节点顺带保它超时也不误打祈求标记\",\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_BackToQC1\"\n        ],\n        \"focus\": \"广场每日祈求未证实(15s无许愿按钮命中),未打完成标记\"\n    },\n    \"Daily_VisitCabin_Hub\": {"
+        }
+      ],
+      "verify": "2026-12-18 自然日常走过未证实链（哨兵命中后到 Daily_Square_Unconfirmed 再正常退场）；成功路径仍无结算核销，打标本身不当祈祷物证。",
+      "retire_when": "上游给祈祷完成一个可读的结算判据，并实机验证通过。"
     }
   ]
 }
