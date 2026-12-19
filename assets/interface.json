@@ -341,6 +341,16 @@
                 "半自动作业"
             ],
             "description": "半自动辅助，按需使用。<br><span style=\"background-color:rgba(255,160,0,0.2)\"><b>常闭，单独开启使用：</b>每个子项需从指定页面启动，请先手动进入对应界面再运行。</span>"
+        },
+        {
+            "name": "[执行]宠物派遣回收",
+            "entry": "Dispatch_Start",
+            "controller": [
+                "Adb",
+                "PlayCover"
+            ],
+            "default_check": false,
+            "description": "宠物派遣专用回收(v1):五场景巡检(领地/酒吧/餐厅/广场/小屋)→气泡点收→toast/奖励读数→到期复检(第二轮巡检确认无残留)→三货币增量对账。fail-closed:读不出状态即停手。2026-12-05 v1 验收通过(REVERIFY6 全链走通)并纳入日常标准配置;校场经侦察定版不存在、已退役出 v1(节点留置);领地 Accum 锚经独立求值诊断实证(管线原生尺寸命中 0.9998)。"
         }
     ],
     "option": {
