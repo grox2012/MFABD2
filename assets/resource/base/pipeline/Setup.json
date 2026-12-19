@@ -1120,14 +1120,41 @@
         ],
         "count": 10,
         "next": [
-            "Setup_Main_SkipAv",
-            "[JumpBack]Setup_Main_Swip"
+            "Setup_Main_Swip_ClearHit"
+        ],
+        "timeout": 8000,
+        "on_error": [
+            "Setup_Main_Swip_Bail"
         ]
     },
     "Setup_Main_freshRate_Chg": {
         "action": "Click",
         "target": "Setup_Main_freshRate",
         "post_delay": 3000
+    },
+    "Setup_Main_Swip_ClearHit": {
+        "action": "Custom",
+        "custom_action": "ClearNodeHitCount",
+        "custom_action_param": {
+            "node_name": [
+                "Setup_Main_Swip"
+            ]
+        },
+        "timeout": 8000,
+        "next": [
+            "Setup_Main_SkipAv",
+            "Setup_Main_Swip"
+        ],
+        "on_error": [
+            "Setup_Main_Swip_Bail"
+        ]
+    },
+    "Setup_Main_Swip_Bail": {
+        "focus": "Setup.[ERR]图像设置未见关闭,跳过剩余主设置并复位",
+        "next": [
+            "[Anchor]StartGame_Setup_Change",
+            "Global_ToSandBox"
+        ]
     },
     "Setup_Main_Swip": {
         "action": "Custom",
@@ -1159,19 +1186,28 @@
             "on_changed": "next",
             "on_unchanged": "error",
             "unchanged_streak": 3
-        }
+        },
+        "max_hit": 4,
+        "timeout": 8000,
+        "next": [
+            "Setup_Main_SkipAv",
+            "Setup_Main_Swip"
+        ],
+        "on_error": [
+            "Setup_Main_Swip_Bail"
+        ]
     },
     "Setup_Main_SkipAv": {
         "desc": "小区域,更新位置需要跟进",
         "recognition": "OCR",
         "roi": [
             816,
-            180,
+            100,
             355,
-            99
+            300
         ],
         "expected": [
-            "关闭"
+            "^关闭$"
         ],
         "next": [
             "Setup_Main_SkipAv_Ck",
@@ -1206,12 +1242,12 @@
         "recognition": "OCR",
         "roi": [
             454,
-            368,
+            260,
             344,
-            79
+            340
         ],
         "expected": [
-            "使用"
+            "^使用$"
         ],
         "next": [
             "Setup_Main_Silhouette_Ck",
@@ -1422,6 +1458,68 @@
             "[JumpBack]Setup_Main_ClothingChange_Chg"
         ]
     },
+    "Setup_Main_ExitBack": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            1,
+            1,
+            231,
+            124
+        ],
+        "template": [
+            "BackButGe.png",
+            "BackButGe2.png",
+            "UI_qsback.png"
+        ],
+        "green_mask": true,
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Setup_Main_RestartPopup",
+            "Global_ToSandBox"
+        ],
+        "focus": "Setup.退出主设置查重启弹窗"
+    },
+    "Setup_Main_RestartPopup": {
+        "recognition": "OCR",
+        "roi": [
+            430,
+            325,
+            420,
+            60
+        ],
+        "expected": [
+            "变更内容将于重启后生效"
+        ],
+        "timeout": 10000,
+        "next": [
+            "Setup_Main_RestartConfirm"
+        ],
+        "focus": "Setup.重启弹窗已确认"
+    },
+    "Setup_Main_RestartConfirm": {
+        "recognition": "OCR",
+        "roi": [
+            640,
+            380,
+            160,
+            80
+        ],
+        "expected": [
+            "^确认$"
+        ],
+        "action": "Click",
+        "post_delay": 8000,
+        "timeout": 240000,
+        "next": [
+            "StartGame_Logo",
+            "StartGame_LoadingPage",
+            "StartGame_TouchStart",
+            "Global_ToHomePage_Enter",
+            "Global_ToSandBox_Enter"
+        ],
+        "focus": "Setup.确认重启使声音变更生效"
+    },
     "Setup_Main_ClothingChange_Ck": {
         "recognition": "ColorMatch",
         "roi": "Setup_Main_ClothingChange",
@@ -1437,7 +1535,7 @@
         ],
         "count": 10,
         "next": [
-            "[Anchor]StartGame_Setup_Change",
+            "Setup_Main_ExitBack",
             "Global_ToSandBox"
         ]
     },
@@ -1728,10 +1826,27 @@
             "Setup_EquipDec_Hub"
         ]
     },
+    "Setup_EquipDec_More": {
+        "max_hit": 2,
+        "recognition": "TemplateMatch",
+        "roi": [
+            1001,
+            646,
+            55,
+            28
+        ],
+        "template": [
+            "more.png"
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "focus": "Setup.装备分解子菜单"
+    },
     "Setup_EquipDec_Hub": {
         "anchor": "Setup_EquipDec",
         "next": [
             "Setup_EquipDec",
+            "[JumpBack]Setup_EquipDec_More",
             "[JumpBack]Equip_EquipDec"
         ]
     },
