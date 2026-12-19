@@ -15,12 +15,14 @@
             "cycle_type": "g_daily"
         },
         "pre_delay": 0,
-        "anchor": {"QCPack": "Redemption_ToPack"},
+        "anchor": {
+            "QCPack": "Redemption_ToPack"
+        },
         "post_delay": 0,
         "next": [
             "Redemption_Mapck",
             "[JumpBack]Redemption_Evil_Settlement",
-            "[JumpBack]Global_BackToQC_Battleplay_Anc",
+            "[JumpBack]Redemption_BackToQC",
             "[JumpBack]Global_WaitingForLoading",
             "[JumpBack]Global_ToSandBox"
         ]
@@ -568,5 +570,20 @@
             "Global_ToHomePage"
         ],
         "focus": "G=1.页面非预期，点击返回按钮"
+    },
+    "Redemption_BackToQC": {
+        "desc": "[2026-12-17候选]每次进战斗卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形:Story1_Fallback会清QCPack,而Redemption_Daily_Switch只在入口声明一次且连max_hit都没有,JumpBack回来不重声明,清掉后BattleplayCor出口恒为Global_Null、救赎卡永不再找,整个任务空转。主界面上卡带钮本来就认不到(当晚18:08无框,进箱庭才0.906),ToSandBox是常规门,它超时一次就够触发。识别门与Battleplay_Anc同形,本节点不点击;max_hit=4给整链留有界出口,耗尽是静默结束,核销须认Redemption_Mapck与塔钥匙收据不认任务返回",
+        "recognition": "Or",
+        "any_of": [
+            "Global_QuickCart_MenuReset"
+        ],
+        "anchor": {
+            "QCPack": "Redemption_ToPack"
+        },
+        "max_hit": 4,
+        "next": [
+            "Global_BackToQC_Battleplay_Anc"
+        ],
+        "focus": "QC.重声明救赎卡带锚点"
     }
 }

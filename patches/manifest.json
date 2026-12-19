@@ -1887,6 +1887,140 @@
       ],
       "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
       "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
+    },
+    {
+      "id": "qcpack-relay-20261217",
+      "title": "QCPack 中继：四家在 Anc 前重声明自家卡锚点",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/76",
+      "intent": "锚点在入口声明、在卡带链消费，中间隔着会清锚的剧情兜底，而 JumpBack 重扫不重跑声明，PVP 实证空转约 17 轮。中继识别门与 Anc 相同、不点击、只重声明；PVP/Daily/Redemption max_hit=4 保留 JumpBack，Weekly 非 JumpBack max_hit=1 并给 Pack 补清锚。Global 未动。",
+      "files": [
+        "PVP.json",
+        "Daily.json",
+        "Redemption.json",
+        "Weekly.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "PVP.json",
+          "node": "PVP_TaskStart",
+          "contains": "\"[JumpBack]PVP_BackToQC\""
+        },
+        {
+          "file": "PVP.json",
+          "node": "PVP_BackToQC",
+          "contains": "\"PVP_BackToQC\""
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Square_Hub",
+          "contains": "\"[JumpBack]Daily_Square_BackToQC\","
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Square_BackToQC",
+          "contains": "\"Daily_Square_BackToQC\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Daily_Switch",
+          "contains": "\"[JumpBack]Redemption_BackToQC\","
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_BackToQC",
+          "contains": "\"Redemption_BackToQC\""
+        },
+        {
+          "file": "Weekly.json",
+          "node": "Weekly_LastNight_GoTo",
+          "contains": "\"Weekly_LastNight_BackToQC\","
+        },
+        {
+          "file": "Weekly.json",
+          "node": "Weekly_LastNight_Pack",
+          "contains": "\"anchor\": {"
+        },
+        {
+          "file": "Weekly.json",
+          "node": "Weekly_LastNight_BackToQC",
+          "contains": "\"Weekly_LastNight_BackToQC\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "PVP.json",
+          "type": "node_replace",
+          "node": "PVP_TaskStart",
+          "count": 1,
+          "anchor": "\"PVP_TaskStart\": {\n        \"anchor\": {\n            \"QCPack\": \"PVP_PullUp_QuickCart_PVP\"\n        },\n        \"timeout\": 5000,\n        \"next\": [\n            \"PVP_Sandplay\",\n            \"[JumpBack]PVP_PerPetTask\",\n            \"[JumpBack]PVP_PVPMes\",\n            \"[JumpBack]PVP_PVPMes2\",\n            \"[JumpBack]PVP_PerOperationsMain_Error\",\n            \"[JumpBack]Global_ToSandBox\",\n            \"[JumpBack]Global_BackToQC_Battleplay_Anc\"\n        ]\n    }",
+          "replacement": "\"PVP_TaskStart\": {\n        \"anchor\": {\n            \"QCPack\": \"PVP_PullUp_QuickCart_PVP\"\n        },\n        \"timeout\": 5000,\n        \"next\": [\n            \"PVP_Sandplay\",\n            \"[JumpBack]PVP_PerPetTask\",\n            \"[JumpBack]PVP_PVPMes\",\n            \"[JumpBack]PVP_PVPMes2\",\n            \"[JumpBack]PVP_PerOperationsMain_Error\",\n            \"[JumpBack]Global_ToSandBox\",\n            \"[JumpBack]PVP_BackToQC\"\n        ]\n    }"
+        },
+        {
+          "file": "PVP.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"PVP_Sandplay_NoFindSrena\": {\n        \"recognition\": \"TemplateMatch\",\n        \"template\": [\n            \"pvp_nofind_UT_bk.png\",\n            \"pvp_nofind_ut_bk2.png\",\n            \"pvp_nofind_UT_ft.png\",\n            \"pvp_nofind_UT_Rt.png\",\n            \"pvp_nofind_twoaudience.png\",\n            \"pvp_nofind_waiter_fr.png\",\n            \"pvp_nofind_aman_sit.png\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000,\n        \"focus\": \"null\"\n    }",
+          "replacement": "\"PVP_Sandplay_NoFindSrena\": {\n        \"recognition\": \"TemplateMatch\",\n        \"template\": [\n            \"pvp_nofind_UT_bk.png\",\n            \"pvp_nofind_ut_bk2.png\",\n            \"pvp_nofind_UT_ft.png\",\n            \"pvp_nofind_UT_Rt.png\",\n            \"pvp_nofind_twoaudience.png\",\n            \"pvp_nofind_waiter_fr.png\",\n            \"pvp_nofind_aman_sit.png\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000,\n        \"focus\": \"null\"\n    },\n    \"PVP_BackToQC\": {\n        \"desc\": \"[2026-12-17候选]每次进战斗卡带链前重声明QCPack锚点:Story1_Fallback会清QCPack,而PVP_TaskStart只在任务开头声明一次、JumpBack回来不重声明,清掉后BattleplayCor出口恒为Global_Null、PVP卡永不再找(当晚约17轮空转)。识别门与Global_BackToQC_Battleplay_Anc同形(卡带钮在场),本节点不点击,点卡带仍归Anc;max_hit=4给整链留有界出口\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Global_QuickCart_MenuReset\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"PVP_PullUp_QuickCart_PVP\"\n        },\n        \"max_hit\": 4,\n        \"next\": [\n            \"Global_BackToQC_Battleplay_Anc\"\n        ],\n        \"focus\": \"PCM.重声明PVP卡带锚点\"\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Square_Hub",
+          "count": 1,
+          "anchor": "\"Daily_Square_Hub\": {\n        \"desc\": \"走到广场的公共子程序。日常祈求(经Daily_Square_Switch进来)与钓鱼(Fishing_Move_Hub直接进来)共用这条路,所以这里既不挂存档闸也不挂enabled抓手,两者都在Daily_Square_Switch上\",\n        \"max_hit\": 1,\n        \"anchor\": {\n            \"QCPack\": \"Daily_Square_ToSquare\"\n        },\n        \"next\": [\n            \"Daily_FantasiaSquare\",\n            \"[JumpBack]Global_BackToQC_Lifeplay_Anc\",\n            \"[JumpBack]Global_ToSandBox\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ]\n    }",
+          "replacement": "\"Daily_Square_Hub\": {\n        \"desc\": \"走到广场的公共子程序。日常祈求(经Daily_Square_Switch进来)与钓鱼(Fishing_Move_Hub直接进来)共用这条路,所以这里既不挂存档闸也不挂enabled抓手,两者都在Daily_Square_Switch上\",\n        \"max_hit\": 1,\n        \"anchor\": {\n            \"QCPack\": \"Daily_Square_ToSquare\"\n        },\n        \"next\": [\n            \"Daily_FantasiaSquare\",\n            \"[JumpBack]Daily_Square_BackToQC\",\n            \"[JumpBack]Global_ToSandBox\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ]\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Daily_Intimacy_Pass2Open\": {\n        \"desc\": \"[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 本节点只置负值信号，随即走原复位链。\",\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"value\": -1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Reset\"\n        ]\n    }",
+          "replacement": "\"Daily_Intimacy_Pass2Open\": {\n        \"desc\": \"[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 本节点只置负值信号，随即走原复位链。\",\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Intimacy_Pass2_Open\",\n            \"value\": -1\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2Reset\"\n        ]\n    },\n    \"Daily_Square_BackToQC\": {\n        \"desc\": \"[2026-12-17候选]每次进生活卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形:Story1_Fallback会清QCPack,而Daily_Square_Hub只在入口声明一次、JumpBack回来只重扫识别表不重声明,清掉后LifeplayCor出口恒为Global_Null、广场卡永不再找且Anc无上限。主界面上卡带钮本来就认不到(当晚18:02无框,进箱庭才0.908),ToSandBox是常规门,它超时一次就够触发。识别门与Lifeplay_Anc同形,本节点不点击;钓鱼共用本Hub,修这一处两边都盖住;max_hit=4给整链留有界出口,耗尽是静默跳过广场,核销须认Daily_FantasiaSquare不认任务返回\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Global_QuickCart_MenuReset\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"Daily_Square_ToSquare\"\n        },\n        \"max_hit\": 4,\n        \"next\": [\n            \"Global_BackToQC_Lifeplay_Anc\"\n        ],\n        \"focus\": \"QC.重声明广场卡带锚点\"\n    }"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Daily_Switch",
+          "count": 1,
+          "anchor": "\"Redemption_Daily_Switch\": {\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckCoolDown\",\n        \"custom_recognition_param\": {\n            \"card_name\": \"Redemption_Daily\",\n            \"cycle_type\": \"g_daily\"\n        },\n        \"pre_delay\": 0,\n        \"anchor\": {\n            \"QCPack\": \"Redemption_ToPack\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Redemption_Mapck\",\n            \"[JumpBack]Redemption_Evil_Settlement\",\n            \"[JumpBack]Global_BackToQC_Battleplay_Anc\",\n            \"[JumpBack]Global_WaitingForLoading\",\n            \"[JumpBack]Global_ToSandBox\"\n        ]\n    }",
+          "replacement": "\"Redemption_Daily_Switch\": {\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckCoolDown\",\n        \"custom_recognition_param\": {\n            \"card_name\": \"Redemption_Daily\",\n            \"cycle_type\": \"g_daily\"\n        },\n        \"pre_delay\": 0,\n        \"anchor\": {\n            \"QCPack\": \"Redemption_ToPack\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Redemption_Mapck\",\n            \"[JumpBack]Redemption_Evil_Settlement\",\n            \"[JumpBack]Redemption_BackToQC\",\n            \"[JumpBack]Global_WaitingForLoading\",\n            \"[JumpBack]Global_ToSandBox\"\n        ]\n    }"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Redemption_Evil_Redemption_PageBackHub\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            1,\n            1,\n            231,\n            124\n        ],\n        \"template\": [\n            \"BackButGe.png\",\n            \"BackButGe2.png\"\n        ],\n        \"green_mask\": true,\n        \"action\": \"Click\",\n        \"post_delay\": 2500,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"G=1.页面非预期，点击返回按钮\"\n    }",
+          "replacement": "\"Redemption_Evil_Redemption_PageBackHub\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            1,\n            1,\n            231,\n            124\n        ],\n        \"template\": [\n            \"BackButGe.png\",\n            \"BackButGe2.png\"\n        ],\n        \"green_mask\": true,\n        \"action\": \"Click\",\n        \"post_delay\": 2500,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"G=1.页面非预期，点击返回按钮\"\n    },\n    \"Redemption_BackToQC\": {\n        \"desc\": \"[2026-12-17候选]每次进战斗卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形:Story1_Fallback会清QCPack,而Redemption_Daily_Switch只在入口声明一次且连max_hit都没有,JumpBack回来不重声明,清掉后BattleplayCor出口恒为Global_Null、救赎卡永不再找,整个任务空转。主界面上卡带钮本来就认不到(当晚18:08无框,进箱庭才0.906),ToSandBox是常规门,它超时一次就够触发。识别门与Battleplay_Anc同形,本节点不点击;max_hit=4给整链留有界出口,耗尽是静默结束,核销须认Redemption_Mapck与塔钥匙收据不认任务返回\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Global_QuickCart_MenuReset\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"Redemption_ToPack\"\n        },\n        \"max_hit\": 4,\n        \"next\": [\n            \"Global_BackToQC_Battleplay_Anc\"\n        ],\n        \"focus\": \"QC.重声明救赎卡带锚点\"\n    }"
+        },
+        {
+          "file": "Weekly.json",
+          "type": "node_replace",
+          "node": "Weekly_LastNight_GoTo",
+          "count": 1,
+          "anchor": "\"Weekly_LastNight_GoTo\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Rec_HomePage_GA_Ocr\",\n            \"Sub_HomePage_GA_Bright_Clr\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"Weekly_LastNight_Pack\"\n        },\n        \"next\": [\n            \"Global_BackToQC_Battleplay_Anc\",\n            \"[JumpBack]Global_ToSandBox\"\n        ],\n        \"focus\": \"PM.末日之书-卡带调取\"\n    }",
+          "replacement": "\"Weekly_LastNight_GoTo\": {\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Rec_HomePage_GA_Ocr\",\n            \"Sub_HomePage_GA_Bright_Clr\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"Weekly_LastNight_Pack\"\n        },\n        \"next\": [\n            \"Weekly_LastNight_BackToQC\",\n            \"[JumpBack]Global_ToSandBox\"\n        ],\n        \"focus\": \"PM.末日之书-卡带调取\"\n    }"
+        },
+        {
+          "file": "Weekly.json",
+          "type": "node_replace",
+          "node": "Weekly_LastNight_Pack",
+          "count": 1,
+          "anchor": "\"Weekly_LastNight_Pack\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            26,\n            573,\n            1248,\n            114\n        ],\n        \"template\": [\n            \"Pack_LastNight.png\"\n        ],\n        \"action\": \"Click\",\n        \"target_offset\": [\n            -15,\n            15,\n            0,\n            0\n        ],\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Weekly_LastNight_Ind\",\n            \"Weekly_LastNight_Pack\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ],\n        \"focus\": \"PM.末日之书-卡带点击\"\n    }",
+          "replacement": "\"Weekly_LastNight_Pack\": {\n        \"recognition\": \"TemplateMatch\",\n        \"roi\": [\n            26,\n            573,\n            1248,\n            114\n        ],\n        \"template\": [\n            \"Pack_LastNight.png\"\n        ],\n        \"action\": \"Click\",\n        \"target_offset\": [\n            -15,\n            15,\n            0,\n            0\n        ],\n        \"anchor\": {\n            \"QCPack\": \"\"\n        },\n        \"post_delay\": 5000,\n        \"next\": [\n            \"Weekly_LastNight_Ind\",\n            \"Weekly_LastNight_Pack\",\n            \"[JumpBack]Global_WaitingForLoading\"\n        ],\n        \"focus\": \"PM.末日之书-卡带点击\"\n    }"
+        },
+        {
+          "file": "Weekly.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Weekly_Arcade_InCk\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            171,\n            12,\n            222,\n            68\n        ],\n        \"expected\": [\n            \"街机游戏\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"MarkComplete\",\n        \"custom_action_param\": {\n            \"card_name\": \"UI_Arcade\",\n            \"cycle_type\": \"g_weekly\"\n        },\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"WAM.街机已进入\"\n    }",
+          "replacement": "\"Weekly_Arcade_InCk\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            171,\n            12,\n            222,\n            68\n        ],\n        \"expected\": [\n            \"街机游戏\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"MarkComplete\",\n        \"custom_action_param\": {\n            \"card_name\": \"UI_Arcade\",\n            \"cycle_type\": \"g_weekly\"\n        },\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"WAM.街机已进入\"\n    },\n    \"Weekly_LastNight_BackToQC\": {\n        \"desc\": \"[2026-12-17候选]进战斗卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形但保持非JumpBack:GoTo与Anc本来都非JumpBack,锚被Story1_Fallback清掉时末日之书不会空转,而是静默跳过一周一次的项目、Weekly照常往下走。GoTo只在亮色主界面命中,而主界面上卡带钮当晚实测认不到,所以ToSandBox仍是常规第一步。改JumpBack是错的:GoTo的表里没有成功哨兵(不像广场/救赎/PVP),打完回来可能重开。max_hit=1,非JumpBack链本来只进一次;识别门与Battleplay_Anc同形,本节点不点击。核销须认Weekly_LastNight_Ind不认任务返回\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Global_QuickCart_MenuReset\"\n        ],\n        \"anchor\": {\n            \"QCPack\": \"Weekly_LastNight_Pack\"\n        },\n        \"max_hit\": 1,\n        \"next\": [\n            \"Global_BackToQC_Battleplay_Anc\"\n        ],\n        \"focus\": \"QC.重声明末日之书卡带锚点\"\n    }"
+        }
+      ],
+      "verify": "PVP 2026-12-18 自然恢复链已过（清锚到中继到重声明到哨兵，同一队列）；Daily 那晚是退场清锚不计首验，Redemption/Weekly NOT_TRIGGERED。正常夜只算没回归。",
+      "retire_when": "上游让入口锚点声明在 JumpBack 重扫时重跑，或兜底不再清自家锚，并实机验证通过。"
     }
   ]
 }

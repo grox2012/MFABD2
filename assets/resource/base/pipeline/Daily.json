@@ -980,10 +980,12 @@
     "Daily_Square_Hub": {
         "desc": "走到广场的公共子程序。日常祈求(经Daily_Square_Switch进来)与钓鱼(Fishing_Move_Hub直接进来)共用这条路,所以这里既不挂存档闸也不挂enabled抓手,两者都在Daily_Square_Switch上",
         "max_hit": 1,
-        "anchor": {"QCPack": "Daily_Square_ToSquare"},
+        "anchor": {
+            "QCPack": "Daily_Square_ToSquare"
+        },
         "next": [
             "Daily_FantasiaSquare",
-            "[JumpBack]Global_BackToQC_Lifeplay_Anc",
+            "[JumpBack]Daily_Square_BackToQC",
             "[JumpBack]Global_ToSandBox",
             "[JumpBack]Global_WaitingForLoading"
         ]
@@ -1797,8 +1799,7 @@
             ]
         },
         "next": ["Daily_Intimacy_CatalogCard"]
-    }
-,
+    },
     "Daily_Intimacy_Scroll_Inc": {
         "desc": "[本地补丁] 谈心翻页计数：每次“下一位”后翻页步数 +1，满 6 步触发翻页。见 patches/manifest.json#daily-intimacy-greedy-20261103",
         "action": "Custom",
@@ -1921,5 +1922,20 @@
         },
         "next": ["Daily_Intimacy_Scroll_Reset"],
         "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+    },
+    "Daily_Square_BackToQC": {
+        "desc": "[2026-12-17候选]每次进生活卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形:Story1_Fallback会清QCPack,而Daily_Square_Hub只在入口声明一次、JumpBack回来只重扫识别表不重声明,清掉后LifeplayCor出口恒为Global_Null、广场卡永不再找且Anc无上限。主界面上卡带钮本来就认不到(当晚18:02无框,进箱庭才0.908),ToSandBox是常规门,它超时一次就够触发。识别门与Lifeplay_Anc同形,本节点不点击;钓鱼共用本Hub,修这一处两边都盖住;max_hit=4给整链留有界出口,耗尽是静默跳过广场,核销须认Daily_FantasiaSquare不认任务返回",
+        "recognition": "Or",
+        "any_of": [
+            "Global_QuickCart_MenuReset"
+        ],
+        "anchor": {
+            "QCPack": "Daily_Square_ToSquare"
+        },
+        "max_hit": 4,
+        "next": [
+            "Global_BackToQC_Lifeplay_Anc"
+        ],
+        "focus": "QC.重声明广场卡带锚点"
     }
 }
