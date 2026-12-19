@@ -1,5 +1,13 @@
 {
     "QuickHunt_Start": {
+        "desc": "[本地补丁] 每次快速狩猎入口清零复位节点命中计数，避免 max_hit 跨 run_task 累计。见 patches/manifest.json#quickhunt-initialize-bounded-20261211",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearNodeHitCount",
+        "custom_action_param": {
+            "node_name": "QuickHunt_CollectMap_Initialize"
+        },
+        "post_delay": 0,
         "next": [
             "QuickHunt_Hub"
         ]
@@ -1113,6 +1121,7 @@
     },
     "QuickHunt_CollectMap_Initialize": {
         "desc": "无判定复位,然后校验,要求极快",
+        "max_hit": 30,
         "action": "Click",
         "target": [
             139,
@@ -1122,9 +1131,18 @@
         "timeout": 3000,
         "next": [
             "QuickHunt_CollectMap_Initialize_Out_Ty1",
-            "QuickHunt_CollectMap_Initialize"
+            "QuickHunt_CollectMap_Initialize",
+            "QuickHunt_CollectMap_Initialize_Failed"
         ],
         "focus": "BB.狩猎-复位模块开始-哥布林遗迹"
+    },
+    "QuickHunt_CollectMap_Initialize_Failed": {
+        "desc": "[本地补丁] 复位出口始终不命中且复位节点达到本轮上限后显性失败，禁止错误页面无限自循环。见 patches/manifest.json#quickhunt-initialize-bounded-20261211",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "focus": "[color:red][ERR] 快速狩猎复位出口未命中且已达上限，任务显性失败 [/color]"
     },
     "QuickHunt_CollectMap_Initialize_Out_Ty1": {
         "desc": "1级界面确认,无2级浮窗的灰度现象",

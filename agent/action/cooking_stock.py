@@ -35,6 +35,10 @@ _OBSERVATIONS = OrderedDict()
 _LOCK = threading.Lock()
 _SUMMARY_NODE = "Arbitrage_Cooking_StockSummary"
 _SCAN_STARTS = OrderedDict()
+# 制作数量收据（仅日志）：MAX 后、点击制作前读到的选中份数暂存于此，
+# 等同一任务的短缺快照回读到同名料理时再记 post_shortage 合计。
+# 收据不授权制作、不供选量、不参与库存作废或点击判定。
+_PENDING_CRAFTS = OrderedDict()
 
 
 def get_cooking_scan_start(task_id: int) -> str | None:
@@ -68,6 +72,7 @@ class CookingInventoryBoundary(CustomAction):
             known = {canon(name) for name in catalog
                      if items.get(canon(name), {}).get("quantity_status") == "known"}
             names = []
+            image = None
             if known:
                 try:
                     image = context.tasker.controller.post_screencap().wait().get()
@@ -83,8 +88,13 @@ class CookingInventoryBoundary(CustomAction):
                 raise RuntimeError("制作前库存作废未能写入")
             if names:
                 mfaalog.info("[CookingStock] 制作前待更新: " + "、".join(names))
+            # 仅日志收据：在点击制作之前读 MAX 选中份数（复用上面的制作前
+            # 截图，没有则补截一张）。读失败只记 unconfirmed，永不拦点击。
+            receipt = _read_craft_receipt(context, scan, image)
             result = context.run_action(params["click_node"], box=argv.box)
-            return bool(result is not None and result.success)
+            clicked = bool(result is not None and result.success)
+            _log_pre_craft_receipt(argv.task_detail.task_id, receipt, clicked)
+            return clicked
         except Exception as exc:
             mfaalog.error(f"[CookingStock] 库存边界处理失败: {exc}")
             return False
@@ -339,6 +349,103 @@ def collect_cooking_stock(context: Context, params: dict, image) -> dict:
     record["complete"] = not record["errors"]
     return record
 
+
+def _read_craft_receipt(context, scan: dict, image) -> dict:
+    """MAX 后、点击制作前读菜名与选中份数；只认唯一完整读数，永不抛错。
+
+    数量 ROI 与短缺快照共用 Agt_Cooking_Quantity_Ocr（快照时读到的是回落
+    的 1 个，所以份数只能在点击前读）。OCR 唯一不等于无掉位，原始文本
+    一并进日志供复盘；读不到/不唯一/不在料理详情页一律留 None。
+    """
+    receipt = {"recipe": None, "quantity": None, "raw_recipe": [],
+               "raw_quantity": [], "errors": []}
+    try:
+        if image is None or not getattr(image, "size", 0):
+            image = context.tasker.controller.post_screencap().wait().get()
+        if image is None or not getattr(image, "size", 0):
+            receipt["errors"].append("screencap_failed")
+            return receipt
+        page = context.run_recognition(scan["page_node"], image)
+        if page is None or not page.hit:
+            receipt["errors"].append("page_guard_miss")
+            return receipt
+        try:
+            receipt["raw_recipe"], _, _ = _read_texts(context, scan["recipe_node"], image)
+            names = {canon(name) for text in receipt["raw_recipe"]
+                     if (name := re.sub(r"[*★☆]+$", "", _clean(text)))}
+            if len(names) == 1:
+                receipt["recipe"] = names.pop()
+            else:
+                receipt["errors"].append("recipe_unreadable")
+        except Exception as exc:
+            receipt["errors"].append(f"recipe_failed: {exc}")
+        try:
+            receipt["raw_quantity"], _, _ = _read_texts(context, scan["quantity_node"], image)
+            quantity = _unique_parsed(receipt["raw_quantity"], _NUMBER + r"[个個]")
+            if quantity and quantity[0] > 0:
+                receipt["quantity"] = quantity[0]
+            else:
+                receipt["errors"].append("quantity_unreadable")
+        except Exception as exc:
+            receipt["errors"].append(f"quantity_failed: {exc}")
+    except Exception as exc:
+        receipt["errors"].append(str(exc))
+    return receipt
+
+
+def _log_pre_craft_receipt(task_id: int, receipt: dict, clicked: bool) -> None:
+    """记一行制作前收据并暂存待短缺快照核对；日志失败不影响制作链。"""
+    try:
+        confirmed = bool(clicked and receipt["recipe"] and receipt["quantity"])
+        if clicked and receipt["recipe"]:
+            with _LOCK:
+                _PENDING_CRAFTS.setdefault(task_id, []).append(
+                    {"recipe": receipt["recipe"], "quantity": receipt["quantity"]})
+                _PENDING_CRAFTS.move_to_end(task_id)
+                while len(_PENDING_CRAFTS) > 16:
+                    _PENDING_CRAFTS.popitem(last=False)
+        mfaalog.info(
+            f"[CookingCraftReceipt] phase=pre_commit "
+            f"recipe={receipt['recipe'] or 'unconfirmed'} "
+            f"quantity={receipt['quantity'] if receipt['quantity'] else 'unconfirmed'} "
+            f"status={'pending' if confirmed else 'unconfirmed'} "
+            f"click_dispatched={clicked} source=pre_commit_ocr "
+            f"raw_quantity={receipt['raw_quantity']} errors={receipt['errors']}"
+        )
+    except Exception as exc:
+        mfaalog.warning(f"[CookingCraftReceipt] phase=pre_commit status=unconfirmed errors={[str(exc)]}")
+
+
+def _log_post_craft_receipt(task_id: int, record: dict) -> None:
+    """短缺快照回读到同名料理时，合计本任务此前待核对的选中份数。
+
+    没有待核对项（进页即短缺、未制作）不记行；任一笔份数未读到，合计
+    显式 unconfirmed，不用其余笔数冒充总量。本行是选中份数的事后核对，
+    不是背包成品增量直读。
+    """
+    try:
+        recipe = record.get("recipe")
+        if not recipe:
+            return
+        with _LOCK:
+            pending = _PENDING_CRAFTS.get(task_id, [])
+            matched = [row for row in pending if row["recipe"] == recipe]
+            if matched:
+                _PENDING_CRAFTS[task_id] = [row for row in pending if row["recipe"] != recipe]
+        if not matched:
+            return
+        quantities = [row["quantity"] for row in matched]
+        total = sum(quantities) if all(quantities) else "unconfirmed"
+        mfaalog.info(
+            f"[CookingCraftReceipt] phase=post_shortage recipe={recipe} "
+            f"quantity={total} commits={len(matched)} "
+            f"status={'confirmed_selected' if total != 'unconfirmed' else 'unconfirmed'} "
+            f"source=pre_commit_ocr+shortage_snapshot"
+        )
+    except Exception as exc:
+        mfaalog.warning(f"[CookingCraftReceipt] phase=post_shortage status=unconfirmed errors={[str(exc)]}")
+
+
 @AgentServer.custom_recognition("CookingStockSummary")
 class CookingStockSummary(CustomRecognition):
     """把 custom 最终采用的业务结果写入框架识别 details。"""
@@ -455,5 +562,6 @@ class CookingStockSnapshot(CustomAction):
         else:
             # 只有失败才把全量 record 打给 GUI；成功时明细去 maafw.log 的汇总识别 details 看。
             mfaalog.warning("[CookingStock] " + json.dumps(record, ensure_ascii=False))
+        _log_post_craft_receipt(task_id, record)
         # True 仅表示采集尝试已记录；完整性看 complete。允许 pipeline 继续返回菜单。
         return True
