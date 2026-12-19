@@ -171,9 +171,11 @@
             "Rec_HomePage_GA_Ocr",
             "Sub_HomePage_GA_Bright_Clr"
         ],
-        "anchor": {"QCPack": "Weekly_LastNight_Pack"},
+        "anchor": {
+            "QCPack": "Weekly_LastNight_Pack"
+        },
         "next": [
-            "Global_BackToQC_Battleplay_Anc",
+            "Weekly_LastNight_BackToQC",
             "[JumpBack]Global_ToSandBox"
         ],
         "focus": "PM.末日之书-卡带调取"
@@ -187,7 +189,9 @@
             1248,
             114
         ],
-        "template": ["Pack_LastNight.png"],
+        "template": [
+            "Pack_LastNight.png"
+        ],
         "action": "Click",
         "target_offset": [
             -15,
@@ -201,7 +205,10 @@
             "Weekly_LastNight_Pack",
             "[JumpBack]Global_WaitingForLoading"
         ],
-        "focus": "PM.末日之书-卡带点击"
+        "focus": "PM.末日之书-卡带点击",
+        "anchor": {
+            "QCPack": ""
+        }
     },
     "Weekly_LastNight_Ind": {
         "recognition": "OCR",
@@ -617,5 +624,20 @@
             "Global_ToHomePage"
         ],
         "focus": "WAM.街机已进入"
+    },
+    "Weekly_LastNight_BackToQC": {
+        "desc": "[2026-12-17候选]进战斗卡带链前重声明QCPack锚点,照已部署的PVP_BackToQC形但保持非JumpBack:GoTo与Anc本来都非JumpBack,锚被Story1_Fallback清掉时末日之书不会空转,而是静默跳过一周一次的项目、Weekly照常往下走。GoTo只在亮色主界面命中,而主界面上卡带钮当晚实测认不到,所以ToSandBox仍是常规第一步。改JumpBack是错的:GoTo的表里没有成功哨兵(不像广场/救赎/PVP),打完回来可能重开。max_hit=1,非JumpBack链本来只进一次;识别门与Battleplay_Anc同形,本节点不点击。核销须认Weekly_LastNight_Ind不认任务返回",
+        "recognition": "Or",
+        "any_of": [
+            "Global_QuickCart_MenuReset"
+        ],
+        "anchor": {
+            "QCPack": "Weekly_LastNight_Pack"
+        },
+        "max_hit": 1,
+        "next": [
+            "Global_BackToQC_Battleplay_Anc"
+        ],
+        "focus": "QC.重声明末日之书卡带锚点"
     }
 }

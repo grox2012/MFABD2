@@ -1,6 +1,8 @@
 {
     "PVP_TaskStart": {
-        "anchor": {"QCPack": "PVP_PullUp_QuickCart_PVP"},
+        "anchor": {
+            "QCPack": "PVP_PullUp_QuickCart_PVP"
+        },
         "timeout": 5000,
         "next": [
             "PVP_Sandplay",
@@ -9,7 +11,7 @@
             "[JumpBack]PVP_PVPMes2",
             "[JumpBack]PVP_PerOperationsMain_Error",
             "[JumpBack]Global_ToSandBox",
-            "[JumpBack]Global_BackToQC_Battleplay_Anc"
+            "[JumpBack]PVP_BackToQC"
         ]
     },
     "PVP_PullUp_QuickCart_PVP": {
@@ -890,5 +892,20 @@
         "action": "Click",
         "post_delay": 5000,
         "focus": "null"
+    },
+    "PVP_BackToQC": {
+        "desc": "[2026-12-17候选]每次进战斗卡带链前重声明QCPack锚点:Story1_Fallback会清QCPack,而PVP_TaskStart只在任务开头声明一次、JumpBack回来不重声明,清掉后BattleplayCor出口恒为Global_Null、PVP卡永不再找(当晚约17轮空转)。识别门与Global_BackToQC_Battleplay_Anc同形(卡带钮在场),本节点不点击,点卡带仍归Anc;max_hit=4给整链留有界出口",
+        "recognition": "Or",
+        "any_of": [
+            "Global_QuickCart_MenuReset"
+        ],
+        "anchor": {
+            "QCPack": "PVP_PullUp_QuickCart_PVP"
+        },
+        "max_hit": 4,
+        "next": [
+            "Global_BackToQC_Battleplay_Anc"
+        ],
+        "focus": "PCM.重声明PVP卡带锚点"
     }
 }
