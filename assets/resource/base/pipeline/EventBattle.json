@@ -832,12 +832,17 @@
             101,
             57
         ],
-        "expected": ["能力测试"],
+        "expected": [
+            "能力测试"
+        ],
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
             "[JumpBack]SeasonEvent_MiniGame_Quiz_Enter",
             "SeasonEvent_MiniGame_Quiz_Swipe"
+        ],
+        "on_error": [
+            "SeasonEvent_MiniGame_Quiz_Unconfirmed"
         ]
     },
     "SeasonEvent_MiniGame_Quiz_Enter": {
@@ -860,7 +865,119 @@
         ]
     },
     "SeasonEvent_MiniGame_Quiz_Swipe": {
-        "desc": "上滑答题列表,画面变化走next;连续3次不变走on_error记录当天完成并回主页。此出口也接收SmartAction的截图或操作失败",
+        "desc": "[本地补丁 2026-12-17] 滑动先认能力测试标题:答题 JumpBack 回来只重扫SubMenu 的表、不重验标题,旧写法无识别器,停在答题页也照滑并打标。on_error 不再直达打标——未变/技术失败/next 超时在 bool 通道里分不开,一律先去 Quiz_Verify 从已知状态复核",
+        "action": "Custom",
+        "custom_action": "SmartAction",
+        "custom_action_param": {
+            "proxy_node": "Agt_Proxy_Blank",
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    530,
+                    530
+                ],
+                "end": [
+                    530,
+                    230
+                ],
+                "duration": 500,
+                "end_hold": 800,
+                "pre_delay": 0,
+                "post_delay": 0
+            },
+            "detect_roi": [
+                446,
+                182,
+                95,
+                374
+            ],
+            "threshold": 2.0,
+            "settle_delay": 500,
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 3
+        },
+        "timeout": 5000,
+        "next": [
+            "SeasonEvent_MiniGame_Quiz_SubMenu"
+        ],
+        "on_error": [
+            "SeasonEvent_MiniGame_Quiz_Verify"
+        ],
+        "all_of": [
+            "SeasonEvent_MiniGame_Quiz_SubMenu"
+        ],
+        "recognition": "And"
+    },
+    "SeasonEvent_MiniGame_Quiz_End": {
+        "desc": "[本地补丁 2026-12-17] 打标门三腿:同一帧标题在、开始答题不在,且本任务里 Quiz_VerifySwipe 最后一次运行的结局是 unchanged(连续3次未变、代理每次正常结束)。技术失败(代理没启动/截图/比对/配置/异常)、滑动变了但 next 表超时、账上没这笔,结局都不是 unchanged,门不开。on_error 表只认一轮是故意的,开等待窗会把掉页后标题回来误认成滑到底。NotRecognition 与 SmartActionOutcome 出错都按不通过收场,故障不会折成没有开始答题或已经滑到底",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Event_MiniGame_Quiz",
+            "cycle_type": "g_daily"
+        },
+        "post_delay": 0,
+        "next": [
+            "SeasonEvent_MiniGame_Quiz_Diag_End"
+        ],
+        "focus": "EM.活动.问答小游戏完成,已记录",
+        "all_of": [
+            "SeasonEvent_MiniGame_Quiz_SubMenu",
+            {
+                "recognition": "Custom",
+                "custom_recognition": "NotRecognition",
+                "custom_recognition_param": {
+                    "node": "SeasonEvent_MiniGame_Quiz_Enter"
+                }
+            },
+            {
+                "recognition": "Custom",
+                "custom_recognition": "SmartActionOutcome",
+                "custom_recognition_param": {
+                    "node": "SeasonEvent_MiniGame_Quiz_VerifySwipe",
+                    "outcome": "unchanged"
+                }
+            }
+        ],
+        "recognition": "And"
+    },
+    "SeasonEvent_MiniGame_Quiz_Verify": {
+        "desc": "滑动停止后的复核入口。停的原因在通道里已分不开,所以不猜:5s 内先重新确认人还在能力测试页,确认不了就未证实、不打标",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "SeasonEvent_MiniGame_Quiz_VerifyMenu"
+        ],
+        "on_error": [
+            "SeasonEvent_MiniGame_Quiz_Unconfirmed"
+        ],
+        "focus": "EM.活动.问答滑动停止,复核是否真滑到底"
+    },
+    "SeasonEvent_MiniGame_Quiz_VerifyMenu": {
+        "desc": "复核时人在能力测试页。先再找一次开始答题(上一轮 OCR 漏认的题在这里还能捡回来),没有才重做滑动测试;答题回来停错页时两项都不命中,超时走未证实。超时不写=默认20s,和 SubMenu 同口径",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_MiniGame_Quiz_SubMenu"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "[JumpBack]SeasonEvent_MiniGame_Quiz_Enter",
+            "SeasonEvent_MiniGame_Quiz_VerifySwipe"
+        ],
+        "on_error": [
+            "SeasonEvent_MiniGame_Quiz_Unconfirmed"
+        ]
+    },
+    "SeasonEvent_MiniGame_Quiz_VerifySwipe": {
+        "desc": "从已确认的能力测试页、且刚确认过没有开始答题的位置,原样重做一次滑动测试(参数与 Quiz_Swipe 逐字段相同)。变了说明没到底,回 SubMenu照常继续;仍未变才轮到打标门做同一帧复核",
+        "recognition": "And",
+        "all_of": [
+            "SeasonEvent_MiniGame_Quiz_SubMenu"
+        ],
         "action": "Custom",
         "custom_action": "SmartAction",
         "custom_action_param": {
@@ -898,23 +1015,33 @@
         ],
         "on_error": [
             "SeasonEvent_MiniGame_Quiz_End",
-            "Global_Null"
+            "SeasonEvent_MiniGame_Quiz_TechnicalFailure",
+            "SeasonEvent_MiniGame_Quiz_Unconfirmed"
         ]
     },
-    "SeasonEvent_MiniGame_Quiz_End": {
-        "desc": "问答列表滑动结束出口,记录问答当天完成后回主页;不修改跑酷完成记录",
+    "SeasonEvent_MiniGame_Quiz_Unconfirmed": {
+        "desc": "问答小游戏的未证实出口:不在能力测试页、仍有开始答题、或复核没通过。故意不挂 MarkComplete——存档不留痕,周期检查下次仍判 runnable;HUB max_hit=1,同一任务内不会重入问答空转",
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "MarkComplete",
-        "custom_action_param": {
-            "card_name": "Event_MiniGame_Quiz",
-            "cycle_type": "g_daily"
-        },
         "post_delay": 0,
         "next": [
-            "Global_ToHomePage"
+            "SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed"
         ],
-        "focus": "EM.活动.问答小游戏完成,已记录"
+        "focus": "EM.活动.问答小游戏未证实(不在能力测试页/仍有开始答题/复核未通过),未打完成标记"
+    },
+    "SeasonEvent_MiniGame_Quiz_TechnicalFailure": {
+        "desc": "复核滑动的技术失败出口:SmartAction 没能得出可信结论(代理节点没启动、截图失败、比对不了、代理异常结束污染了未变结论、配置错或异常,具体 reason 见 SmartAction 的具名 error 行)。故意不挂 MarkComplete,和 Unconfirmed 分开是因为处置不同 —— 这里要查的是配置和截图通道,不是游戏画面。识别器只读本任务的结局账,没跑过或结局不是 technical 就不命中,落到 Unconfirmed",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "SeasonEvent_MiniGame_Quiz_VerifySwipe",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure"
+        ],
+        "focus": "EM.活动.问答滑动技术失败(不是滑到底,reason见SmartAction具名行),未打完成标记"
     },
     "SeasonEvent_MiniGame_Quiz_SandBox": {
         "desc": "出题界面只有这个特征",
@@ -2301,6 +2428,55 @@
             "SeasonEvent_ReMamono_Enter"
         ],
         "on_error": [
+            "Global_ToHomePage"
+        ]
+    },
+    "SeasonEvent_MiniGame_Quiz_List_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 问答列表区诊断OCR:框盖标题下方的列表带(Enter roi 706,176,135,391 与 detect 446,182,95,374 的并集外扩),只供 QuizListDiagnostic 留账。",
+        "recognition": "OCR",
+        "roi": [
+            430,
+            165,
+            430,
+            420
+        ]
+    },
+    "SeasonEvent_MiniGame_Quiz_Diag_End": {
+        "desc": "出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "QuizListDiagnostic",
+        "custom_action_param": {
+            "phase": "end"
+        },
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage"
+        ]
+    },
+    "SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed": {
+        "desc": "出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "QuizListDiagnostic",
+        "custom_action_param": {
+            "phase": "unconfirmed"
+        },
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage"
+        ]
+    },
+    "SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure": {
+        "desc": "出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "QuizListDiagnostic",
+        "custom_action_param": {
+            "phase": "technical"
+        },
+        "post_delay": 0,
+        "next": [
             "Global_ToHomePage"
         ]
     }

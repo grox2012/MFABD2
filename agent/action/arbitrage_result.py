@@ -815,6 +815,11 @@ class ArbitrageSellController(CustomAction):
             mfaalog.info("[Arbitrage] ⏬ 下滑翻页...")
             # CustomAction callbacks need a recognition result in MaaFw 5.12.2.
             # The wrapper uses an empty on_error so actual failures stay failed.
+            try:
+                from action.smart_action import smart_action_outcome_mark
+                _outcome_mark = smart_action_outcome_mark()
+            except Exception:
+                _outcome_mark = None
             swip_detail = context.run_task("Agt_PriceList_Swip")
             if swip_detail is None:
                 scan["termination_reason"] = "swipe_not_started"
@@ -823,6 +828,30 @@ class ArbitrageSellController(CustomAction):
             if not swip_detail.status.succeeded:
                 scan["termination_reason"] = "swipe_failed"
                 mfaalog.warning("[Arbitrage] ⚠️ 翻页任务执行失败，停止扫描。")
+                break
+            # SmartAction 的 bool 分不开「代理异常、页面没动」和「真滑到底」:
+            # 前者回 True,下一轮重解析同一页,repeated_page 会把不完整的
+            # 价目表判成 complete,套利就拿着残表做买卖决定。账键别拿子任务
+            # detail.task_id 猜:2026-12-18 真机子任务 200000095、记账父任务
+            # 200000080,恒读不到。run_task 前打点、只读打点后的新账。
+            try:
+                from action.smart_action import read_smart_action_outcome_after
+                outcome = (read_smart_action_outcome_after("Agt_PriceList_Swip", _outcome_mark)
+                           if _outcome_mark is not None else None)
+            except Exception:
+                outcome = None
+            if not outcome:
+                scan["termination_reason"] = "swipe_outcome_missing"
+                scan["swipe_outcome"] = None
+                mfaalog.error("[Arbitrage] ❌ swipe_outcome_missing:滑动跑完却没有打点后的新结局账"
+                              "(接线/重载问题,不是技术失败也不是到底),价目表按不完整停扫。")
+                break
+            if outcome.get("outcome") == "technical":
+                scan["termination_reason"] = "swipe_technical"
+                scan["swipe_outcome"] = outcome
+                mfaalog.warning(
+                    f"[Arbitrage] ⚠️ 翻页滑动技术失败 swipe_technical({outcome}),"
+                    "页面未变不当到底,价目表按不完整停扫。")
                 break
             page_count += 1
 

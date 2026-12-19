@@ -2186,6 +2186,348 @@
       "verify": "python3 tools/story19_roi_test.py；实机须核对 Story_19 runnable、单独标记且 unmarked 不含 19。",
       "deploy_notes": "与货架分页补丁配套，Launcher 与 Navigation 同步；待实机验证。",
       "retire_when": "上游已等效处理末页漏扫且逐卡标记通过实机验证。"
+    },
+    {
+      "id": "smartaction-outcome-20261217",
+      "title": "SmartAction 结局账：问答三腿门、SmartSwipe 迁移、冻结有界出口",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/81",
+      "intent": "bool 只有一个失败通道，没拍到和干净地没变长得一样，而没变接的是完成标记。管线侧：问答打标改三腿门加具名技术出口和列表诊断，五节点 SmartSwipe 迁到 SmartAction，战斗确认子菜单连续 6 次画面没变干净退出。agent 侧结局账在 smart_action.py，价目表按单调序号读账，两个文件必须同批。",
+      "files": [
+        "EventBattle.json",
+        "Collect_Launcher.json",
+        "Daily.json",
+        "AutoBattle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_SubMenu",
+          "contains": "\"on_error\": ["
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Swipe",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Verify\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_End",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Diag_End\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Verify",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Verify\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_VerifyMenu",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_VerifyMenu\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_VerifySwipe",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_VerifySwipe\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Unconfirmed",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Unconfirmed\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_TechnicalFailure",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_TechnicalFailure\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_List_Ocr",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_List_Ocr\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Diag_End",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Diag_End\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure",
+          "contains": "\"SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure\""
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_LocatePackFrame_Smart_Swip",
+          "contains": "\"custom_action\": \"SmartAction\","
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_LocatePackFrame_Smart_Swip_Recovery",
+          "contains": "\"desc\": \"[collect-shelf-paging-20261211: 无位移恢复——等动画2s后异参(起点/时长不同)再滑2次;成功照常计页,失败才按到头收束。真移动detect_roi MAD实测73-97/到头0.0/阈值3.0,2px合成位移MAD已15.2] [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\","
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_LocatePack_SmartSwip_Technical",
+          "contains": "\"Collect_LocatePack_SmartSwip_Technical\""
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "node": "Collect_LocatePack_SmartSwip_RecoveryTechnical",
+          "contains": "\"Collect_LocatePack_SmartSwip_RecoveryTechnical\""
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Pass2_Top",
+          "contains": "\"desc\": \"[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\","
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Swip",
+          "contains": "\"custom_action\": \"SmartAction\","
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Swip_Page",
+          "contains": "\"desc\": \"[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\","
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_SwipPage_Technical",
+          "contains": "\"Daily_Intimacy_SwipPage_Technical\""
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Pass2Top_Technical",
+          "contains": "\"Daily_Intimacy_Pass2Top_Technical\""
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Swip_Technical",
+          "contains": "\"Daily_Intimacy_Swip_Technical\""
+        },
+        {
+          "file": "Daily.json",
+          "node": "Daily_Intimacy_Swip_Unfinished",
+          "contains": "\"Daily_Intimacy_Swip_Unfinished\""
+        },
+        {
+          "file": "AutoBattle.json",
+          "node": "AutoBattle_Egress_Next_Submenu",
+          "contains": "\"desc\": \"[2026-12-18根因候选] 确认弹窗冻结有界出口。真机:正常胜后本节点1圈进载入;冻结夜OCR确认[686,402,41,25]0.999989、每5.6s点一次共约50圈,watch-B 015-026同md5达291s,JumpBack无上限所以永不收场。SmartAction每轮经代理逐帧重OCR点确认、比对全屏帧差:变了立刻退栈回Egress_Next表(载入/下一战照旧),连续6次没变(约35s)或技术失败走on_error具名StopTask出口(见该节点desc,Global_Null会pop回表无界重扫),不再点确认、不吞票。修的是脚本无界等待,不是游戏冻结本身;冻结后须重启游戏,脚本不自作主张重启。\","
+        },
+        {
+          "file": "AutoBattle.json",
+          "node": "AutoBattle_Egress_Next_ConfirmClick",
+          "contains": "\"AutoBattle_Egress_Next_ConfirmClick\""
+        },
+        {
+          "file": "AutoBattle.json",
+          "node": "AutoBattle_Egress_Frozen",
+          "contains": "\"AutoBattle_Egress_Frozen\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "SeasonEvent_MiniGame_Quiz_SubMenu",
+          "count": 1,
+          "anchor": "\"SeasonEvent_MiniGame_Quiz_SubMenu\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            442,\n            125,\n            101,\n            57\n        ],\n        \"expected\": [\n            \"能力测试\"\n        ],\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"[JumpBack]SeasonEvent_MiniGame_Quiz_Enter\",\n            \"SeasonEvent_MiniGame_Quiz_Swipe\"\n        ]\n    }",
+          "replacement": "\"SeasonEvent_MiniGame_Quiz_SubMenu\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            442,\n            125,\n            101,\n            57\n        ],\n        \"expected\": [\n            \"能力测试\"\n        ],\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"[JumpBack]SeasonEvent_MiniGame_Quiz_Enter\",\n            \"SeasonEvent_MiniGame_Quiz_Swipe\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_Unconfirmed\"\n        ]\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "SeasonEvent_MiniGame_Quiz_Swipe",
+          "count": 1,
+          "anchor": "\"SeasonEvent_MiniGame_Quiz_Swipe\": {\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Agt_Proxy_Blank\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    530,\n                    530\n                ],\n                \"end\": [\n                    530,\n                    230\n                ],\n                \"duration\": 500,\n                \"end_hold\": 800,\n                \"pre_delay\": 0,\n                \"post_delay\": 0\n            },\n            \"detect_roi\": [\n                446,\n                182,\n                95,\n                374\n            ],\n            \"threshold\": 2.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"timeout\": 5000,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_End\",\n            \"Global_Null\"\n        ]\n    }",
+          "replacement": "\"SeasonEvent_MiniGame_Quiz_Swipe\": {\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Agt_Proxy_Blank\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    530,\n                    530\n                ],\n                \"end\": [\n                    530,\n                    230\n                ],\n                \"duration\": 500,\n                \"end_hold\": 800,\n                \"pre_delay\": 0,\n                \"post_delay\": 0\n            },\n            \"detect_roi\": [\n                446,\n                182,\n                95,\n                374\n            ],\n            \"threshold\": 2.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"timeout\": 5000,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_Verify\"\n        ],\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"desc\": \"[本地补丁 2026-12-17] 滑动先认能力测试标题:答题 JumpBack 回来只重扫SubMenu 的表、不重验标题,旧写法无识别器,停在答题页也照滑并打标。on_error 不再直达打标——未变/技术失败/next 超时在 bool 通道里分不开,一律先去 Quiz_Verify 从已知状态复核\"\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "SeasonEvent_MiniGame_Quiz_End",
+          "count": 1,
+          "anchor": "\"SeasonEvent_MiniGame_Quiz_End\": {\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"MarkComplete\",\n        \"custom_action_param\": {\n            \"card_name\": \"Event_MiniGame_Quiz\",\n            \"cycle_type\": \"g_daily\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"EM.活动.问答小游戏完成,已记录\"\n    }",
+          "replacement": "\"SeasonEvent_MiniGame_Quiz_End\": {\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"MarkComplete\",\n        \"custom_action_param\": {\n            \"card_name\": \"Event_MiniGame_Quiz\",\n            \"cycle_type\": \"g_daily\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_Diag_End\"\n        ],\n        \"focus\": \"EM.活动.问答小游戏完成,已记录\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\",\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"NotRecognition\",\n                \"custom_recognition_param\": {\n                    \"node\": \"SeasonEvent_MiniGame_Quiz_Enter\"\n                }\n            },\n            {\n                \"recognition\": \"Custom\",\n                \"custom_recognition\": \"SmartActionOutcome\",\n                \"custom_recognition_param\": {\n                    \"node\": \"SeasonEvent_MiniGame_Quiz_VerifySwipe\",\n                    \"outcome\": \"unchanged\"\n                }\n            }\n        ],\n        \"desc\": \"[本地补丁 2026-12-17] 打标门三腿:同一帧标题在、开始答题不在,且本任务里 Quiz_VerifySwipe 最后一次运行的结局是 unchanged(连续3次未变、代理每次正常结束)。技术失败(代理没启动/截图/比对/配置/异常)、滑动变了但 next 表超时、账上没这笔,结局都不是 unchanged,门不开。on_error 表只认一轮是故意的,开等待窗会把掉页后标题回来误认成滑到底。NotRecognition 与 SmartActionOutcome 出错都按不通过收场,故障不会折成没有开始答题或已经滑到底\"\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"SeasonEvent_MiniGame_Quiz_SandBox\": {",
+          "replacement": "    \"SeasonEvent_MiniGame_Quiz_Verify\": {\n        \"desc\": \"滑动停止后的复核入口。停的原因在通道里已分不开,所以不猜:5s 内先重新确认人还在能力测试页,确认不了就未证实、不打标\",\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"timeout\": 5000,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_VerifyMenu\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_Unconfirmed\"\n        ],\n        \"focus\": \"EM.活动.问答滑动停止,复核是否真滑到底\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_SandBox\": {"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"SeasonEvent_MiniGame_Quiz_SandBox\": {",
+          "replacement": "    \"SeasonEvent_MiniGame_Quiz_VerifyMenu\": {\n        \"desc\": \"复核时人在能力测试页。先再找一次开始答题(上一轮 OCR 漏认的题在这里还能捡回来),没有才重做滑动测试;答题回来停错页时两项都不命中,超时走未证实。超时不写=默认20s,和 SubMenu 同口径\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"[JumpBack]SeasonEvent_MiniGame_Quiz_Enter\",\n            \"SeasonEvent_MiniGame_Quiz_VerifySwipe\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_Unconfirmed\"\n        ]\n    },\n    \"SeasonEvent_MiniGame_Quiz_SandBox\": {"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"SeasonEvent_MiniGame_Quiz_SandBox\": {",
+          "replacement": "    \"SeasonEvent_MiniGame_Quiz_VerifySwipe\": {\n        \"desc\": \"从已确认的能力测试页、且刚确认过没有开始答题的位置,原样重做一次滑动测试(参数与 Quiz_Swipe 逐字段相同)。变了说明没到底,回 SubMenu照常继续;仍未变才轮到打标门做同一帧复核\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Agt_Proxy_Blank\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    530,\n                    530\n                ],\n                \"end\": [\n                    530,\n                    230\n                ],\n                \"duration\": 500,\n                \"end_hold\": 800,\n                \"pre_delay\": 0,\n                \"post_delay\": 0\n            },\n            \"detect_roi\": [\n                446,\n                182,\n                95,\n                374\n            ],\n            \"threshold\": 2.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"timeout\": 5000,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_SubMenu\"\n        ],\n        \"on_error\": [\n            \"SeasonEvent_MiniGame_Quiz_End\",\n            \"SeasonEvent_MiniGame_Quiz_TechnicalFailure\",\n            \"SeasonEvent_MiniGame_Quiz_Unconfirmed\"\n        ]\n    },\n    \"SeasonEvent_MiniGame_Quiz_SandBox\": {"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"SeasonEvent_MiniGame_Quiz_SandBox\": {",
+          "replacement": "    \"SeasonEvent_MiniGame_Quiz_Unconfirmed\": {\n        \"desc\": \"问答小游戏的未证实出口:不在能力测试页、仍有开始答题、或复核没通过。故意不挂 MarkComplete——存档不留痕,周期检查下次仍判 runnable;HUB max_hit=1,同一任务内不会重入问答空转\",\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed\"\n        ],\n        \"focus\": \"EM.活动.问答小游戏未证实(不在能力测试页/仍有开始答题/复核未通过),未打完成标记\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_SandBox\": {"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"SeasonEvent_MiniGame_Quiz_SandBox\": {",
+          "replacement": "    \"SeasonEvent_MiniGame_Quiz_TechnicalFailure\": {\n        \"desc\": \"复核滑动的技术失败出口:SmartAction 没能得出可信结论(代理节点没启动、截图失败、比对不了、代理异常结束污染了未变结论、配置错或异常,具体 reason 见 SmartAction 的具名 error 行)。故意不挂 MarkComplete,和 Unconfirmed 分开是因为处置不同 —— 这里要查的是配置和截图通道,不是游戏画面。识别器只读本任务的结局账,没跑过或结局不是 technical 就不命中,落到 Unconfirmed\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"SeasonEvent_MiniGame_Quiz_VerifySwipe\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure\"\n        ],\n        \"focus\": \"EM.活动.问答滑动技术失败(不是滑到底,reason见SmartAction具名行),未打完成标记\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_SandBox\": {"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    }",
+          "replacement": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_List_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 问答列表区诊断OCR:框盖标题下方的列表带(Enter roi 706,176,135,391 与 detect 446,182,95,374 的并集外扩),只供 QuizListDiagnostic 留账。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            430,\n            165,\n            430,\n            420\n        ]\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    }",
+          "replacement": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_Diag_End\": {\n        \"desc\": \"出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"QuizListDiagnostic\",\n        \"custom_action_param\": {\n            \"phase\": \"end\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ]\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    }",
+          "replacement": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_Diag_Unconfirmed\": {\n        \"desc\": \"出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"QuizListDiagnostic\",\n        \"custom_action_param\": {\n            \"phase\": \"unconfirmed\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ]\n    }"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    }",
+          "replacement": "\"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    },\n    \"SeasonEvent_MiniGame_Quiz_Diag_TechnicalFailure\": {\n        \"desc\": \"出口后的列表区OCR留账(遮挡/持续漏认先变可查,正证据腿等12-31真帧)。无识别器必中,动作永远True,不打标不点击;打标门三腿在 End 本体上没动。\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"QuizListDiagnostic\",\n        \"custom_action_param\": {\n            \"phase\": \"technical\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ]\n    }"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_LocatePackFrame_Smart_Swip",
+          "count": 1,
+          "anchor": "\"Collect_LocatePackFrame_Smart_Swip\": {\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"LocPage_SmartSwip\",\n            \"max\": 0\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartSwipe\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"action\": \"Swipe\",\n            \"begin\": [\n                1080,\n                637,\n                1,\n                1\n            ],\n            \"end\": [\n                504,\n                637,\n                1,\n                1\n            ],\n            \"detect_roi\": [\n                1064,\n                601,\n                213,\n                52\n            ],\n            \"duration\": 700,\n            \"end_hold\": 800,\n            \"settle_delay\": 1000,\n            \"retry_times\": 2,\n            \"threshold\": 3.0\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\"\n        ],\n        \"on_error\": [\n            \"Collect_LocatePackFrame_Smart_Swip_Recovery\"\n        ],\n        \"desc\": \"[collect-shelf-paging-20261211: 步长1128->576(4卡距,真位移帧差远超阈值3.0/到头0.0;大滑越中段且旧roi盲区漏卡),起点内移;3次无位移不直接收束,先走Recovery异参重试,仍无位移才按到头]\"\n    }",
+          "replacement": "\"Collect_LocatePackFrame_Smart_Swip\": {\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"CheckTag\",\n        \"custom_recognition_param\": {\n            \"tag\": \"LocPage_SmartSwip\",\n            \"max\": 0\n        },\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    1080,\n                    637,\n                    1,\n                    1\n                ],\n                \"end\": [\n                    504,\n                    637,\n                    1,\n                    1\n                ],\n                \"duration\": 700,\n                \"end_hold\": 800\n            },\n            \"detect_roi\": [\n                1064,\n                601,\n                213,\n                52\n            ],\n            \"threshold\": 3.0,\n            \"settle_delay\": 1000,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\"\n        ],\n        \"on_error\": [\n            \"Collect_LocatePack_SmartSwip_Technical\",\n            \"Collect_LocatePackFrame_Smart_Swip_Recovery\"\n        ],\n        \"desc\": \"[collect-shelf-paging-20261211: 步长1128->576(4卡距,真位移帧差远超阈值3.0/到头0.0;大滑越中段且旧roi盲区漏卡),起点内移;3次无位移不直接收束,先走Recovery异参重试,仍无位移才按到头] [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\"\n    }"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "node_replace",
+          "node": "Collect_LocatePackFrame_Smart_Swip_Recovery",
+          "count": 1,
+          "anchor": "\"Collect_LocatePackFrame_Smart_Swip_Recovery\": {\n        \"desc\": \"[collect-shelf-paging-20261211: 无位移恢复——等动画2s后异参(起点/时长不同)再滑2次;成功照常计页,失败才按到头收束。真移动detect_roi MAD实测73-97/到头0.0/阈值3.0,2px合成位移MAD已15.2]\",\n        \"pre_delay\": 2000,\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartSwipe\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"action\": \"Swipe\",\n            \"begin\": [\n                960,\n                637,\n                1,\n                1\n            ],\n            \"end\": [\n                384,\n                637,\n                1,\n                1\n            ],\n            \"detect_roi\": [\n                1064,\n                601,\n                213,\n                52\n            ],\n            \"duration\": 1000,\n            \"end_hold\": 800,\n            \"settle_delay\": 1000,\n            \"retry_times\": 1,\n            \"threshold\": 3.0\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\"\n        ],\n        \"on_error\": [\n            \"Collect_StaticScan_Gate\",\n            \"[Anchor]SmartSwipOut\",\n            \"Global_Null\"\n        ]\n    }",
+          "replacement": "\"Collect_LocatePackFrame_Smart_Swip_Recovery\": {\n        \"desc\": \"[collect-shelf-paging-20261211: 无位移恢复——等动画2s后异参(起点/时长不同)再滑2次;成功照常计页,失败才按到头收束。真移动detect_roi MAD实测73-97/到头0.0/阈值3.0,2px合成位移MAD已15.2] [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\",\n        \"pre_delay\": 2000,\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    960,\n                    637,\n                    1,\n                    1\n                ],\n                \"end\": [\n                    384,\n                    637,\n                    1,\n                    1\n                ],\n                \"duration\": 1000,\n                \"end_hold\": 800\n            },\n            \"detect_roi\": [\n                1064,\n                601,\n                213,\n                52\n            ],\n            \"threshold\": 3.0,\n            \"settle_delay\": 1000,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 2\n        },\n        \"next\": [\n            \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\"\n        ],\n        \"on_error\": [\n            \"Collect_LocatePack_SmartSwip_RecoveryTechnical\",\n            \"Collect_StaticScan_Gate\",\n            \"[Anchor]SmartSwipOut\",\n            \"Global_Null\"\n        ]\n    }"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {",
+          "replacement": "    \"Collect_LocatePack_SmartSwip_Technical\": {\n        \"desc\": \"[smartswipe-technical-20261217] 主翻页技术失败，不是滑到底。那次滑动可能已经生效（典型是动作后截图失败），而 LocPage 计数和翻页锚点已经推进，货架位置与计数脱节；进 Recovery 再盲滑、或静态扫完接着走，都会让目标页被连滑穿过没人扫。无 next，和 SimpleSkip 打标节点一样就地退栈收束本类，区别只是不打 SimpleDone，逐卡冷却保证下次重走时已采卡自动跳过。干净的未变不命中本节点，照常走 Recovery 异参复核\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"Collect_LocatePackFrame_Smart_Swip\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"focus\": \"[color:red][WRN] 卡带翻页技术失败,本类未证实扫完,未打全完成标记(reason见SmartAction具名行) [/color]\"\n    },\n    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {"
+        },
+        {
+          "file": "Collect_Launcher.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {",
+          "replacement": "    \"Collect_LocatePack_SmartSwip_RecoveryTechnical\": {\n        \"desc\": \"[smartswipe-technical-20261217] Recovery 技术失败，到没到头没证实，排在静态扫描门前面：旧流程技术失败先静态扫一遍、重新武装翻页再失败一次，最后直接落到 [Anchor]SmartSwipOut，代理节点持续启动不了也会打 g_weekly全完成标记。这里具名收束本类、不打 SimpleDone；当前页这一轮没扫，下次从头重走时照常扫到。干净的未变不命中，静态扫和收束打标都照常\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"Collect_LocatePackFrame_Smart_Swip_Recovery\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"focus\": \"[color:red][WRN] 卡带翻页技术失败,本类未证实扫完,未打全完成标记(reason见SmartAction具名行) [/color]\"\n    },\n    \"Collect_LocatePackFrame_Smart_Swip_UpdateTag\": {"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Pass2_Top",
+          "count": 1,
+          "anchor": "\"Daily_Intimacy_Pass2_Top\": {\n        \"desc\": \"[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208\",\n        \"max_hit\": 4,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartSwipe\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"action\": \"Swipe\",\n            \"begin\": [\n                129,\n                188,\n                1,\n                1\n            ],\n            \"end\": [\n                129,\n                615,\n                1,\n                1\n            ],\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"duration\": 800,\n            \"end_hold\": 1000,\n            \"settle_delay\": 500,\n            \"retry_times\": 2,\n            \"threshold\": 5.0\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2_Top\",\n            \"Daily_Intimacy_CatalogCard\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_CatalogCard\"\n        ]\n    }",
+          "replacement": "\"Daily_Intimacy_Pass2_Top\": {\n        \"desc\": \"[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\",\n        \"max_hit\": 4,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    129,\n                    188,\n                    1,\n                    1\n                ],\n                \"end\": [\n                    129,\n                    615,\n                    1,\n                    1\n                ],\n                \"duration\": 800,\n                \"end_hold\": 1000\n            },\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"threshold\": 5.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"next\": [\n            \"Daily_Intimacy_Pass2_Top\",\n            \"Daily_Intimacy_CatalogCard\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_Pass2Top_Technical\",\n            \"Daily_Intimacy_CatalogCard\"\n        ]\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Swip",
+          "count": 1,
+          "anchor": "\"Daily_Intimacy_Swip\": {\n        \"max_hit\": 3,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartSwipe\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"action\": \"Swipe\",\n            \"begin\": [\n                129,\n                615,\n                1,\n                1\n            ],\n            \"end\": [\n                129,\n                188,\n                1,\n                1\n            ],\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"duration\": 800,\n            \"end_hold\": 1000,\n            \"settle_delay\": 500,\n            \"retry_times\": 2,\n            \"threshold\": 5.0\n        },\n        \"next\": [\n            \"Daily_Intimacy_Swich_Reset\"\n        ],\n        \"on_error\": [\n            \"Global_ToHomePage\",\n            \"Global_Null\"\n        ]\n    }",
+          "replacement": "\"Daily_Intimacy_Swip\": {\n        \"max_hit\": 3,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    129,\n                    615,\n                    1,\n                    1\n                ],\n                \"end\": [\n                    129,\n                    188,\n                    1,\n                    1\n                ],\n                \"duration\": 800,\n                \"end_hold\": 1000\n            },\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"threshold\": 5.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"next\": [\n            \"Daily_Intimacy_Swich_Reset\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_Swip_Technical\",\n            \"Daily_Intimacy_Swip_Unfinished\",\n            \"Global_Null\"\n        ],\n        \"desc\": \" [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\"\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "node_replace",
+          "node": "Daily_Intimacy_Swip_Page",
+          "count": 1,
+          "anchor": "\"Daily_Intimacy_Swip_Page\": {\n        \"desc\": \"[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208\",\n        \"max_hit\": 30,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartSwipe\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"action\": \"Swipe\",\n            \"begin\": [\n                129,\n                615,\n                1,\n                1\n            ],\n            \"end\": [\n                129,\n                188,\n                1,\n                1\n            ],\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"duration\": 800,\n            \"end_hold\": 1000,\n            \"settle_delay\": 500,\n            \"retry_times\": 2,\n            \"threshold\": 5.0\n        },\n        \"next\": [\n            \"Daily_Intimacy_Scroll_Reset\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_Pass2Gate\",\n            \"Daily_Intimacy_AllCapped_Unfinished\"\n        ]\n    }",
+          "replacement": "\"Daily_Intimacy_Swip_Page\": {\n        \"desc\": \"[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]\",\n        \"max_hit\": 30,\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            85,\n            591,\n            92,\n            88\n        ],\n        \"expected\": [\n            \"^[a-zA-Z一-龥]+$\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"Custom_Proxy_Swipe\",\n            \"proxy_override\": {\n                \"action\": \"Swipe\",\n                \"begin\": [\n                    129,\n                    615,\n                    1,\n                    1\n                ],\n                \"end\": [\n                    129,\n                    188,\n                    1,\n                    1\n                ],\n                \"duration\": 800,\n                \"end_hold\": 1000\n            },\n            \"detect_roi\": [\n                116,\n                612,\n                26,\n                25\n            ],\n            \"threshold\": 5.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 3\n        },\n        \"next\": [\n            \"Daily_Intimacy_Scroll_Reset\"\n        ],\n        \"on_error\": [\n            \"Daily_Intimacy_SwipPage_Technical\",\n            \"Daily_Intimacy_Pass2Gate\",\n            \"Daily_Intimacy_AllCapped_Unfinished\"\n        ]\n    }"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_Intimacy_Pass2Open\": {",
+          "replacement": "    \"Daily_Intimacy_SwipPage_Technical\": {\n        \"desc\": \"[smartswipe-technical-20261217] 翻页技术失败，不是滑到底。不开第二遍——旧流程这里直接经 Pass2Gate 放开等级围栏，第一遍下半本名册还没看，当天次数就可能花在高等级对象上。具名未完成回主页，Daily_Intimacy 不打标，当天重跑重试。干净的未变不命中，照常开第二遍/走 fail-closed\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"Daily_Intimacy_Swip_Page\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"[color:red][WRN] 谈心翻页技术失败(不是滑到底,reason见SmartAction具名行)，未打标完成，需复核 [/color]\"\n    },\n    \"Daily_Intimacy_Pass2Open\": {"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_Intimacy_Pass2Open\": {",
+          "replacement": "    \"Daily_Intimacy_Pass2Top_Technical\": {\n        \"desc\": \"[smartswipe-technical-20261217] 回滚到名册顶部的技术失败，不是已到顶。旧流程滑不动和滑不了都回目录页开始第二遍，第二遍从名册半截走起、上半本没人看，最后报轮转达上限还查不出为什么。具名未完成回主页，不打标。滑动变了但 next 表超时也会进 on_error，那时结局是 changed、本节点不命中，照常回目录页\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"Daily_Intimacy_Pass2_Top\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"[color:red][WRN] 谈心回顶技术失败(不是已到顶,reason见SmartAction具名行)，未打标完成，需复核 [/color]\"\n    },\n    \"Daily_Intimacy_Pass2Open\": {"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_Intimacy_Pass2Open\": {",
+          "replacement": "    \"Daily_Intimacy_Swip_Technical\": {\n        \"desc\": \"[smartswipe-technical-20261217] 旧翻页节点 Daily_Intimacy_Swip 的技术失败出口。旧流程 on_error 直达 Global_ToHomePage，滑不了和谈完了长得一样，模块静默结束。具名未完成，不打标\",\n        \"recognition\": \"Custom\",\n        \"custom_recognition\": \"SmartActionOutcome\",\n        \"custom_recognition_param\": {\n            \"node\": \"Daily_Intimacy_Swip\",\n            \"outcome\": \"technical\"\n        },\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"next\": [\n            \"Global_ToHomePage\"\n        ],\n        \"focus\": \"[color:red][WRN] 谈心滑动技术失败(不是谈完,reason见SmartAction具名行)，未打标完成，需复核 [/color]\"\n    },\n    \"Daily_Intimacy_Pass2Open\": {"
+        },
+        {
+          "file": "Daily.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Daily_Intimacy_Pass2Open\": {",
+          "replacement": "    \"Daily_Intimacy_Swip_Unfinished\": {\n        \"desc\": \"[smartswipe-technical-20261217] 旧翻页节点干净地滑不动、而剩余次数又没证实归零（Exhausted 在目录表里排在前面，读到 0 就走不到了）时的显性未完成出口。旧流程这条静默回主页，是审计里顺带发现的假收尾，和技术失败同批修；去向不变（还是回主页），只是不再装作正常结束\",\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"focus\": \"[color:red][WRN] 谈心滑到底但剩余次数未证实归零，未打标完成（fail-closed），需复核 [/color]\",\n        \"next\": [\n            \"Global_ToHomePage\"\n        ]\n    },\n    \"Daily_Intimacy_Pass2Open\": {"
+        },
+        {
+          "file": "AutoBattle.json",
+          "type": "node_replace",
+          "node": "AutoBattle_Egress_Next_Submenu",
+          "count": 1,
+          "anchor": "\"AutoBattle_Egress_Next_Submenu\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            630,\n            352,\n            173,\n            132\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000\n    }",
+          "replacement": "\"AutoBattle_Egress_Next_Submenu\": {\n        \"desc\": \"[2026-12-18根因候选] 确认弹窗冻结有界出口。真机:正常胜后本节点1圈进载入;冻结夜OCR确认[686,402,41,25]0.999989、每5.6s点一次共约50圈,watch-B 015-026同md5达291s,JumpBack无上限所以永不收场。SmartAction每轮经代理逐帧重OCR点确认、比对全屏帧差:变了立刻退栈回Egress_Next表(载入/下一战照旧),连续6次没变(约35s)或技术失败走on_error具名StopTask出口(见该节点desc,Global_Null会pop回表无界重扫),不再点确认、不吞票。修的是脚本无界等待,不是游戏冻结本身;冻结后须重启游戏,脚本不自作主张重启。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            630,\n            352,\n            173,\n            132\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"SmartAction\",\n        \"custom_action_param\": {\n            \"proxy_node\": \"AutoBattle_Egress_Next_ConfirmClick\",\n            \"detect_roi\": [\n                0,\n                0,\n                1280,\n                720\n            ],\n            \"threshold\": 1.0,\n            \"settle_delay\": 500,\n            \"on_changed\": \"next\",\n            \"on_unchanged\": \"error\",\n            \"unchanged_streak\": 6\n        },\n        \"on_error\": [\n            \"AutoBattle_Egress_Frozen\"\n        ]\n    }"
+        },
+        {
+          "file": "AutoBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"AutoBattle_Egress_TurnBack_Msg\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            440,\n            353,\n            423,\n            342\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 2000\n    }",
+          "replacement": "\"AutoBattle_Egress_TurnBack_Msg\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            440,\n            353,\n            423,\n            342\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 2000\n    },\n    \"AutoBattle_Egress_Next_ConfirmClick\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            630,\n            352,\n            173,\n            132\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 5000,\n        \"timeout\": 2000,\n        \"on_error\": []\n    }"
+        },
+        {
+          "file": "AutoBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"AutoBattle_Egress_TurnBack_Msg\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            440,\n            353,\n            423,\n            342\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 2000\n    }",
+          "replacement": "\"AutoBattle_Egress_TurnBack_Msg\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            440,\n            353,\n            423,\n            342\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 2000\n    },\n    \"AutoBattle_Egress_Frozen\": {\n        \"desc\": \"[2026-12-18审计修] 具名停止出口,必须StopTask:子菜单是[JumpBack],失败时框架栈里留着AutoBattle_Egress_Next,on_error子链若以Global_Null收尾会pop回整表重扫、弹窗还在就再点6次,无界(真日志Weekly 63352 pop同形)。StopTask照Arbitrage_Replenish_Stop的形(真日志23500 push→23501 handle error→23565 need_to_stop→任务结束)。同一出口也接technical(截图失败第1轮就False、代理异常),所以focus盖住两种、不冒充冻结;unchanged=连续6次画面真没变,technical=截图/代理问题,认SmartAction的outcome=行。不点取消/确认(冻结时点了也没响应,活过来反而可能误触),不重启游戏(控制者活),不打完成标记。StopTask只停本任务,队列会继续下一项。\",\n        \"pre_delay\": 0,\n        \"action\": \"StopTask\",\n        \"post_delay\": 0,\n        \"focus\": \"战斗确认弹窗连续未变或技术失败(outcome见SmartAction具名行:unchanged待重启游戏/technical查截图代理),本任务停止\"\n    }"
+        }
+      ],
+      "verify": "outcome= 行已在自然队列出现；价目表新读法、冻结出口、问答三腿门 NOT_TRIGGERED，问答等 12-31 窗口。未触发不计已验。",
+      "retire_when": "框架原生提供第三通道区分技术失败与画面没变，各调用方改用原生判据并实机验证通过。"
     }
   ]
 }

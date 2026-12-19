@@ -1477,78 +1477,88 @@
             "max": 0
         },
         "action": "Custom",
-        "custom_action": "SmartSwipe",
+        "custom_action": "SmartAction",
         "custom_action_param": {
             "proxy_node": "Custom_Proxy_Swipe",
-            "action": "Swipe",
-            "begin": [
-                1080,
-                637,
-                1,
-                1
-            ],
-            "end": [
-                504,
-                637,
-                1,
-                1
-            ],
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    1080,
+                    637,
+                    1,
+                    1
+                ],
+                "end": [
+                    504,
+                    637,
+                    1,
+                    1
+                ],
+                "duration": 700,
+                "end_hold": 800
+            },
             "detect_roi": [
                 1064,
                 601,
                 213,
                 52
             ],
-            "duration": 700,
-            "end_hold": 800,
+            "threshold": 3.0,
             "settle_delay": 1000,
-            "retry_times": 2,
-            "threshold": 3.0
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 3
         },
         "next": [
             "Collect_LocatePackFrame_Smart_Swip_UpdateTag"
         ],
         "on_error": [
+            "Collect_LocatePack_SmartSwip_Technical",
             "Collect_LocatePackFrame_Smart_Swip_Recovery"
         ],
-        "desc": "[collect-shelf-paging-20261211: 步长1128->576(4卡距,真位移帧差远超阈值3.0/到头0.0;大滑越中段且旧roi盲区漏卡),起点内移;3次无位移不直接收束,先走Recovery异参重试,仍无位移才按到头]"
+        "desc": "[collect-shelf-paging-20261211: 步长1128->576(4卡距,真位移帧差远超阈值3.0/到头0.0;大滑越中段且旧roi盲区漏卡),起点内移;3次无位移不直接收束,先走Recovery异参重试,仍无位移才按到头] [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]"
     },
     "Collect_LocatePackFrame_Smart_Swip_Recovery": {
-        "desc": "[collect-shelf-paging-20261211: 无位移恢复——等动画2s后异参(起点/时长不同)再滑2次;成功照常计页,失败才按到头收束。真移动detect_roi MAD实测73-97/到头0.0/阈值3.0,2px合成位移MAD已15.2]",
+        "desc": "[collect-shelf-paging-20261211: 无位移恢复——等动画2s后异参(起点/时长不同)再滑2次;成功照常计页,失败才按到头收束。真移动detect_roi MAD实测73-97/到头0.0/阈值3.0,2px合成位移MAD已15.2] [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]",
         "pre_delay": 2000,
         "action": "Custom",
-        "custom_action": "SmartSwipe",
+        "custom_action": "SmartAction",
         "custom_action_param": {
             "proxy_node": "Custom_Proxy_Swipe",
-            "action": "Swipe",
-            "begin": [
-                960,
-                637,
-                1,
-                1
-            ],
-            "end": [
-                384,
-                637,
-                1,
-                1
-            ],
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    960,
+                    637,
+                    1,
+                    1
+                ],
+                "end": [
+                    384,
+                    637,
+                    1,
+                    1
+                ],
+                "duration": 1000,
+                "end_hold": 800
+            },
             "detect_roi": [
                 1064,
                 601,
                 213,
                 52
             ],
-            "duration": 1000,
-            "end_hold": 800,
+            "threshold": 3.0,
             "settle_delay": 1000,
-            "retry_times": 1,
-            "threshold": 3.0
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 2
         },
         "next": [
             "Collect_LocatePackFrame_Smart_Swip_UpdateTag"
         ],
         "on_error": [
+            "Collect_LocatePack_SmartSwip_RecoveryTechnical",
             "Collect_StaticScan_Gate",
             "[Anchor]SmartSwipOut",
             "Global_Null"
@@ -1587,6 +1597,30 @@
         "next": [
             "Collect_LocatePackFrame_Loc1"
         ]
+    },
+    "Collect_LocatePack_SmartSwip_Technical": {
+        "desc": "[smartswipe-technical-20261217] 主翻页技术失败，不是滑到底。那次滑动可能已经生效（典型是动作后截图失败），而 LocPage 计数和翻页锚点已经推进，货架位置与计数脱节；进 Recovery 再盲滑、或静态扫完接着走，都会让目标页被连滑穿过没人扫。无 next，和 SimpleSkip 打标节点一样就地退栈收束本类，区别只是不打 SimpleDone，逐卡冷却保证下次重走时已采卡自动跳过。干净的未变不命中本节点，照常走 Recovery 异参复核",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "Collect_LocatePackFrame_Smart_Swip",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "focus": "[color:red][WRN] 卡带翻页技术失败,本类未证实扫完,未打全完成标记(reason见SmartAction具名行) [/color]"
+    },
+    "Collect_LocatePack_SmartSwip_RecoveryTechnical": {
+        "desc": "[smartswipe-technical-20261217] Recovery 技术失败，到没到头没证实，排在静态扫描门前面：旧流程技术失败先静态扫一遍、重新武装翻页再失败一次，最后直接落到 [Anchor]SmartSwipOut，代理节点持续启动不了也会打 g_weekly全完成标记。这里具名收束本类、不打 SimpleDone；当前页这一轮没扫，下次从头重走时照常扫到。干净的未变不命中，静态扫和收束打标都照常",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "Collect_LocatePackFrame_Smart_Swip_Recovery",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "focus": "[color:red][WRN] 卡带翻页技术失败,本类未证实扫完,未打全完成标记(reason见SmartAction具名行) [/color]"
     },
     "Collect_LocatePackFrame_Smart_Swip_UpdateTag": {
         "action": "Custom",

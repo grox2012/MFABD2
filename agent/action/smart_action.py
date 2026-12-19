@@ -2,19 +2,21 @@
 """SmartAction —— 代理执行任意动作 + 帧差分决定去向。"""
 
 import json
+import threading
 import time
 
 import numpy as np
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction
+from maa.custom_recognition import CustomRecognition
 from maa.context import Context
 
 import utils
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 # ==============================================================================
-# SmartAction  v1.1.0   （SmartSwipe 的泛化，设计契约见 priv/doc/agent/SmartAction/）
+# SmartAction  v1.2.0   （SmartSwipe 的泛化，设计契约见 priv/doc/agent/SmartAction/）
 # ==============================================================================
 # [它是什么]
 # 代理执行一个 Pipeline 节点（动作随便），前后各截一帧比对 detect_roi，
@@ -124,25 +126,157 @@ __version__ = "1.1.0"
 #       ↑ 旧 Custom_Proxy_Swipe 节点自带 post_delay:1000 且旧 override 没覆盖它，
 #         所以那 1000ms 一直是生效的。换成真空 proxy 节点后会掉到协议默认 200ms，
 #         **不补上就不是零行为变更**。
+#
+# ------------------------------------------------------------------------------
+# 第三通道（v1.2.0）：结局账 + SmartActionOutcome 识别器
+# ------------------------------------------------------------------------------
+# 上面决策表只解决了"帧差分那一比特怎么进两个通道"，没解决技术失败往哪放 ——
+# 截图失败 / 代理没启动 / 比对不了 / 配置错 / 异常，一律 return False，到了
+# Pipeline 层和"画面没变"长得一模一样。文件头说"不得降级成画面没变"，py 内确实
+# 没降级，可 bool 出口把区别又抹掉了。实害在问答小游戏：代理节点持续启动不了、
+# 截图和 OCR 却正常时，两次滑动测试都以 False 收场，打标门（标题在、开始答题不在）
+# 照样成立，于是没滑过一次也打了完成标记。
+#
+# 返回值这条路是死的，别再试（2026-12-17 读 maa 5.12.2 绑定层实证）：
+#   · _c_run_agent 只认 RunResult(success) / bool / None，C 回调返回 MaaBool
+#     (c_uint8)，没有 out 参数，detail 无处可放；
+#   · None 被绑定层映射成 True，比 False 更糟；
+#   · 异常逃出 run() 时 ctypes 回调的返回值是未定义的（实测 128/0/112 都出现过），
+#     非零即被框架当成功 —— 所以 run() 的 try/except 是承重的，不许拆。
+# override_pipeline / set_anchor 也能传话，但它们改的是共享的管线定义、随任务
+# 结束失效且要还原，为一比特诊断动它们不划算。现成的进程内状态先例是
+# recognition/counter.py 的 TAG_STORE 和 pipeline_manager 的 _LEDGERS，本模块照此办。
+#
+# 做法：每次运行都往 _OUTCOMES 里记一笔结局，键是 (task_id, 节点名)；新识别器
+# SmartActionOutcome 只读这本账。**bool 返回值逐路不变** —— 没挂门的调用方
+# 行为零变化，挂不挂门是 Pipeline 的选择。
+#
+#   outcome          含义
+#   changed          画面变了，下了结论（act 为 next/error）
+#   unchanged        连续未变数满 unchanged_streak，且本轮运行代理每次都正常结束
+#   loop_exhausted   loop 达上限（detail.last 说明最后那侧是变还是没变）
+#   technical        没能得出可信结论，detail.reason 点名：
+#                    config / screencap_before / screencap_after / roi_invalid /
+#                    proxy_not_started / proxy_abnormal / diff_failed / exception
+#
+# proxy_abnormal 单独说一句：代理启动了但非正常结束时本模块历来继续让帧差分说话
+# （链可能部分生效），bool 口径不变。但**阴性结论扛不住这个污染** —— 动作可能压根
+# 没发生，"没变"就不是证据。所以未变结论（含未变侧 loop 耗尽）只要本轮有过一次
+# 代理异常，结局就记 technical；变了就是变了，画面真动过，不受影响。
+#
+# 账的规矩：
+#   · 运行一开始先记 technical/running 占位，跑完再覆盖。哪怕中途出了没料到的
+#     事，账上也不会留着同任务上一轮的 unchanged 冒充这一轮。
+#   · 按 task_id 分桶，理由同 pipeline_manager._LEDGERS：task_id 单调递增，
+#     context.run_task() 每次开新任务号，所以门只能读到自己任务里跑出的结局；
+#     跨任务/跨天的旧账读不到，没跑过就是不通过（fail-closed）。
+#   · 识别器出错、参数错、账上没这笔，一律不通过并在 detail 里带 reason，
+#     故障不折成"没变"。
+#
+# Pipeline 侧用法（问答打标门就是这么挂的，And 里当普通子项，同 CheckTag 先例）：
+#
+#   {"recognition": "Custom", "custom_recognition": "SmartActionOutcome",
+#    "custom_recognition_param": {"node": "X_VerifySwipe", "outcome": "unchanged"}}
+#
+# outcome 也接受数组（任一命中即通过）。命中框是 (0,0,0,0)，只表示逻辑成立，
+# 后续动作要坐标得靠 And 的 box_index 指到别的子项（同 NotRecognition 约定）。
+# ⚠️ 部署顺序：Pipeline 引用了 SmartActionOutcome 之后，agent 必须先重载到本版
+#    再跑任务 —— 旧 agent 不认识这个识别器，问答那道门会怎么收场没实证过。
 # ==============================================================================
 
 _ACTS = ("loop", "next", "error")
+_OUTCOMES = ("changed", "unchanged", "loop_exhausted", "technical")
+
+# 结局账。键 (task_id, 节点名) —— 同一任务里一个节点跑多次只留最后一次，
+# 这正是门要问的（"刚才那次滑动到底是什么结局"）。锁只保护 dict 本身：
+# 同一 task 内回调串行，但子任务和父任务可能在不同线程上碰这本账。
+_OUTCOME_STORE: "dict[tuple, dict]" = {}
+_OUTCOME_LOCK = threading.Lock()
+_OUTCOME_CAP = 512     # 只是防无界增长；一笔几百字节，正常运行远到不了
+_OUTCOME_SEQ = 0       # 进程内单调序号:py 调用方靠它认「刚才那次」,不猜 task_id(见 mark 函数)
+
+
+def _record_outcome(task_id, node, outcome, reason="", **detail):
+    entry = {"outcome": outcome, "reason": reason, "node": node, "task_id": task_id}
+    entry.update(detail)
+    with _OUTCOME_LOCK:
+        global _OUTCOME_SEQ
+        _OUTCOME_SEQ += 1
+        entry["seq"] = _OUTCOME_SEQ
+        _OUTCOME_STORE.pop((task_id, node), None)   # 更新过的笔移到队尾,别被子任务挤掉
+        _OUTCOME_STORE[(task_id, node)] = entry
+        while len(_OUTCOME_STORE) > _OUTCOME_CAP:
+            _OUTCOME_STORE.pop(next(iter(_OUTCOME_STORE)))   # 丢最旧的插入
+    return entry
+
+
+def _read_outcome(task_id, node):
+    with _OUTCOME_LOCK:
+        entry = _OUTCOME_STORE.get((task_id, node))
+        return dict(entry) if entry else None
+
+
+def read_smart_action_outcome(task_id, node):
+    """结局账的公开读口,给 py 调用方用。
+
+    管线调用方挂 SmartActionOutcome 识别器就行。py 调用方别用本函数配
+    run_task 子任务:2026-12-18 真机证伪了「detail.task_id 就是账键」——子任务
+    PipelineTask task_id_=200000095,而 CustomAction 的 context.task_id() 是父任务
+    200000080,账按 080 记、按 095 读,恒 None(maafw 22182/22232 行)。py 调用方
+    用 smart_action_outcome_mark()+read_smart_action_outcome_after()。
+    """
+    return _read_outcome(task_id, node)
+
+
+def smart_action_outcome_mark():
+    """run_task 前打点;之后只认序号比它新的账,旧账冒充不了这一轮。"""
+    with _OUTCOME_LOCK:
+        return _OUTCOME_SEQ
+
+
+def read_smart_action_outcome_after(node, mark):
+    """读 mark 之后该节点最新一笔(不看 task_id:子任务与父任务号不同,见上)。
+    没新账回 None,调用方 fail-closed;占位 technical/running 也带新序号,
+    中途异常时读到的是 technical 而不是上一轮结论。"""
+    with _OUTCOME_LOCK:
+        rows=[e for e in _OUTCOME_STORE.values() if e["node"]==node and e.get("seq",0)>mark]
+    return dict(max(rows,key=lambda e:e["seq"])) if rows else None
 
 
 @AgentServer.custom_action("SmartAction")
 class SmartAction(CustomAction):
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
-        tag = f"[SmartAction:{getattr(argv, 'node_name', '?')}]"
+        node = getattr(argv, "node_name", "?")
+        tag = f"[SmartAction:{node}]"
+        task_id = getattr(getattr(argv, "task_detail", None), "task_id", 0)
+        # 先占位再干活：这一轮无论怎么收场，账上都不会留着同任务上一轮的结论。
+        _record_outcome(task_id, node, "technical", "running")
         try:
             cfg = self._parse(argv, tag)
             if cfg is None:
-                return False
-            return self._loop(context, cfg, tag)
+                result, outcome = False, {"outcome": "technical", "reason": "config"}
+            else:
+                result, outcome = self._loop(context, cfg, tag)
         except Exception as e:
+            # 这个 except 是承重的：异常逃进 ctypes 回调时返回值未定义，
+            # 非零会被框架当成功（见文件头第三通道一节）。不许拆，不许 re-raise。
             utils.mfaalog.error(f"{tag} 动作检查执行失败")
             import traceback
             utils.mfaalog.debug(f"{tag} 异常: {e}\n{traceback.format_exc()}")
-            return False
+            result, outcome = False, {"outcome": "technical", "reason": "exception",
+                                      "error": str(e)}
+        entry = _record_outcome(task_id, node, outcome.pop("outcome"),
+                                outcome.pop("reason", ""), **outcome)
+        if entry["outcome"] == "technical":
+            # 具名一行，格式固定可 grep。上面各分支已经报过各自的错，这一行说的是
+            # 通道语义：这次 False 不是"画面没变"，挂了门的调用方不会拿它打标。
+            utils.mfaalog.error(
+                f"{tag} 技术失败 outcome=technical reason={entry['reason']}"
+                f"（不是画面没变，SmartActionOutcome 门不会通过）"
+            )
+        else:
+            utils.mfaalog.debug(f"{tag} outcome={entry['outcome']} {entry}")
+        return result
 
     # ------------------------------------------------------------------
     # 参数解析与校验：一律明确报错，不静默降级
@@ -250,30 +384,39 @@ class SmartAction(CustomAction):
     # ------------------------------------------------------------------
     # 主循环
     # ------------------------------------------------------------------
-    def _loop(self, context: Context, cfg: dict, tag: str) -> bool:
+    def _loop(self, context: Context, cfg: dict, tag: str):
+        """返回 (bool 通道的结果, 结局 dict)。bool 的每一路都和 v1.1.0 相同，
+        结局只是旁边多记一笔，不参与决定 bool。"""
         streak = 0     # 连续"没变"的次数
         loops = 0      # 显式 loop 的次数（隐式的复检轮不计入，它自带 streak 上界）
         rounds = 0
+        proxy_failures = 0   # 代理启动了但非正常结束的次数；污染阴性结论，见文件头
+
+        def tech(reason, **kw):
+            return False, {"outcome": "technical", "reason": reason, "rounds": rounds,
+                           "proxy_failures": proxy_failures, **kw}
 
         while True:
             rounds += 1
-            before = self._grab(context, cfg["detect_roi"], tag)
+            before, why = self._grab(context, cfg["detect_roi"], tag)
             if before is None:
-                return False
+                return tech("screencap_before" if why == "screencap" else "roi_invalid")
 
-            if not self._fire(context, cfg, tag, rounds):
-                return False
+            started, abnormal = self._fire(context, cfg, tag, rounds)
+            if not started:
+                return tech("proxy_not_started", proxy_node=cfg["proxy_node"])
+            proxy_failures += abnormal
 
             if cfg["settle_delay"] > 0:
                 time.sleep(cfg["settle_delay"])
 
-            after = self._grab(context, cfg["detect_roi"], tag)
+            after, why = self._grab(context, cfg["detect_roi"], tag)
             if after is None:
-                return False
+                return tech("screencap_after" if why == "screencap" else "roi_invalid")
 
             diff = self._diff(before, after, tag)
             if diff is None:
-                return False
+                return tech("diff_failed")
 
             if diff >= cfg["threshold"]:
                 streak = 0
@@ -307,7 +450,16 @@ class SmartAction(CustomAction):
                 else:
                     result = "画面未变化，结束本次尝试"
                 utils.mfaalog.info(f"{tag} {result}")
-                return act == "next"
+                changed = diff >= cfg["threshold"]
+                if not changed and proxy_failures:
+                    # bool 照旧（调用方的 on_unchanged 怎么配就怎么走），但账上不认
+                    # 这是"没变"：代理有过异常结束，动作可能没发生过。
+                    return act == "next", {"outcome": "technical",
+                                           "reason": "proxy_abnormal", "rounds": rounds,
+                                           "diff": diff, "proxy_failures": proxy_failures}
+                return act == "next", {"outcome": "changed" if changed else "unchanged",
+                                       "rounds": rounds, "diff": diff,
+                                       "proxy_failures": proxy_failures}
 
             loops += 1
             if loops >= cfg["loop_limit"]:
@@ -315,13 +467,24 @@ class SmartAction(CustomAction):
                 utils.mfaalog.debug(
                     f"{tag} 🛑 loop 已达上限 {cfg['loop_limit']} → {cfg['loop_exhausted']}"
                 )
-                return cfg["loop_exhausted"] == "next"
+                last = "changed" if diff >= cfg["threshold"] else "unchanged"
+                if last == "unchanged" and proxy_failures:
+                    return cfg["loop_exhausted"] == "next", {
+                        "outcome": "technical", "reason": "proxy_abnormal",
+                        "rounds": rounds, "loops": loops, "last": last,
+                        "proxy_failures": proxy_failures}
+                return cfg["loop_exhausted"] == "next", {
+                    "outcome": "loop_exhausted", "rounds": rounds, "loops": loops,
+                    "last": last, "proxy_failures": proxy_failures}
 
     # ------------------------------------------------------------------
     # 代理执行
     # ------------------------------------------------------------------
-    def _fire(self, context: Context, cfg: dict, tag: str, rounds: int) -> bool:
-        """执行 proxy。返回 False 表示"压根没跑起来"，应立即中止。
+    def _fire(self, context: Context, cfg: dict, tag: str, rounds: int):
+        """执行 proxy。返回 (跑起来没有, 非正常结束没有)。
+
+        没跑起来应立即中止；非正常结束照旧让帧差分说话，只是把这次污染报回去，
+        由 _loop 决定阴性结论还算不算数（bool 不受影响）。
 
         proxy 可以是一条节点链（override 里的 next / on_error 不剥），整体当一个 try 块看待：
         链内部怎么失败的不做区分，因为动作可能已部分生效，让帧差分说话。
@@ -336,28 +499,29 @@ class SmartAction(CustomAction):
                 f"{tag} ❌ 第{rounds}轮 代理节点 [{node}] 未能启动"
                 f"（节点不存在/被禁用/正在停止），动作未执行"
             )
-            return False
+            return False, 0
         if not detail.status.succeeded:
             utils.mfaalog.warning(f"{tag} 代理节点 {node} 非正常结束，动作可能未生效")
             utils.mfaalog.debug(f"{tag} 第{rounds}轮 代理节点 [{node}] 非正常结束")
-        return True
+            return True, 1
+        return True, 0
 
     # ------------------------------------------------------------------
     # 帧差分
     # ------------------------------------------------------------------
     def _grab(self, context: Context, roi, tag: str):
-        """截图并裁剪 detect_roi。失败返回 None —— 不得降级成"画面没变"。"""
+        """截图并裁剪 detect_roi。失败返回 (None, 原因) —— 不得降级成"画面没变"。"""
         img = context.tasker.controller.post_screencap().wait().get()
         if img is None or img.size == 0:
             utils.mfaalog.error(f"{tag} ❌ 截图获取失败")
-            return None
+            return None, "screencap"
         area = self._parse_area(roi, img.shape)
         if area is None:
             utils.mfaalog.error(f"{tag} 画面检查失败：检测区域无效")
             utils.mfaalog.debug(f"{tag} detect_roi {roi} 在 {img.shape[1]}x{img.shape[0]} 画面上取不到有效区域")
-            return None
+            return None, "roi"
         x, y, w, h = area
-        return img[y : y + h, x : x + w]
+        return img[y : y + h, x : x + w], ""
 
     def _diff(self, img1, img2, tag: str):
         """平均绝对差(MAD)。无法比对时返回 None —— 旧版这里返回 0.0("数学上撒谎，
@@ -414,3 +578,109 @@ class SmartAction(CustomAction):
         w = max(1, min(int(w), w_img - x))
         h = max(1, min(int(h), h_img - y))
         return x, y, w, h
+
+
+@AgentServer.custom_recognition("SmartActionOutcome")
+class SmartActionOutcome(CustomRecognition):
+    """只读结局账：本任务里某 SmartAction 节点最后一次运行是不是指定的结局。
+
+    本文件在 action 包里却注册一个识别器，counter.py 已有同款先例（一个文件
+    同时注册 CheckTag 识别和 UpdateTag 动作），main.py 导入 action 即完成注册。
+
+    不看图、不截图、不重试。账上没这笔（没跑过 / 不是本任务跑的 / 节点名写错）
+    和参数错、异常一样，一律不通过 —— 门要的是阳性证据，缺证据就是没证据。
+    """
+
+    def analyze(self, context, argv):
+        here = getattr(argv, "node_name", "?")
+        tag = f"[SmartActionOutcome:{here}]"
+
+        def miss(reason, **kw):
+            detail = {"result": "miss", "reason": reason}
+            detail.update(kw)
+            utils.mfaalog.debug(f"{tag} 不通过 {detail}")
+            return CustomRecognition.AnalyzeResult(box=None, detail=detail)
+
+        try:
+            raw = getattr(argv, "custom_recognition_param", None)
+            try:
+                params = raw if isinstance(raw, dict) else json.loads(str(raw or "").strip() or "{}")
+            except (ValueError, TypeError) as e:
+                utils.mfaalog.error(f"{tag} 参数不是合法 JSON: {raw!r} ({e})")
+                return miss("bad_param", param=repr(raw))
+            if not isinstance(params, dict):
+                return miss("bad_param", param=repr(raw))
+
+            node = params.get("node")
+            want = params.get("outcome")
+            want = [want] if isinstance(want, str) else want
+            if not isinstance(node, str) or not node:
+                utils.mfaalog.error(f"{tag} 缺少 node 参数: {params!r}")
+                return miss("bad_param", param=repr(raw))
+            if (not isinstance(want, list) or not want
+                    or any(w not in _OUTCOMES for w in want)):
+                # 拼错结局名必须响：静默不通过的话，门永远不开还没人知道为什么。
+                utils.mfaalog.error(f"{tag} outcome 只接受 {_OUTCOMES}（或其数组），实际: {want!r}")
+                return miss("bad_param", param=repr(raw))
+
+            task_id = getattr(getattr(argv, "task_detail", None), "task_id", 0)
+            entry = _read_outcome(task_id, node)
+            if entry is None:
+                return miss("no_outcome", node=node, task_id=task_id, want=want)
+            if entry["outcome"] not in want:
+                return miss("outcome_mismatch", want=want, **entry)
+            utils.mfaalog.debug(f"{tag} 通过 want={want} {entry}")
+            return CustomRecognition.AnalyzeResult(
+                box=(0, 0, 0, 0), detail={"result": "hit", "want": want, **entry})
+        except Exception as e:
+            utils.mfaalog.error(f"{tag} 异常: {e}")
+            return miss("exception", error=str(e))
+
+
+@AgentServer.custom_action("QuizListDiagnostic")
+class QuizListDiagnostic(CustomAction):
+    """问答打标/未证实出口后的列表区 OCR 留账(只记账,不进任何判据)。
+
+    遮挡(盖列表没盖标题)和「开始答题」持续漏认,三腿门都分不开,而问答页
+    从装机以来一帧都没见过(小活动不在档期,12-31 才回归),凭猜写正证据腿
+    只会把真完成挡死或把遮挡放行。所以先留账:出口走完后把列表区 OCR 的
+    token/框/分数原样打一行固定格式日志。遮挡那晚 token 会是空的或对不上的
+    ——损失从静默变成当晚可查;12-31 真页面出现后,正证据腿拿这些 token
+    当量测,不拿想象当量测。本动作永远回 True,截图/OCR/日志失败只记一行,
+    不挡路、不打标、不点任何东西。
+    """
+
+    def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
+        try:
+            import json as _json
+            raw = getattr(argv, "custom_action_param", None)
+            params = raw if isinstance(raw, dict) else _json.loads(str(raw or "{}"))
+            phase = str(params.get("phase") or "?") if isinstance(params, dict) else "?"
+        except Exception:
+            phase = "?"
+        tokens = []
+        error = None
+        try:
+            image = context.tasker.controller.post_screencap().wait().get()
+            if image is None:
+                raise RuntimeError("screencap_failed")
+            reco = context.run_recognition("SeasonEvent_MiniGame_Quiz_List_Ocr", image)
+            for item in getattr(reco, "all_results", None) or []:
+                box = getattr(item, "box", None)
+                if box is not None and not isinstance(box, (list, tuple)):
+                    box = [getattr(box, "x", 0), getattr(box, "y", 0),
+                           getattr(box, "w", 0), getattr(box, "h", 0)]
+                tokens.append({"text": getattr(item, "text", "") or "",
+                               "score": getattr(item, "score", None),
+                               "box": list(box) if box else []})
+        except Exception as exc:
+            error = type(exc).__name__
+        try:
+            import json as _json
+            utils.mfaalog.info(
+                f"[QuizListDiagnostic] phase={phase} error={error} "
+                f"tokens={_json.dumps(tokens, ensure_ascii=False)} "
+                f"accounting_only=true")
+        except Exception:
+            pass
+        return True

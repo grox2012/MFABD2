@@ -205,6 +205,7 @@
         ]
     },
     "AutoBattle_Egress_Next_Submenu": {
+        "desc": "[2026-12-18根因候选] 确认弹窗冻结有界出口。真机:正常胜后本节点1圈进载入;冻结夜OCR确认[686,402,41,25]0.999989、每5.6s点一次共约50圈,watch-B 015-026同md5达291s,JumpBack无上限所以永不收场。SmartAction每轮经代理逐帧重OCR点确认、比对全屏帧差:变了立刻退栈回Egress_Next表(载入/下一战照旧),连续6次没变(约35s)或技术失败走on_error具名StopTask出口(见该节点desc,Global_Null会pop回表无界重扫),不再点确认、不吞票。修的是脚本无界等待,不是游戏冻结本身;冻结后须重启游戏,脚本不自作主张重启。",
         "recognition": "OCR",
         "roi": [
             630,
@@ -212,9 +213,28 @@
             173,
             132
         ],
-        "expected": ["确认"],
-        "action": "Click",
-        "post_delay": 5000
+        "expected": [
+            "确认"
+        ],
+        "action": "Custom",
+        "custom_action": "SmartAction",
+        "custom_action_param": {
+            "proxy_node": "AutoBattle_Egress_Next_ConfirmClick",
+            "detect_roi": [
+                0,
+                0,
+                1280,
+                720
+            ],
+            "threshold": 1.0,
+            "settle_delay": 500,
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 6
+        },
+        "on_error": [
+            "AutoBattle_Egress_Frozen"
+        ]
     },
     "AutoBattle_Egress_Next_NoAP": {
         "recognition": "OCR",
@@ -294,5 +314,28 @@
         ],
         "action": "Click",
         "post_delay": 2000
+    },
+    "AutoBattle_Egress_Next_ConfirmClick": {
+        "recognition": "OCR",
+        "roi": [
+            630,
+            352,
+            173,
+            132
+        ],
+        "expected": [
+            "确认"
+        ],
+        "action": "Click",
+        "post_delay": 5000,
+        "timeout": 2000,
+        "on_error": []
+    },
+    "AutoBattle_Egress_Frozen": {
+        "desc": "[2026-12-18审计修] 具名停止出口,必须StopTask:子菜单是[JumpBack],失败时框架栈里留着AutoBattle_Egress_Next,on_error子链若以Global_Null收尾会pop回整表重扫、弹窗还在就再点6次,无界(真日志Weekly 63352 pop同形)。StopTask照Arbitrage_Replenish_Stop的形(真日志23500 push→23501 handle error→23565 need_to_stop→任务结束)。同一出口也接technical(截图失败第1轮就False、代理异常),所以focus盖住两种、不冒充冻结;unchanged=连续6次画面真没变,technical=截图/代理问题,认SmartAction的outcome=行。不点取消/确认(冻结时点了也没响应,活过来反而可能误触),不重启游戏(控制者活),不打完成标记。StopTask只停本任务,队列会继续下一项。",
+        "pre_delay": 0,
+        "action": "StopTask",
+        "post_delay": 0,
+        "focus": "战斗确认弹窗连续未变或技术失败(outcome见SmartAction具名行:unchanged待重启游戏/technical查截图代理),本任务停止"
     }
 }
