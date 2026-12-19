@@ -1887,6 +1887,221 @@
       ],
       "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
       "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
+    },
+    {
+      "id": "equip-refine-receipt-20261216",
+      "title": "装备日常只记账收据：五段钩子加材料数字窄 ROI",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/85",
+      "intent": "五段同门控钩子读件数、强化结果和精炼前后粉末，读完走原 next 全表；agent 全程 fail-open，不点击不授权消耗。材料标签认宽 ROI、数字走图标右侧窄 ROI，解析器带框宽护栏，读不到记 unconfirmed，不回退宽 ROI 不剥首位。分解归因恒 unconfirmed，只记净减。",
+      "files": [
+        "Equip.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Equip.json",
+          "node": "Equip_ToEquipGui",
+          "contains": "\"Equip_Receipt_CountPre\","
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_EquipUp_Action",
+          "contains": "\"Equip_Receipt_EnhanceResult\","
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_EquipUpResult",
+          "contains": "\"Equip_Receipt_CountPost\","
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Refining",
+          "contains": "\"Equip_Receipt_RefinePre\","
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_TouchRefining",
+          "contains": "\"Equip_Receipt_RefinePost\","
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Count_Ocr",
+          "contains": "\"Equip_Receipt_Count_Ocr\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Result_Ocr",
+          "contains": "\"Equip_Receipt_Result_Ocr\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Powder_Ocr",
+          "contains": "\"Equip_Receipt_Powder_Ocr\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Material_Ocr",
+          "contains": "\"Equip_Receipt_Material_Ocr\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Button_Ocr",
+          "contains": "\"Equip_Receipt_Button_Ocr\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_CountPre",
+          "contains": "\"Equip_Receipt_CountPre\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_EnhanceResult",
+          "contains": "\"Equip_Receipt_EnhanceResult\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_CountPost",
+          "contains": "\"Equip_Receipt_CountPost\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_RefinePre",
+          "contains": "\"Equip_Receipt_RefinePre\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_RefinePost",
+          "contains": "\"Equip_Receipt_RefinePost\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Receipt_Material_Num_Ocr",
+          "contains": "\"Equip_Receipt_Material_Num_Ocr\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_ToEquipGui",
+          "count": 1,
+          "anchor": "\"Equip_ToEquipGui\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Equip_EquipMakeGui\"\n        ],\n        \"action\": \"Click\",\n        \"post_wait_freezes\": 1000,\n        \"post_delay\": 1500,\n        \"next\": [\n            \"Equip_EquipGui\",\n            \"Equip_ToEquipGui\"\n        ],\n        \"focus\": \"EM.前往武器库存\"\n    }",
+          "replacement": "\"Equip_ToEquipGui\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Equip_EquipMakeGui\"\n        ],\n        \"action\": \"Click\",\n        \"post_wait_freezes\": 1000,\n        \"post_delay\": 1500,\n        \"next\": [\n            \"Equip_Receipt_CountPre\",\n            \"Equip_EquipGui\",\n            \"Equip_ToEquipGui\"\n        ],\n        \"focus\": \"EM.前往武器库存\"\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_EquipUp_Action",
+          "count": 1,
+          "anchor": "\"Equip_EquipUp_Action\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            660,\n            520,\n            95,\n            127\n        ],\n        \"expected\": [\n            \"强化\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_EquipUpResult\",\n            \"Equip_EquipUp_Action\",\n            \"[JumpBack]Equip_Processing\"\n        ]\n    }",
+          "replacement": "\"Equip_EquipUp_Action\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            660,\n            520,\n            95,\n            127\n        ],\n        \"expected\": [\n            \"强化\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_Receipt_EnhanceResult\",\n            \"Equip_EquipUpResult\",\n            \"Equip_EquipUp_Action\",\n            \"[JumpBack]Equip_Processing\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_EquipUpResult",
+          "count": 1,
+          "anchor": "\"Equip_EquipUpResult\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            582,\n            473,\n            226,\n            133\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_EquipUpResult\",\n            \"[Anchor]Backpack_Full\",\n            \"Equip_Refine_filter\"\n        ]\n    }",
+          "replacement": "\"Equip_EquipUpResult\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            582,\n            473,\n            226,\n            133\n        ],\n        \"expected\": [\n            \"确认\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_EquipUpResult\",\n            \"[Anchor]Backpack_Full\",\n            \"Equip_Receipt_CountPost\",\n            \"Equip_Refine_filter\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_Refining",
+          "count": 1,
+          "anchor": "\"Equip_Refining\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            935,\n            503,\n            57,\n            26\n        ],\n        \"expected\": [\n            \"精炼\"\n        ],\n        \"only_rec\": true,\n        \"action\": \"Click\",\n        \"post_delay\": 2000,\n        \"next\": [\n            \"Equip_TouchRefining\",\n            \"Equip_Overdrive_RefLvMax\",\n            \"Equip_Refining\"\n        ],\n        \"focus\": \"EM.进入精炼详情.精炼\"\n    }",
+          "replacement": "\"Equip_Refining\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            935,\n            503,\n            57,\n            26\n        ],\n        \"expected\": [\n            \"精炼\"\n        ],\n        \"only_rec\": true,\n        \"action\": \"Click\",\n        \"post_delay\": 2000,\n        \"next\": [\n            \"Equip_Receipt_RefinePre\",\n            \"Equip_TouchRefining\",\n            \"Equip_Overdrive_RefLvMax\",\n            \"Equip_Refining\"\n        ],\n        \"focus\": \"EM.进入精炼详情.精炼\"\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_TouchRefining",
+          "count": 1,
+          "anchor": "\"Equip_TouchRefining\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            961,\n            644,\n            137,\n            37\n        ],\n        \"expected\": [\n            \"精炼\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_TouchRefiningBack\",\n            \"Equip_TouchRefining\"\n        ],\n        \"focus\": \"EM.装备精炼.确认精炼\"\n    }",
+          "replacement": "\"Equip_TouchRefining\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            961,\n            644,\n            137,\n            37\n        ],\n        \"expected\": [\n            \"精炼\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Equip_Receipt_RefinePost\",\n            \"Equip_TouchRefiningBack\",\n            \"Equip_TouchRefining\"\n        ],\n        \"focus\": \"EM.装备精炼.确认精炼\"\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Count_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 装备页顶栏 current/cap(23-gateA-equipment 帧量测);只读收据,不授权任何消耗。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            276,\n            28,\n            118,\n            36\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Result_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 一键强化结果弹窗,ROI 同 Equip_EquipUpResult;只读收据,不授权任何消耗。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            582,\n            473,\n            226,\n            133\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Powder_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 精炼页顶栏精炼粉末总量(wc2-refine-screen 帧量测);只读收据,不授权任何消耗。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            930,\n            30,\n            110,\n            34\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Material_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 精炼页所需材料(wc2-refine-screen 帧量测,横向留位数余量,纵向避开分数徽标与按钮行);只读收据,不授权任何消耗。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            812,\n            558,\n            230,\n            48\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Button_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 精炼按钮金币价,ROI 同 Equip_TouchRefining;只读收据,不是粉末/件数,不授权任何消耗。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            961,\n            644,\n            137,\n            37\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_CountPre\": {\n        \"desc\": \"只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Equip_EquipGui\"\n        ],\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"EquipDailyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"count_pre\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Equip_EquipGui\",\n            \"Equip_ToEquipGui\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_EnhanceResult\": {\n        \"desc\": \"只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Equip_EquipUpResult\"\n        ],\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"EquipDailyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"enhance_result\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Equip_EquipUpResult\",\n            \"Equip_EquipUp_Action\",\n            \"[JumpBack]Equip_Processing\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_CountPost\": {\n        \"desc\": \"只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Equip_Refine_filter\"\n        ],\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"EquipDailyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"count_post\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Equip_Refine_filter\",\n            \"Equip_EquipUpResult\",\n            \"[Anchor]Backpack_Full\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_RefinePre\": {\n        \"desc\": \"只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Equip_TouchRefining\"\n        ],\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"EquipDailyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"refine_pre\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Equip_TouchRefining\",\n            \"Equip_Overdrive_RefLvMax\",\n            \"Equip_Refining\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_RefinePost\": {\n        \"desc\": \"只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Equip_TouchRefining\"\n        ],\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"EquipDailyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"refine_post\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Equip_TouchRefiningBack\",\n            \"Equip_TouchRefining\"\n        ]\n    }"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    }",
+          "replacement": "\"Equip_FailStop\": {\n        \"desc\": \"[失败停手]fail-closed:技能栏不可达(场景前提不满足/页签切换失败)停手,禁止回 Hub 假绿(2026-12-05 17:12 假成功教训)\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Receipt_Material_Num_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 精炼所需材料数字窄ROI:起于粉末图标右侧(wc2帧量测图标942-957/数字975-992,1280坐标),宽ROI会把图标并进数字框(2026-12-17实机30读成430);标签仍认宽ROI,解析器另有框宽几何护栏,读不到记unconfirmed,不回退宽ROI。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            962,\n            558,\n            90,\n            48\n        ]\n    }"
+        }
+      ],
+      "verify": "钩子 2026-12-16/17 自然跑过五段；窄 ROI 待第一个干净读数加同轮粉末差额对上。",
+      "retire_when": "上游原生给出装备日常逐段数量与精炼消耗证据，并实机验证通过。"
     }
   ]
 }

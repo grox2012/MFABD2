@@ -176,6 +176,7 @@
         "post_wait_freezes": 1000,
         "post_delay": 1500,
         "next": [
+            "Equip_Receipt_CountPre",
             "Equip_EquipGui",
             "Equip_ToEquipGui"
         ],
@@ -426,6 +427,7 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
+            "Equip_Receipt_EnhanceResult",
             "Equip_EquipUpResult",
             "Equip_EquipUp_Action",
             "[JumpBack]Equip_Processing"
@@ -448,6 +450,7 @@
         "next": [
             "Equip_EquipUpResult",
             "[Anchor]Backpack_Full",
+            "Equip_Receipt_CountPost",
             "Equip_Refine_filter"
         ]
     },
@@ -1039,6 +1042,7 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "Equip_Receipt_RefinePre",
             "Equip_TouchRefining",
             "Equip_Overdrive_RefLvMax",
             "Equip_Refining"
@@ -1075,6 +1079,7 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
+            "Equip_Receipt_RefinePost",
             "Equip_TouchRefiningBack",
             "Equip_TouchRefining"
         ],
@@ -1198,6 +1203,159 @@
         },
         "next": [
             "Global_ToSandBox"
+        ]
+    },
+    "Equip_Receipt_Count_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 装备页顶栏 current/cap(23-gateA-equipment 帧量测);只读收据,不授权任何消耗。",
+        "recognition": "OCR",
+        "roi": [
+            276,
+            28,
+            118,
+            36
+        ]
+    },
+    "Equip_Receipt_Result_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 一键强化结果弹窗,ROI 同 Equip_EquipUpResult;只读收据,不授权任何消耗。",
+        "recognition": "OCR",
+        "roi": [
+            582,
+            473,
+            226,
+            133
+        ]
+    },
+    "Equip_Receipt_Powder_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 精炼页顶栏精炼粉末总量(wc2-refine-screen 帧量测);只读收据,不授权任何消耗。",
+        "recognition": "OCR",
+        "roi": [
+            930,
+            30,
+            110,
+            34
+        ]
+    },
+    "Equip_Receipt_Material_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 精炼页所需材料(wc2-refine-screen 帧量测,横向留位数余量,纵向避开分数徽标与按钮行);只读收据,不授权任何消耗。",
+        "recognition": "OCR",
+        "roi": [
+            812,
+            558,
+            230,
+            48
+        ]
+    },
+    "Equip_Receipt_Button_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 精炼按钮金币价,ROI 同 Equip_TouchRefining;只读收据,不是粉末/件数,不授权任何消耗。",
+        "recognition": "OCR",
+        "roi": [
+            961,
+            644,
+            137,
+            37
+        ]
+    },
+    "Equip_Receipt_CountPre": {
+        "desc": "只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。",
+        "recognition": "And",
+        "all_of": [
+            "Equip_EquipGui"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "EquipDailyReceipt",
+        "custom_action_param": {
+            "phase": "count_pre"
+        },
+        "post_delay": 0,
+        "next": [
+            "Equip_EquipGui",
+            "Equip_ToEquipGui"
+        ]
+    },
+    "Equip_Receipt_EnhanceResult": {
+        "desc": "只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。",
+        "recognition": "And",
+        "all_of": [
+            "Equip_EquipUpResult"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "EquipDailyReceipt",
+        "custom_action_param": {
+            "phase": "enhance_result"
+        },
+        "post_delay": 0,
+        "next": [
+            "Equip_EquipUpResult",
+            "Equip_EquipUp_Action",
+            "[JumpBack]Equip_Processing"
+        ]
+    },
+    "Equip_Receipt_CountPost": {
+        "desc": "只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。",
+        "recognition": "And",
+        "all_of": [
+            "Equip_Refine_filter"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "EquipDailyReceipt",
+        "custom_action_param": {
+            "phase": "count_post"
+        },
+        "post_delay": 0,
+        "next": [
+            "Equip_Refine_filter",
+            "Equip_EquipUpResult",
+            "[Anchor]Backpack_Full"
+        ]
+    },
+    "Equip_Receipt_RefinePre": {
+        "desc": "只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。",
+        "recognition": "And",
+        "all_of": [
+            "Equip_TouchRefining"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "EquipDailyReceipt",
+        "custom_action_param": {
+            "phase": "refine_pre"
+        },
+        "post_delay": 0,
+        "next": [
+            "Equip_TouchRefining",
+            "Equip_Overdrive_RefLvMax",
+            "Equip_Refining"
+        ]
+    },
+    "Equip_Receipt_RefinePost": {
+        "desc": "只记账收据;同识别门控,读完走原 next 全表(原节点优先,后备/自环/JumpBack/Anchor 原序保留),读不到记 unconfirmed,不点击/不拨开关/不授权消耗/不放宽护栏/不确认分解件数。",
+        "recognition": "And",
+        "all_of": [
+            "Equip_TouchRefining"
+        ],
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "EquipDailyReceipt",
+        "custom_action_param": {
+            "phase": "refine_post"
+        },
+        "post_delay": 0,
+        "next": [
+            "Equip_TouchRefiningBack",
+            "Equip_TouchRefining"
+        ]
+    },
+    "Equip_Receipt_Material_Num_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 精炼所需材料数字窄ROI:起于粉末图标右侧(wc2帧量测图标942-957/数字975-992,1280坐标),宽ROI会把图标并进数字框(2026-12-17实机30读成430);标签仍认宽ROI,解析器另有框宽几何护栏,读不到记unconfirmed,不回退宽ROI。",
+        "recognition": "OCR",
+        "roi": [
+            962,
+            558,
+            90,
+            48
         ]
     }
 }
