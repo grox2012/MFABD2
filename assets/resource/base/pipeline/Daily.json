@@ -1528,7 +1528,7 @@
         ]
     },
     "Daily_Intimacy_Pass2_Top": {
-        "desc": "[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "desc": "[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]",
         "max_hit": 4,
         "recognition": "OCR",
         "roi": [
@@ -1537,38 +1537,50 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
-        "custom_action": "SmartSwipe",
+        "custom_action": "SmartAction",
         "custom_action_param": {
             "proxy_node": "Custom_Proxy_Swipe",
-            "action": "Swipe",
-            "begin": [
-                129,
-                188,
-                1,
-                1
-            ],
-            "end": [
-                129,
-                615,
-                1,
-                1
-            ],
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    129,
+                    188,
+                    1,
+                    1
+                ],
+                "end": [
+                    129,
+                    615,
+                    1,
+                    1
+                ],
+                "duration": 800,
+                "end_hold": 1000
+            },
             "detect_roi": [
                 116,
                 612,
                 26,
                 25
             ],
-            "duration": 800,
-            "end_hold": 1000,
+            "threshold": 5.0,
             "settle_delay": 500,
-            "retry_times": 2,
-            "threshold": 5.0
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 3
         },
-        "next": ["Daily_Intimacy_Pass2_Top", "Daily_Intimacy_CatalogCard"],
-        "on_error": ["Daily_Intimacy_CatalogCard"]
+        "next": [
+            "Daily_Intimacy_Pass2_Top",
+            "Daily_Intimacy_CatalogCard"
+        ],
+        "on_error": [
+            "Daily_Intimacy_Pass2Top_Technical",
+            "Daily_Intimacy_CatalogCard"
+        ]
     },
     "Sub_Intimacy_Number": {
         "desc": "谈心存在空余次数",
@@ -1751,41 +1763,51 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
-        "custom_action": "SmartSwipe",
+        "custom_action": "SmartAction",
         "custom_action_param": {
             "proxy_node": "Custom_Proxy_Swipe",
-            "action": "Swipe",
-            "begin": [
-                129,
-                615,
-                1,
-                1
-            ],
-            "end": [
-                129,
-                188,
-                1,
-                1
-            ],
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    129,
+                    615,
+                    1,
+                    1
+                ],
+                "end": [
+                    129,
+                    188,
+                    1,
+                    1
+                ],
+                "duration": 800,
+                "end_hold": 1000
+            },
             "detect_roi": [
                 116,
                 612,
                 26,
                 25
             ],
-            "duration": 800,
-            "end_hold": 1000,
+            "threshold": 5.0,
             "settle_delay": 500,
-            "retry_times": 2,
-            "threshold": 5.0
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 3
         },
-        "next": ["Daily_Intimacy_Swich_Reset"],
+        "next": [
+            "Daily_Intimacy_Swich_Reset"
+        ],
         "on_error": [
-            "Global_ToHomePage",
+            "Daily_Intimacy_Swip_Technical",
+            "Daily_Intimacy_Swip_Unfinished",
             "Global_Null"
-        ]
+        ],
+        "desc": " [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]"
     },
     "Daily_Intimacy_Swich_Reset": {
         "action": "Custom",
@@ -1797,8 +1819,7 @@
             ]
         },
         "next": ["Daily_Intimacy_CatalogCard"]
-    }
-,
+    },
     "Daily_Intimacy_Scroll_Inc": {
         "desc": "[本地补丁] 谈心翻页计数：每次“下一位”后翻页步数 +1，满 6 步触发翻页。见 patches/manifest.json#daily-intimacy-greedy-20261103",
         "action": "Custom",
@@ -1880,7 +1901,7 @@
         "on_error": ["Daily_Intimacy_Switch_Turn"]
     },
     "Daily_Intimacy_Swip_Page": {
-        "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 [smartswipe-technical-20261217: SmartSwipe->SmartAction v1.2.0，unchanged_streak=1+retry_times，代理仍 Custom_Proxy_Swipe（自带 post_delay:1000，override 不覆盖它）。技术失败（代理没启动/截图/比对/代理异常污染未变/配置/异常）记结局账走具名出口，不再和滑到底同形]",
         "max_hit": 30,
         "recognition": "OCR",
         "roi": [
@@ -1889,37 +1910,103 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
-        "custom_action": "SmartSwipe",
+        "custom_action": "SmartAction",
         "custom_action_param": {
             "proxy_node": "Custom_Proxy_Swipe",
-            "action": "Swipe",
-            "begin": [
-                129,
-                615,
-                1,
-                1
-            ],
-            "end": [
-                129,
-                188,
-                1,
-                1
-            ],
+            "proxy_override": {
+                "action": "Swipe",
+                "begin": [
+                    129,
+                    615,
+                    1,
+                    1
+                ],
+                "end": [
+                    129,
+                    188,
+                    1,
+                    1
+                ],
+                "duration": 800,
+                "end_hold": 1000
+            },
             "detect_roi": [
                 116,
                 612,
                 26,
                 25
             ],
-            "duration": 800,
-            "end_hold": 1000,
+            "threshold": 5.0,
             "settle_delay": 500,
-            "retry_times": 2,
-            "threshold": 5.0
+            "on_changed": "next",
+            "on_unchanged": "error",
+            "unchanged_streak": 3
         },
-        "next": ["Daily_Intimacy_Scroll_Reset"],
-        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+        "next": [
+            "Daily_Intimacy_Scroll_Reset"
+        ],
+        "on_error": [
+            "Daily_Intimacy_SwipPage_Technical",
+            "Daily_Intimacy_Pass2Gate",
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ]
+    },
+    "Daily_Intimacy_SwipPage_Technical": {
+        "desc": "[smartswipe-technical-20261217] 翻页技术失败，不是滑到底。不开第二遍——旧流程这里直接经 Pass2Gate 放开等级围栏，第一遍下半本名册还没看，当天次数就可能花在高等级对象上。具名未完成回主页，Daily_Intimacy 不打标，当天重跑重试。干净的未变不命中，照常开第二遍/走 fail-closed",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "Daily_Intimacy_Swip_Page",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage"
+        ],
+        "focus": "[color:red][WRN] 谈心翻页技术失败(不是滑到底,reason见SmartAction具名行)，未打标完成，需复核 [/color]"
+    },
+    "Daily_Intimacy_Pass2Top_Technical": {
+        "desc": "[smartswipe-technical-20261217] 回滚到名册顶部的技术失败，不是已到顶。旧流程滑不动和滑不了都回目录页开始第二遍，第二遍从名册半截走起、上半本没人看，最后报轮转达上限还查不出为什么。具名未完成回主页，不打标。滑动变了但 next 表超时也会进 on_error，那时结局是 changed、本节点不命中，照常回目录页",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "Daily_Intimacy_Pass2_Top",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage"
+        ],
+        "focus": "[color:red][WRN] 谈心回顶技术失败(不是已到顶,reason见SmartAction具名行)，未打标完成，需复核 [/color]"
+    },
+    "Daily_Intimacy_Swip_Technical": {
+        "desc": "[smartswipe-technical-20261217] 旧翻页节点 Daily_Intimacy_Swip 的技术失败出口。旧流程 on_error 直达 Global_ToHomePage，滑不了和谈完了长得一样，模块静默结束。具名未完成，不打标",
+        "recognition": "Custom",
+        "custom_recognition": "SmartActionOutcome",
+        "custom_recognition_param": {
+            "node": "Daily_Intimacy_Swip",
+            "outcome": "technical"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage"
+        ],
+        "focus": "[color:red][WRN] 谈心滑动技术失败(不是谈完,reason见SmartAction具名行)，未打标完成，需复核 [/color]"
+    },
+    "Daily_Intimacy_Swip_Unfinished": {
+        "desc": "[smartswipe-technical-20261217] 旧翻页节点干净地滑不动、而剩余次数又没证实归零（Exhausted 在目录表里排在前面，读到 0 就走不到了）时的显性未完成出口。旧流程这条静默回主页，是审计里顺带发现的假收尾，和技术失败同批修；去向不变（还是回主页），只是不再装作正常结束",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "focus": "[color:red][WRN] 谈心滑到底但剩余次数未证实归零，未打标完成（fail-closed），需复核 [/color]",
+        "next": [
+            "Global_ToHomePage"
+        ]
     }
 }
