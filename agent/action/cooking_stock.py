@@ -354,7 +354,7 @@ def _read_craft_receipt(context, scan: dict, image) -> dict:
     """MAX 后、点击制作前读菜名与选中份数；只认唯一完整读数，永不抛错。
 
     数量 ROI 与短缺快照共用 Agt_Cooking_Quantity_Ocr（快照时读到的是回落
-    的份数，所以份数只能在点击前读）。OCR 唯一不等于无掉位，原始文本
+    的 1 个，所以份数只能在点击前读）。OCR 唯一不等于无掉位，原始文本
     一并进日志供复盘；读不到/不唯一/不在料理详情页一律留 None。
     """
     receipt = {"recipe": None, "quantity": None, "raw_recipe": [],

@@ -246,6 +246,7 @@ class GoldSnapshot(CustomAction):
         global _BASELINE
         # 同轮重入不重读，也不清掉识别已记的收据或动作已写的结论。
         if _BASELINE is not None or _VERDICT is not None:
+            mfaalog.info(f"[Gold] 同轮重入，保留已成立基准/结论 baseline={_BASELINE is not None} verdict={_VERDICT is not None} accounting_only=true")
             return True
         clear_purchase_receipt()
         gold = _read_gold(context, _node_of(argv))
