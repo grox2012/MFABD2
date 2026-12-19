@@ -6,6 +6,7 @@ from maa.custom_recognition import CustomRecognition
 
 from utils import arbitrage_store as store, mfaalog
 from utils.account_sync import sync_from_context
+from .gold_verify import clear_purchase_receipt, clear_verdict, take_purchase_receipt
 from utils.arbitrage_purchase_lists import (
     DATA_NODE, PREPARE_NODE, load_purchase_catalog, resolve_purchase_table,
     changed_cartridges, put_purchase_run, get_purchase_run, clear_purchase_run, node_enabled,
@@ -23,6 +24,9 @@ def _record_run(context, task_id, where):
 @AgentServer.custom_action("ArbitrageBuyListPrepare")
 class ArbitrageBuyListPrepare(CustomAction):
     def run(self, context, argv):
+        # 上轮未确认可能绕过 GoldClear；名单失败也能转入当前收藏购买。
+        clear_verdict()
+        clear_purchase_receipt()
         clear_purchase_run(argv.task_detail.task_id)
         try:
             if not sync_from_context(context, where="ArbitrageBuyListPrepare"):
@@ -155,6 +159,14 @@ class ArbitrageBuyReady(CustomAction):
 @AgentServer.custom_action("ArbitrageBuyComplete")
 class ArbitrageBuyComplete(CustomAction):
     def run(self, context, argv):
+        # 仅日志收据的收口：金币减少确认命中时已在 gold_verify 记 confirmed
+        # 金额行，这里只消费槽位；无收据（无可购商品出口，或金额读不到）
+        # 显式 unconfirmed，绝不写 0 或猜金额。不影响下面的成交依据保存。
+        if take_purchase_receipt() is None:
+            mfaalog.warning(
+                "[PurchaseReceipt] kind=favorite_one_click status=unconfirmed "
+                "spent=unconfirmed reason=no_gold_decrease_receipt"
+            )
         try:
             run = _record_run(context, argv.task_detail.task_id, "ArbitrageBuyComplete")
             if run is None:
