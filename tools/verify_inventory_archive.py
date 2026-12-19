@@ -250,21 +250,22 @@ class InventoryArchiveTests(ArchiveFixture):
 
     def test_real_save_and_backup_commit_before_cold_archive(self):
         directory = Path(self.temp.name)
-        attributes = {"_initialized": True, "_mode": "portable", "CONFIG_DIR": directory,
-                      "FILE_PATH": directory / "agent_save_data.json",
-                      "BACKUP_PATH": directory / "agent_save_data.json.bak",
-                      "_current_account_id": "0", "_sanitized_account_id": "0", "_degraded_readonly": False}
-        from contextlib import ExitStack
-        with ExitStack() as mocks:
-            for name, value in attributes.items():
-                mocks.enter_context(patch.object(PersistentStore, name, value))
-            mocks.enter_context(patch.object(store, "PersistentStore", PersistentStore))
+
+        class TempStore(PersistentStore):
+            CONFIG_DIR = directory
+            _mode = "portable"
+            _directory_initialized = True
+            _initialized = False
+            _mounted_account_id = None
+
+        TempStore.switch_account("0")
+        with patch.object(store, "PersistentStore", TempStore):
             self.assertTrue(store.set_inventory_quantities({"蜂蜜": 12}, "bag_detail"))
-            saved = json.loads(PersistentStore.FILE_PATH.read_text(encoding="utf-8"))
-            backup = json.loads(PersistentStore.BACKUP_PATH.read_text(encoding="utf-8"))
+            saved = json.loads(TempStore.FILE_PATH.read_text(encoding="utf-8"))
+            backup = json.loads(TempStore.BACKUP_PATH.read_text(encoding="utf-8"))
             self.assertEqual(saved, backup)
             event = saved["arbitrage"]["inventory"]["events"][-1]
-            path = archive._writer(PersistentStore).directory / f"{self.today}.events.jsonl"
+            path = archive._writer(TempStore).directory / f"{self.today}.events.jsonl"
             self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["event_id"], event["event_id"])
 
     def test_retention_deletes_only_owned_old_files(self):
