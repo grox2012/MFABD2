@@ -190,8 +190,15 @@ class CookingStockTests(unittest.TestCase):
         self.assertEqual(len(templates), len(set(templates.values())))
         for path in templates.values():
             self.assertTrue((ROOT / "assets/resource/base/image" / path).is_file(), path)
-        for node in ("Arbitrage_Cooking_SubMenu", "Arbitrage_Cooking_NubMenu_Max", "Arbitrage_Cooking_Doing_ReBack"):
+        for node in ("Arbitrage_Cooking_SubMenu", "Arbitrage_Cooking_NubMenu_Max"):
             self.assertEqual(PIPELINE[node]["next"][0], ENTRY)
+        self.assertEqual(PIPELINE["Arbitrage_Cooking_Doing_ReBack"]["next"], [
+            "Arbitrage_Cooking_ExMax", ENTRY, "Arbitrage_Cooking_Menu_ReBack",
+            "[JumpBack]Global_BackPageHub_Once",
+        ])
+        ex_max = PIPELINE["Arbitrage_Cooking_ExMax"]
+        self.assertEqual(ex_max["recognition"], "ColorMatch")
+        self.assertEqual(ex_max["next"], ["Arbitrage_Cooking_NubMenu_Max"])
         for node in PARAMS["material_nodes"] + [PARAMS["recipe_node"], PARAMS["quantity_node"]]:
             self.assertNotIn("only_rec", PIPELINE[node])
             self.assertNotIn("next", PIPELINE[node])
@@ -247,14 +254,24 @@ class CookingStockTests(unittest.TestCase):
             "Arbitrage_Cooking_B21": "香草牛排",
         }
         menu = PIPELINE["Arbitrage_Cooking_MenuEnter"]["next"]
+        residue = PIPELINE["Arbitrage_Cooking_Menu_Residue"]
+        self.assertEqual(residue["recognition"], "OCR")
+        self.assertEqual(residue["next"], [
+            "Arbitrage_Cooking_Menu_Reset_SubOut", "[JumpBack]Global_BackPageHub_Once",
+        ])
         for node, name in recipes.items():
             entry = f"{node}_Entry"
             self.assertIn(f"[JumpBack]{entry}", menu)
-            self.assertEqual(PIPELINE[entry]["next"], [node, "[JumpBack]Arbitrage_Cooking_Swip_Page2"])
+            self.assertEqual(PIPELINE[entry]["next"], [
+                node, "[JumpBack]Arbitrage_Cooking_Swip_Page2", "[JumpBack]Arbitrage_Cooking_Menu_Residue",
+            ])
             self.assertEqual(PIPELINE[entry]["max_hit"], 1)
             data = PIPELINE[node]
             matcher = data["all_of"][0]
-            self.assertTrue(matcher["green_mask"])
+            if node == "Arbitrage_Cooking_B13":
+                self.assertNotIn("green_mask", matcher)
+            else:
+                self.assertIs(matcher["green_mask"], True)
             self.assertEqual(matcher["template"], [f"Shop/RecipeList/料理_{name}.png"])
             self.assertTrue((ROOT / "assets/resource/base/image" / matcher["template"][0]).is_file())
 
