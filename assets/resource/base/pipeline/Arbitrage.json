@@ -3114,7 +3114,10 @@
         "action": "Custom",
         "custom_action": "ClearNodeHitCount",
         "custom_action_param": {
-            "node_name": "Arbitrage_Sell_Item_ListReset_Recovery"
+            "node_name": [
+                "Arbitrage_Sell_Item_ListReset_Recovery",
+                "Arbitrage_Sell_Item_ListReset_Recovery2"
+            ]
         },
         "anchor": {
             "SellList_Return": ""
@@ -3186,6 +3189,7 @@
         ],
         "on_error": [
             "[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery",
+            "[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery2",
             "Arbitrage_Sell_Item_BatchExitFailed"
         ]
     },
@@ -7466,7 +7470,8 @@
         "on_error": [
             "[Anchor]SellList_Return",
             "Arbitrage_Sell_Item_BatchExit"
-        ]
+        ],
+        "focus": "Arb.复位已确认购买页签"
     },
     "Arbitrage_Sell_Item_ListReset_Sell": {
         "desc": "点击出售页签；用户确认此切换保持卡带并将物品列表置顶。",
@@ -7481,7 +7486,8 @@
         "on_error": [
             "[Anchor]SellList_Return",
             "Arbitrage_Sell_Item_BatchExit"
-        ]
+        ],
+        "focus": "Arb.复位已确认出售页签"
     },
     "Arbitrage_Sell_Item_ListReset_Sell_Chg": {
         "desc": "类型确认为-出售",
@@ -7500,17 +7506,20 @@
         "post_delay": 2000
     },
     "Arbitrage_Sell_Item_ListReset_PostOcr": {
-        "desc": "确认柜台列表回顶并等待稳定；有返回锚点就退回，否则进入Search。末位滑动仅展示Python搜索内部的调用关系，前方Search恒命中，动作失败走其on_error，不会落到滑动；若改Search识别、enabled或max_hit，须重新检查此连线。供Or借用时仅提供识别。",
+        "desc": "[2026-12-17候选]列表顶标签实为「料理/食材」;原roi宽100在x=477截断「材」,OCR恒读「料理/食」(当晚67次 score0.996452)且expected无此形,两遍柜台复位都假判未恢复。加宽roi并补真实标签,截断形保留兜底",
         "recognition": "OCR",
         "roi": [
             377,
             100,
-            100,
+            160,
             43
         ],
         "expected": [
+            "料理[/／]食材$",
+            "食材$",
             "食物$",
-            "料理$"
+            "料理$",
+            "料理[/／]食$"
         ],
         "post_wait_freezes": {
             "time": 500,
@@ -7528,8 +7537,10 @@
             "[JumpBack]Arbitrage_ItemList_Swip"
         ],
         "on_error": [
+            "[Anchor]SellList_Return",
             "Arbitrage_Sell_Item_BatchExit"
-        ]
+        ],
+        "focus": "Arb.复位已确认列表顶标签"
     },
     "Arbitrage_Sell_Item_Search": {
         "desc": "从已回顶的列表查找；同屏先找目标后判末端，滑动失败或疑似命中详情失败不判零。",
@@ -8671,5 +8682,17 @@
             "天赋技能",
             "天賦技能"
         ]
+    },
+    "Arbitrage_Sell_Item_ListReset_Recovery2": {
+        "max_hit": 1,
+        "pre_delay": 0,
+        "anchor": {
+            "SellList_Return": "Arbitrage_Sell_Item_ListReset_Return"
+        },
+        "post_delay": 1500,
+        "next": [
+            "Arbitrage_Sell_Item_ListReset"
+        ],
+        "focus": "Arb.柜台复位第一遍未确认，有界第二遍"
     }
 }

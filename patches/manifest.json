@@ -1887,6 +1887,101 @@
       ],
       "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
       "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
+    },
+    {
+      "id": "arbitrage-sell-anchor-20261217",
+      "title": "出售顶标签 ROI 加宽加 Recovery2：列表已复位能被听见",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/70",
+      "intent": "PostOcr 的 ROI 右缘正好切掉「料理/食材」的最后一个字，67 次 OCR 逐字相同，复位这句真话永远听不见。ROI 加宽到 160、expected 补完整形，Recovery2 给出售第二遍一个出口；认金额、认差额、出收据的关口一字未松。",
+      "files": [
+        "Arbitrage.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_PackList",
+          "contains": "\"node_name\": ["
+        },
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_PackShopSwich_Wait",
+          "contains": "\"[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery2\","
+        },
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_Item_ListReset_Buy",
+          "contains": "\"focus\": \"Arb.复位已确认购买页签\""
+        },
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_Item_ListReset_Sell",
+          "contains": "\"focus\": \"Arb.复位已确认出售页签\""
+        },
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_Item_ListReset_PostOcr",
+          "contains": "160,"
+        },
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_Item_ListReset_Recovery2",
+          "contains": "\"Arbitrage_Sell_Item_ListReset_Recovery2\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_PackList",
+          "count": 1,
+          "anchor": "\"Arbitrage_Sell_PackList\": {\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"ClearNodeHitCount\",\n        \"custom_action_param\": {\n            \"node_name\": \"Arbitrage_Sell_Item_ListReset_Recovery\"\n        },\n        \"anchor\": {\n            \"SellList_Return\": \"\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Arbitrage_Sell_PackShopSwich\",\n            \"Arbitrage_Select_Swip\"\n        ]\n    }",
+          "replacement": "\"Arbitrage_Sell_PackList\": {\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"ClearNodeHitCount\",\n        \"custom_action_param\": {\n            \"node_name\": [\n                \"Arbitrage_Sell_Item_ListReset_Recovery\",\n                \"Arbitrage_Sell_Item_ListReset_Recovery2\"\n            ]\n        },\n        \"anchor\": {\n            \"SellList_Return\": \"\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Arbitrage_Sell_PackShopSwich\",\n            \"Arbitrage_Select_Swip\"\n        ]\n    }"
+        },
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_PackShopSwich_Wait",
+          "count": 1,
+          "anchor": "\"Arbitrage_Sell_PackShopSwich_Wait\": {\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_PackShopSwich_PostOcr\"\n        ],\n        \"on_error\": [\n            \"[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery\",\n            \"Arbitrage_Sell_Item_BatchExitFailed\"\n        ]\n    }",
+          "replacement": "\"Arbitrage_Sell_PackShopSwich_Wait\": {\n        \"pre_delay\": 0,\n        \"post_delay\": 0,\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_PackShopSwich_PostOcr\"\n        ],\n        \"on_error\": [\n            \"[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery\",\n            \"[JumpBack]Arbitrage_Sell_Item_ListReset_Recovery2\",\n            \"Arbitrage_Sell_Item_BatchExitFailed\"\n        ]\n    }"
+        },
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_Item_ListReset_Buy",
+          "count": 1,
+          "anchor": "\"Arbitrage_Sell_Item_ListReset_Buy\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Arbitrage_Buy_Button\"\n        ],\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_Item_ListReset_Sell\",\n            \"[JumpBack]Arbitrage_Sell_Item_ListReset_Sell_Chg\"\n        ],\n        \"on_error\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ]\n    }",
+          "replacement": "\"Arbitrage_Sell_Item_ListReset_Buy\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Arbitrage_Buy_Button\"\n        ],\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_Item_ListReset_Sell\",\n            \"[JumpBack]Arbitrage_Sell_Item_ListReset_Sell_Chg\"\n        ],\n        \"on_error\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ],\n        \"focus\": \"Arb.复位已确认购买页签\"\n    }"
+        },
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_Item_ListReset_Sell",
+          "count": 1,
+          "anchor": "\"Arbitrage_Sell_Item_ListReset_Sell\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Arbitrage_Sell_Type_Clr\"\n        ],\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_Item_ListReset_PostOcr\"\n        ],\n        \"on_error\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ]\n    }",
+          "replacement": "\"Arbitrage_Sell_Item_ListReset_Sell\": {\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Arbitrage_Sell_Type_Clr\"\n        ],\n        \"timeout\": 4000,\n        \"next\": [\n            \"Arbitrage_Sell_Item_ListReset_PostOcr\"\n        ],\n        \"on_error\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ],\n        \"focus\": \"Arb.复位已确认出售页签\"\n    }"
+        },
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_Item_ListReset_PostOcr",
+          "count": 1,
+          "anchor": "\"Arbitrage_Sell_Item_ListReset_PostOcr\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            377,\n            100,\n            100,\n            43\n        ],\n        \"expected\": [\n            \"食物$\",\n            \"料理$\"\n        ],\n        \"post_wait_freezes\": {\n            \"time\": 500,\n            \"target\": [\n                660,\n                145,\n                67,\n                406\n            ]\n        },\n        \"timeout\": 4000,\n        \"next\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_Search\",\n            \"[JumpBack]Arbitrage_ItemList_Swip\"\n        ],\n        \"on_error\": [\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ]\n    }",
+          "replacement": "\"Arbitrage_Sell_Item_ListReset_PostOcr\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            377,\n            100,\n            160,\n            43\n        ],\n        \"expected\": [\n            \"料理[/／]食材$\",\n            \"食材$\",\n            \"食物$\",\n            \"料理$\",\n            \"料理[/／]食$\"\n        ],\n        \"post_wait_freezes\": {\n            \"time\": 500,\n            \"target\": [\n                660,\n                145,\n                67,\n                406\n            ]\n        },\n        \"timeout\": 4000,\n        \"next\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_Search\",\n            \"[JumpBack]Arbitrage_ItemList_Swip\"\n        ],\n        \"on_error\": [\n            \"[Anchor]SellList_Return\",\n            \"Arbitrage_Sell_Item_BatchExit\"\n        ],\n        \"focus\": \"Arb.复位已确认列表顶标签\",\n        \"desc\": \"[2026-12-17候选]列表顶标签实为「料理/食材」;原roi宽100在x=477截断「材」,OCR恒读「料理/食」(当晚67次 score0.996452)且expected无此形,两遍柜台复位都假判未恢复。加宽roi并补真实标签,截断形保留兜底\"\n    }"
+        },
+        {
+          "file": "Arbitrage.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "\"Rec_<Arbitrage_Merchant_Dialog>_Ocr\": {\n        \"recognition\": \"OCR\",\n        \"expected\": [\n            \"天赋技能\",\n            \"天賦技能\"\n        ]\n    }",
+          "replacement": "\"Rec_<Arbitrage_Merchant_Dialog>_Ocr\": {\n        \"recognition\": \"OCR\",\n        \"expected\": [\n            \"天赋技能\",\n            \"天賦技能\"\n        ]\n    },\n    \"Arbitrage_Sell_Item_ListReset_Recovery2\": {\n        \"max_hit\": 1,\n        \"pre_delay\": 0,\n        \"anchor\": {\n            \"SellList_Return\": \"Arbitrage_Sell_Item_ListReset_Return\"\n        },\n        \"post_delay\": 1500,\n        \"next\": [\n            \"Arbitrage_Sell_Item_ListReset\"\n        ],\n        \"focus\": \"Arb.柜台复位第一遍未确认，有界第二遍\"\n    }"
+        }
+      ],
+      "verify": "Recovery2 2026-12-17 自然触发过；锚点加宽待自然出售认 PostOcr 命中加逐项 SaleReceipt，0 项待售那晚不算验过。",
+      "retire_when": "上游加宽顶标签识别或换成不依赖完整标签的复位判据，并实机验证通过。"
     }
   ]
 }
