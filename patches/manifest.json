@@ -1794,6 +1794,99 @@
       ],
       "verify": "待免费钥匙首验 MFA 全任务战斗段。 核验进塔长按与入口识别。",
       "retire_when": "上游原生实现进塔长按与入口识别且实机验证通过。"
+    },
+    {
+      "id": "redemption-tower-key-receipt-20261215",
+      "title": "塔钥匙前后收据：被动 OCR 读钥匙数，战斗前后各记一张",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-17",
+      "issue": "https://github.com/grox2012/MFABD2/issues/64",
+      "intent": "进塔链原来只证明段走完了，钥匙到底花了几把没有账。DetPassLv/Lv1 改经 TowerKey_Pre、Result 改经 TowerKey_Post，被动 OCR 节点只读数不点击，agent 侧 tower_key 解析、tower_key_receipt 出 [TowerKeyReceipt]；读不到记 unconfirmed，不阻断战斗、不授权任何消耗。",
+      "files": [
+        "Redemption.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Redemption_DetPassLv",
+          "contains": "\"Redemption_TowerKey_Pre\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Redemption_Lv1",
+          "contains": "\"Redemption_TowerKey_Pre\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_Evil_Redemption_Result",
+          "contains": "\"Redemption_TowerKey_Post\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_TowerKey_Ocr",
+          "contains": "\"Redemption_TowerKey_Ocr\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_TowerKey_Pre",
+          "contains": "\"Redemption_TowerKey_Pre\""
+        },
+        {
+          "file": "Redemption.json",
+          "node": "Redemption_TowerKey_Post",
+          "contains": "\"Redemption_TowerKey_Post\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Evil_Redemption_DetPassLv",
+          "count": 1,
+          "anchor": "\"Redemption_Evil_Redemption_DetPassLv\": {\n        \"recognition\": \"TemplateMatch\",\n        \"template\": [\n            \"RglikeGouGe.png\"\n        ],\n        \"green_mask\": true,\n        \"next\": [\n            \"Redemption_Evil_Redemption_QuickBattUnable\",\n            \"Redemption_Evil_Redemption_QuickBatt\"\n        ]\n    }",
+          "replacement": "\"Redemption_Evil_Redemption_DetPassLv\": {\n        \"recognition\": \"TemplateMatch\",\n        \"template\": [\n            \"RglikeGouGe.png\"\n        ],\n        \"green_mask\": true,\n        \"next\": [\n            \"Redemption_TowerKey_Pre\"\n        ]\n    }"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Evil_Redemption_Lv1",
+          "count": 1,
+          "anchor": "\"Redemption_Evil_Redemption_Lv1\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            621,\n            86,\n            85,\n            73\n        ],\n        \"expected\": \"1$\",\n        \"next\": [\n            \"Redemption_Evil_Redemption_QuickBattUnable\",\n            \"Redemption_Evil_Redemption_QuickBatt\"\n        ]\n    }",
+          "replacement": "\"Redemption_Evil_Redemption_Lv1\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            621,\n            86,\n            85,\n            73\n        ],\n        \"expected\": \"1$\",\n        \"next\": [\n            \"Redemption_TowerKey_Pre\"\n        ]\n    }"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "node_replace",
+          "node": "Redemption_Evil_Redemption_Result",
+          "count": 1,
+          "anchor": "\"Redemption_Evil_Redemption_Result\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            800,\n            597,\n            212,\n            85\n        ],\n        \"expected\": [\n            \"点击画面继续\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Redemption_Daily_End\"\n        ]\n    }",
+          "replacement": "\"Redemption_Evil_Redemption_Result\": {\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            800,\n            597,\n            212,\n            85\n        ],\n        \"expected\": [\n            \"点击画面继续\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 3000,\n        \"next\": [\n            \"Redemption_TowerKey_Post\"\n        ]\n    }"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Redemption_Daily_End\": {",
+          "replacement": "    \"Redemption_TowerKey_Ocr\": {\n        \"desc\": \"[Py引用·被动数据节点,不入任何流程] 救赎之塔顶栏免费钥匙 current/cap 与可选 +N;只读收据,不授权战斗/购买,不碰 +N。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            1095,\n            24,\n            155,\n            40\n        ]\n    },\n    \"Redemption_Daily_End\": {"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Redemption_Daily_End\": {",
+          "replacement": "    \"Redemption_TowerKey_Pre\": {\n        \"desc\": \"只读钥匙收据(战前);恒继续原快速战斗护栏,读不到记 unconfirmed 不拦链。\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"TowerKeyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"pre\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Redemption_Evil_Redemption_QuickBattUnable\",\n            \"Redemption_Evil_Redemption_QuickBatt\"\n        ]\n    },\n    \"Redemption_Daily_End\": {"
+        },
+        {
+          "file": "Redemption.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Redemption_Daily_End\": {",
+          "replacement": "    \"Redemption_TowerKey_Post\": {\n        \"desc\": \"只读钥匙收据(结算后);恒继续原完成标记,读不到记 unconfirmed 不拦链。\",\n        \"pre_delay\": 0,\n        \"action\": \"Custom\",\n        \"custom_action\": \"TowerKeyReceipt\",\n        \"custom_action_param\": {\n            \"phase\": \"post\"\n        },\n        \"post_delay\": 0,\n        \"next\": [\n            \"Redemption_Daily_End\"\n        ]\n    },\n    \"Redemption_Daily_End\": {"
+        }
+      ],
+      "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
+      "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
     }
   ]
 }
