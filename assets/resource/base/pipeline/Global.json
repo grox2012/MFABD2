@@ -132,6 +132,7 @@
             "Global_ToHomePage_HomeButton",
             "Global_ToHomePage_VictoryReturn",
             "[JumpBack]StartGame_7dAD_Check",
+            "[JumpBack]Global_BackToQC1_Menu",
             "Global_ToHomePage_Reset"
         ],
         "on_error": [
@@ -205,6 +206,7 @@
             "Global_ToHomePage_Enter",
             "Global_ToHomePage_HomeButton",
             "[JumpBack]Arbitrage_Merchant_Close_Ck",
+            "[JumpBack]Global_BackToQC1_Menu",
             "Global_ToHomePage_Reset",
             "[JumpBack]Global_ToHomePage_Else",
             "[JumpBack]Global_WaitingForLoading",
@@ -793,7 +795,33 @@
             "[Anchor]QCPack_Regress",
             "[Anchor]QCPack"
         ],
+        "on_error": [
+            "Global_BackToQC_Story1_Fallback"
+        ],
         "focus": "GO.QC.剧情页签-色核通过"
+    },
+    "Global_BackToQC_Story1_Fallback": {
+        "desc": "剧情锚点未命中时确认抽屉后点剧情卡1；归一化框[47,778,138,897]/1000换算至1280×720，中心[118,603]",
+        "recognition": "Or",
+        "any_of": [
+            "Global_QuickCart_MenuReset_Ocr"
+        ],
+        "action": "Click",
+        "target": [
+            118,
+            603
+        ],
+        "anchor": {
+            "QCPack_Regress": "",
+            "QCPack": ""
+        },
+        "post_delay": 4000,
+        "timeout": 8000,
+        "next": [
+            "Global_BackToQC_Fin",
+            "[JumpBack]Global_WaitingForLoading"
+        ],
+        "focus": "GO.QC.锚点未命中-点剧情卡1离开抽屉"
     },
     "Global_BackToQC_CharacterCor": {
         "desc": "【快速卡带识别链-结束.】角色页签色核.出口优先由锚点QCPack_Regress(预设复位链专用)决定,其次QCPack(业务),均未设锚会停在此处",
