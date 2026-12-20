@@ -1,7 +1,7 @@
 # 黄金竞技场阵容 spec —— 输入格式契约（schema_version 1.0）
 
 `gc_setup.py` 的唯一输入。攻略 pull（LLM 按 `PULL_PROMPT.md` 从攻略网页提取）产出本格式，
-`validate_spec.py` 校验通过后才允许喂给驱动。金样例：`fixtures/lineup-spec-s45.json`（S45 两套阵容，实战验证过）。
+`validate_spec.py` 校验通过后才允许喂给驱动。金样例：`fixtures/lineup-spec-s45.json`（S45 两套阵容，实战验证过）。S45 是历史 fixture，阵容和规则都已过期，只留作格式样例；新赛季按每季新建的规矩另开 spec，不要拿它配阵。
 
 ## 顶层字段
 
