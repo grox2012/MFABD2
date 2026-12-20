@@ -23,10 +23,11 @@
         "focus": "EM.锻造开始"
     },
     "Equip_Skill_Call": {
-        "desc": "第3页技能点击",
+        "desc": "[本地补丁] 第3页技能点击：场景锚放宽到 Or[Pin3, Pin]（原只认 Pin3，等于要求页3已选好；领地无技能栏时回 Hub 循环假绿），next 经 Tap3_Enable 亮态门加 Tap3 点页，on_error 改 Equip_FailStop 显性停手。见 patches/manifest.json#equip-skill-tap3-20261205",
         "recognition": "Or",
         "any_of": [
-            "Rec_SandBox_Pin3_Tpl"
+            "Rec_SandBox_Pin3_Tpl",
+            "Rec_SandBox_Pin_Tpl"
         ],
         "anchor": {
             "SetSkill": "Equip_Skill",
@@ -35,12 +36,46 @@
         },
         "post_delay": 800,
         "next": [
+            "Equip_Skill_Tap3_Enable",
+            "[JumpBack]Equip_Skill_Tap3"
+        ],
+        "on_error": [
+            "Equip_FailStop"
+        ]
+    },
+    "Equip_Skill_Tap3": {
+        "desc": "[本地补丁] 与 Collect_Skill_Tap3 同构：点技能页3，直到亮态确认通过。见 patches/manifest.json#equip-skill-tap3-20261205",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_SandBox_Pin3_Tpl"
+        ],
+        "action": "Click",
+        "target": [
+            1203,
+            664,
+            3,
+            5
+        ],
+        "post_delay": 800,
+        "focus": "EM.第3页技能图标点击"
+    },
+    "Equip_Skill_Tap3_Enable": {
+        "desc": "[本地补丁] 与 Collect_Skill_Tap3_Enable 同构：页3已选中（亮态）才进 Equip_Skill。见 patches/manifest.json#equip-skill-tap3-20261205",
+        "recognition": "And",
+        "all_of": [
+            "Rec_SandBox_Pin3_Tpl",
+            "Sub_SandBox_Pin3_Bright_Clr"
+        ],
+        "next": [
             "Equip_Skill",
             "Setup_SetSkill_Per"
         ],
-        "on_error": [
-            "Global_BackPageHub_Once"
-        ]
+        "focus": "EM.技能页3-正确"
+    },
+    "Equip_FailStop": {
+        "desc": "[本地补丁] fail-closed：技能栏不可达（场景前提不满足或页签切换失败）停手，禁止回 Hub 假绿。见 patches/manifest.json#equip-skill-tap3-20261205",
+        "action": "StopTask",
+        "focus": "EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查"
     },
     "Equip_Skill": {
         "desc": "技能菜单出口",

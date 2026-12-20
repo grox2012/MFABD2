@@ -1955,6 +1955,62 @@
       "verify": "实机：2026-12-06 正向链验完（场景锚命中、红点点收、四个扫荡目标全完成，米饭和火把消耗逐项对账，假绿签名零出现）；2026-12-05 施工时离线测试全过含六项变异自检。源码重放后 tools/quickhunt_field_anchor_test.py 实跑，断言场景门、重评一次、显性停手、无红点只剩场景门一个入口，含五项变异检查。未单独复现「领地帧落 Field_Panic」的失败路径实机画面。",
       "deploy_notes": "节点 2026-12-05 起就在部署版运行，本次只是补进源码树并补登记清单，不改变部署行为。Battle.json 节点 93→96。锚点避开 desc 行，源码与发布包通用。",
       "retire_when": "上游给快速狩猎等效的场景前提门与显性失败出口（未入野外不得以无红点收场），并实机验证通过。"
+    },
+    {
+      "id": "equip-skill-tap3-20261205",
+      "title": "装备技能页加 Tap3 点页与亮态门，技能栏不可达显性停手",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-05",
+      "issue": "https://github.com/grox2012/MFABD2/issues/91",
+      "intent": "仓库版 Equip_Skill_Call 场景锚只认 Pin3（要求技能页3已预选），认不到走 Global_BackPageHub_Once 回 Hub；2026-12-05 领地无技能栏场景里旧链循环后假绿。补丁把场景锚放宽到 Or[Pin3, Pin]，next 先认 Equip_Skill_Tap3_Enable 亮态、JumpBack 用 Equip_Skill_Tap3 点页3（两件与生产在跑的 Collect 同构节点逐项一致），on_error 改 Equip_FailStop 显性停手；原 anchor 三项未动。本条 2026-12-20 补登记，节点此前只在部署版。",
+      "files": [
+        "Equip.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Equip.json",
+          "contains": "\"Equip_Skill_Tap3\": {"
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Skill_Call",
+          "contains": "\"Equip_FailStop\""
+        },
+        {
+          "file": "Equip.json",
+          "node": "Equip_Skill_Call",
+          "contains": "\"Rec_SandBox_Pin_Tpl\""
+        }
+      ],
+      "edits": [
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_Skill_Call",
+          "count": 1,
+          "anchor": "        \"any_of\": [\n            \"Rec_SandBox_Pin3_Tpl\"\n        ],",
+          "replacement": "        \"any_of\": [\n            \"Rec_SandBox_Pin3_Tpl\",\n            \"Rec_SandBox_Pin_Tpl\"\n        ],"
+        },
+        {
+          "file": "Equip.json",
+          "type": "node_replace",
+          "node": "Equip_Skill_Call",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"Equip_Skill\",\n            \"Setup_SetSkill_Per\"\n        ],\n        \"on_error\": [\n            \"Global_BackPageHub_Once\"\n        ]",
+          "replacement": "        \"next\": [\n            \"Equip_Skill_Tap3_Enable\",\n            \"[JumpBack]Equip_Skill_Tap3\"\n        ],\n        \"on_error\": [\n            \"Equip_FailStop\"\n        ]"
+        },
+        {
+          "file": "Equip.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Equip_Skill\": {",
+          "replacement": "    \"Equip_Skill_Tap3\": {\n        \"desc\": \"[本地补丁] 与 Collect_Skill_Tap3 同构：点技能页3，直到亮态确认通过。见 patches/manifest.json#equip-skill-tap3-20261205\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Rec_SandBox_Pin3_Tpl\"\n        ],\n        \"action\": \"Click\",\n        \"target\": [\n            1203,\n            664,\n            3,\n            5\n        ],\n        \"post_delay\": 800,\n        \"focus\": \"EM.第3页技能图标点击\"\n    },\n    \"Equip_Skill_Tap3_Enable\": {\n        \"desc\": \"[本地补丁] 与 Collect_Skill_Tap3_Enable 同构：页3已选中（亮态）才进 Equip_Skill。见 patches/manifest.json#equip-skill-tap3-20261205\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Rec_SandBox_Pin3_Tpl\",\n            \"Sub_SandBox_Pin3_Bright_Clr\"\n        ],\n        \"next\": [\n            \"Equip_Skill\",\n            \"Setup_SetSkill_Per\"\n        ],\n        \"focus\": \"EM.技能页3-正确\"\n    },\n    \"Equip_FailStop\": {\n        \"desc\": \"[本地补丁] fail-closed：技能栏不可达（场景前提不满足或页签切换失败）停手，禁止回 Hub 假绿。见 patches/manifest.json#equip-skill-tap3-20261205\",\n        \"action\": \"StopTask\",\n        \"focus\": \"EM.[ERR]装备日常失败:技能栏不可达,停手待门C直读核查\"\n    },\n    \"Equip_Skill\": {"
+        }
+      ],
+      "verify": "离线 15 项断言（2026-12-05）加源码 tools/equip_skill_tap3_test.py；fail-closed 实机验过（无技能栏场景 20.7 秒落 Equip_FailStop），正向识别拿真实野外帧直评命中。野外端到端实做一炉未验：等自然日常装备段整段走完，通过前 PR 保持 open。",
+      "deploy_notes": "2026-12-05 起就在部署版运行，本次只补源码与清单。新节点放 Equip_Skill_Call 附近而非部署版的文件尾部，避开同文件收据 PR 的尾部追加。锚点避开 desc 行。",
+      "retire_when": "上游给装备技能页等效的点页加选中确认与显性失败出口，并实机验证通过。"
     }
   ]
 }
