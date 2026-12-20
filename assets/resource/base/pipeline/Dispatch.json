@@ -1,0 +1,1942 @@
+{
+    "Dispatch_Start": {
+        "desc": "[派遣回收]任务入口:先回主界面读基线三货币,再逐场景巡检(v1 纯场景定版,督导 2026-12-03 裁决二)",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_ReadBase_Diamond"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.开始:宠物派遣回收"
+    },
+    "Dispatch_ReadBase_Diamond": {
+        "desc": "[基线读数]主界面顶栏钻石数额 OCR;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            573,
+            29,
+            96,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "next": [
+            "Dispatch_ReadBase_Gold"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.基线读数-钻石"
+    },
+    "Dispatch_ReadBase_Gold": {
+        "desc": "[基线读数]主界面顶栏金币数额 OCR;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            691,
+            29,
+            109,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "next": [
+            "Dispatch_ReadBase_Elixir"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.基线读数-金币"
+    },
+    "Dispatch_ReadBase_Elixir": {
+        "desc": "[基线读数]主界面顶栏天赋神药数额 OCR;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            840,
+            29,
+            88,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "next": [
+            "Dispatch_Receipt_Base"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.基线读数-天赋神药"
+    },
+    "Rec_Dispatch_Territory_Title": {
+        "desc": "[识别]领地场景标题「领地」;roi 由 2026-12-04 复验帧 rf01 像素量测重标(连通域法字形帧 (111,21)-(147,39),与 REVERIFY2 §4.2 量测 (106,25)-(143,43) 取并集→资源 (141,28)-(196,57),四边各留约 10px 边距取 [131,18,75,49]);原 f85 侦察量测 roi [40,25,70,40] 只罩标题左侧图标,REVERIFY2 实跑复核不成立(OCR 只读到「1」@0.198);量测档 patrol-roi/、结论 DESIGN §6.7",
+        "recognition": "OCR",
+        "roi": [
+            131,
+            18,
+            75,
+            49
+        ],
+        "expected": [
+            "领地"
+        ]
+    },
+    "Rec_Dispatch_Territory_Accum": {
+        "desc": "[识别]领地「累计资源」宝箱标注(RECON R6 定版锚);roi 由 2026-12-04 复验帧 rf01 像素量测重标(密度投影+连通域法字形帧 (82,140)-(128,151)→资源 (109,187)-(171,201),四边各留约 10px 边距取 [99,177,82,34]);原 f85 侦察量测 roi [65,260,90,35] 落在下方「领地保卫战」标注区(纵向约 -70 资源 px),REVERIFY2 实跑恒读空、复核不成立;REVERIFY2 §4.2 所记字形 x 帧 (58,142)-(110,155) 与本轮独立量测不符(差约 24 帧 px),以本轮量测为准;量测档 patrol-roi/、结论 DESIGN §6.7",
+        "recognition": "OCR",
+        "roi": [
+            99,
+            177,
+            82,
+            34
+        ],
+        "expected": [
+            "累计资源"
+        ]
+    },
+    "Dispatch_Goto_Territory": {
+        "desc": "场景进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_Territory_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Territory"
+    },
+    "Dispatch_Goto_Territory_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_Goto_Territory_Normalize",
+            "[JumpBack]Dispatch_Goto_Territory_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_Goto_Territory_Card": {
+        "desc": "[货架选卡]领地卡;坐标由首验进场量测定版:货架开启定态(f01/f06 两次开启同态)下领地卡帧量测中心 设备 (1318,820) 换算 (x/1.5) = [879,547](dispatch-firstverify-20261204 f06 + crop-terr-measure);页签头点击经实测为无作用(f07),点击后版面不变;识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            879,
+            547
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Territory"
+    },
+    "Dispatch_Patrol_Territory": {
+        "desc": "[场景身份锚]领地标题/「累计资源」宝箱标注(RECON R6 定版:累计资源宝箱图标+单房/工作台/单块耕地构图;OCR 锚由 f85 帧量测,见子识别节点) [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Territory_Title",
+            "Rec_Dispatch_Territory_Accum"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_Patrol_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_CheckBubble_Territory": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_Territory"
+        ],
+        "on_error": [
+            "Dispatch_Goto_Bar"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Goto_Bar": {
+        "desc": "场景进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_Bar_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Bar"
+    },
+    "Dispatch_Goto_Bar_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_Goto_Bar_Normalize",
+            "[JumpBack]Dispatch_Goto_Bar_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_Goto_Bar_Card": {
+        "desc": "[货架选卡]镜中之战卡;坐标由侦察定版设备 (346,484) 换算 (x/1.5) = [231,323](RECON R4);post_delay 覆盖开屏加载帧 f44;识别守卫=战斗玩法段标题 OCR(Rec_Dispatch_Shelf_BattleHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_BattleHeader"
+        ],
+        "action": "Click",
+        "target": [
+            231,
+            323
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Bar"
+    },
+    "Dispatch_Patrol_Bar": {
+        "desc": "[场景身份锚]MW 大厅:RECON R6 定版锚=顶栏酒杯图标+右侧冲刺大按钮+三筹码计数;其中冲刺按钮=既有实证模板 Rec_SandBox_Run_Tpl、pin=Rec_SandBox_Pin_Tpl(与 Global_ToSandBox_Enter 同锚),酒杯/筹码无模板,作视觉旁证 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_SandBox_Pin_Tpl",
+            "Rec_SandBox_Run_Tpl"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_Patrol_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_CheckBubble_Bar": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_Bar"
+        ],
+        "on_error": [
+            "Dispatch_Goto_Restaurant"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Goto_Restaurant": {
+        "desc": "场景进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_Restaurant_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Restaurant"
+    },
+    "Dispatch_Goto_Restaurant_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_Goto_Restaurant_Normalize",
+            "[JumpBack]Dispatch_Goto_Restaurant_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_Goto_Restaurant_Card": {
+        "desc": "[货架选卡]格鲁菲餐厅卡;入场已实证(dispatch-firstverify-20261204 帧 f01/f02/f04):货架默认视图内生活玩法行首卡直接可点、无页签步(与领地链差异:无 _Tab 节点);卡面量测设备 x 216-456、y 712-932(f01),取卡面中心 设备 (336,822) 换算 (x/1.5) = [224,548];侦察实测点 设备 (290,758) 亦在卡内并已实证开启场景;识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            224,
+            548
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Restaurant"
+    },
+    "Dispatch_Patrol_Restaurant": {
+        "desc": "[场景身份锚]格鲁菲餐厅:左上标题「格鲁菲餐厅 Lv.30」OCR;roi 由 2026-12-05 REVERIFY4 帧 rf01(960x540)与 rf01b(1280x720,资源尺度)双帧独立量测重标(白字掩膜两档阈值+名行带列投影,量测存 gateway-recovery-continuation-20261204/restaurant-roi/:店名字形五团帧 x 78-92/97-110/114-128/133-146/150-164、y 27-42,换算资源 bbox (104,36)-(220,56);四边各约 10 资源 px 边距取 [94,26,136,40],右界 230 与右侧「?」帮助图标左缘(资源约 237)留 7 px 间隔;旧 roi [100,33,107,50] 右界 207 裁掉第 5 字「厅」——f04 量测右缘少测约 13 帧 px,Patrol-roi 轮 f04 复核沿用同一少测结果未发现——REVERIFY4 稳定态 12 轮 OCR 恒读「格鲁菲餐」@0.9989、box 恰满旧 roi 宽,5 字 expected 永不匹配实证);expected 只取店名,Lv 数值随等级变动不入锚 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "OCR",
+        "roi": [
+            94,
+            26,
+            136,
+            40
+        ],
+        "expected": [
+            "格鲁菲餐厅"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_Patrol_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_CheckBubble_Restaurant": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_Goto_Plaza"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Goto_Plaza": {
+        "desc": "场景进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_Plaza_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Plaza"
+    },
+    "Dispatch_Goto_Plaza_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_Goto_Plaza_Normalize",
+            "[JumpBack]Dispatch_Goto_Plaza_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_Goto_Plaza_Card": {
+        "desc": "[货架选卡]奇幻广场卡;坐标由侦察定版设备 (644,856) 换算 (x/1.5) = [429,571](RECON R5);post_delay 覆盖开屏加载帧 f50;识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            429,
+            571
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Plaza"
+    },
+    "Dispatch_Patrol_Plaza": {
+        "desc": "[场景身份锚]奇幻广场:RECON R6 定版锚=中央女神像+三筹码计数(视觉锚,无现成模板);本节点以左上频道标 Ch.NN 作可 OCR 代理锚;roi 由 2026-12-04 锚复核重标:侦察帧 f51 像素量测 Ch.19 字形帧 (50,29)-(95,38)→资源 (67,39)-(127,51),原 f51 量测 roi [30,32,80,36] 右界(资源 110)裁掉末位数字,取 [57,29,80,32](四边约 10px 边距,按两位数频道号取定);场景特异性仍待实跑复核;量测档 patrol-roi/、结论 DESIGN §6.7 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。 [2026-12-05 链序修订(DESIGN §6.9)]督导裁断(a):校场经入场侦察实证不存在(RECON-TRAINING-RESULT:货架29卡/领地全图步行/广场全周/指南全文双词0条),Training 段退役出 v1、既有节点留置不删;本段殿后落点由校场入口改指小屋入口 Dispatch_Goto_House,链序为广场直达小屋;Dispatch_CheckBubble_Plaza 的 on_error 出口同步改指同一入口(两出口同指不变)。",
+        "recognition": "OCR",
+        "roi": [
+            57,
+            29,
+            80,
+            32
+        ],
+        "expected": [
+            "Ch\\.\\d+"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_Patrol_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_CheckBubble_Plaza": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景 [2026-12-05 链序修订(DESIGN §6.9)]on_error 出口随广场段链序改指 Dispatch_Goto_House:校场经侦察实证不存在、Training 段退役出 v1(节点留置),本出口原指校场入口,与 Dispatch_Patrol_Plaza 殿后落点同步改指、两出口同指不变;气泡命中边与点收行为不变。",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_Goto_House"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Goto_Training": {
+        "desc": "unverified[校场入口未实证]:RECON R5:校场未定位(候选为领地地图内建筑之一);各欠一次入场侦察才许进 v1 正式清单(督导裁决二保留门控),侦察回填前禁止伪造点击参数",
+        "_unverified": true,
+        "next": [
+            "Dispatch_Patrol_Training"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景:校场(unverified)"
+    },
+    "Dispatch_Patrol_Training": {
+        "desc": "unverified[校场身份锚未定]:场景未进入/未定位,无锚可量测;侦察后回填",
+        "_unverified": true,
+        "_tbd_recon": "scene-anchor-training",
+        "next": [
+            "Dispatch_CheckBubble_Training"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检:校场(unverified)"
+    },
+    "Dispatch_CheckBubble_Training": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_Training"
+        ],
+        "on_error": [
+            "Dispatch_Goto_House"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Goto_House": {
+        "desc": "场景进入:先复位主界面,再点「我的小屋」入口",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_House_Enter",
+            "Dispatch_Goto_House_Enter_Tpl"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:我的小屋"
+    },
+    "Dispatch_Goto_House_Enter": {
+        "desc": "[小屋入口]借 Weekly_VisitCabin_GoIn 的既有实证识别(OCR/模板「我的小屋」,主界面左上;与侦察定版设备 (196,186) 一致,RECON R5)点击进入 [2026-12-17审计拆腿]本节点只认OCR,缩框offset只作用于73宽文字框;模板腿拆到Dispatch_Goto_House_Enter_Tpl",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Weekly_VisitCabin_GoIn>_Ocr"
+        ],
+        "action": "Click",
+        "target_offset": [
+            12,
+            -5,
+            -44,
+            0
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_House",
+            "Dispatch_House_FriendList_Recover"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.点击我的小屋",
+        "timeout": 30000
+    },
+    "Dispatch_Patrol_House": {
+        "desc": "[场景身份锚]我的小屋室内:借 Weekly_VisitCabin_TabChg 的 OCR「我的小屋」确认(包内既有实证节点);RECON R5 实证小屋无气泡、无派遣元素,本场景为巡检完备性保留 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Weekly_VisitCabin_TabChg"
+        ],
+        "timeout": 30000,
+        "next": [
+            "Dispatch_Receipt_Patrol_House"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_CheckBubble_House": {
+        "desc": "[气泡检查]全屏匹配派遣气泡 tanhaoGE,修旧节点固定小 ROI+max_hit=1 的缺陷形;命中即点气泡本体(帧 r02->r03 实证:点舞台气泡后合并奖励 toast 出现,收后帧 r04 气泡消失)。收完 JumpBack 回本节点复查,无气泡才进下一场景",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_CheckBubble_House"
+        ],
+        "on_error": [
+            "Dispatch_Recheck_Start"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Collect": {
+        "desc": "[点收证据门]气泡点击后奖励 toast 必须出现(帧 r03 实证:左侧 toast 逐条列奖励);无 toast=点收异常,fail-closed 停手。roi 由帧 r03 量测(toast 带资源坐标约 x133-336/y317-513),实机 OCR 采样待复核 TBD-RECON",
+        "recognition": "OCR",
+        "roi": [
+            125,
+            305,
+            235,
+            220
+        ],
+        "expected": [
+            "×\\s*[\\d,]+"
+        ],
+        "timeout": 6000,
+        "next": [
+            "Dispatch_RewardRead"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.点收:奖励toast已现"
+    },
+    "Dispatch_RewardRead": {
+        "desc": "[奖励读数]OCR toast 条目(帧 r03 实读六项:魔王币/觉醒灵药/远古水晶/米饭/天赋神药/金币);expected 含通用数量式兜底。逐条金额解析待实机 OCR 采样定版(TBD-RECON);对账以 toast 帧+本读数+Done 三货币增量三方为准",
+        "recognition": "OCR",
+        "roi": [
+            125,
+            305,
+            235,
+            220
+        ],
+        "expected": [
+            "魔王币",
+            "觉醒灵药",
+            "远古水晶",
+            "米饭",
+            "天赋神药",
+            "金币",
+            "×\\s*[\\d,]+"
+        ],
+        "timeout": 6000,
+        "focus": "Dispatch.奖励读数:toast条目已读"
+    },
+    "Dispatch_Recheck_Start": {
+        "desc": "[到期复检]阶段门:第一轮六场景巡检完成,开始第二轮巡检确认无残留气泡(督导 2026-12-03 裁决二:Redispatch 段删除,改到期复检)",
+        "next": [
+            "Dispatch_RecheckGoto_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.到期复检:第二轮巡检开始"
+    },
+    "Dispatch_RecheckGoto_Territory": {
+        "desc": "到期复检进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_Territory_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Territory"
+    },
+    "Dispatch_RecheckGoto_Territory_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Territory_Normalize",
+            "[JumpBack]Dispatch_RecheckGoto_Territory_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_RecheckGoto_Territory_Card": {
+        "desc": "[货架选卡]领地卡;坐标由首验进场量测定版:货架开启定态(f01/f06 两次开启同态)下领地卡帧量测中心 设备 (1318,820) 换算 (x/1.5) = [879,547](dispatch-firstverify-20261204 f06 + crop-terr-measure);页签头点击经实测为无作用(f07),点击后版面不变;识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            879,
+            547
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Territory"
+    },
+    "Dispatch_RecheckPatrol_Territory": {
+        "desc": "[场景身份锚]领地标题/「累计资源」宝箱标注(RECON R6 定版:累计资源宝箱图标+单房/工作台/单块耕地构图;OCR 锚由 f85 帧量测,见子识别节点) [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Territory_Title",
+            "Rec_Dispatch_Territory_Accum"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_RecheckPatrol_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_RecheckCheck_Territory": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_Territory"
+        ],
+        "on_error": [
+            "Dispatch_RecheckGoto_Bar"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_RecheckGoto_Bar": {
+        "desc": "到期复检进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_Bar_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Bar"
+    },
+    "Dispatch_RecheckGoto_Bar_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Bar_Normalize",
+            "[JumpBack]Dispatch_RecheckGoto_Bar_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_RecheckGoto_Bar_Card": {
+        "desc": "[货架选卡]点击目标卡;坐标由侦察定版设备坐标换算 (x/1.5);识别守卫=战斗玩法段标题 OCR(Rec_Dispatch_Shelf_BattleHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_BattleHeader"
+        ],
+        "action": "Click",
+        "target": [
+            231,
+            323
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Bar"
+    },
+    "Dispatch_RecheckPatrol_Bar": {
+        "desc": "[场景身份锚]MW 大厅:RECON R6 定版锚=顶栏酒杯图标+右侧冲刺大按钮+三筹码计数;其中冲刺按钮=既有实证模板 Rec_SandBox_Run_Tpl、pin=Rec_SandBox_Pin_Tpl(与 Global_ToSandBox_Enter 同锚),酒杯/筹码无模板,作视觉旁证 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_SandBox_Pin_Tpl",
+            "Rec_SandBox_Run_Tpl"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_RecheckPatrol_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_RecheckCheck_Bar": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_Bar"
+        ],
+        "on_error": [
+            "Dispatch_RecheckGoto_Restaurant"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_RecheckGoto_Restaurant": {
+        "desc": "到期复检进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_Restaurant_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Restaurant"
+    },
+    "Dispatch_RecheckGoto_Restaurant_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Restaurant_Normalize",
+            "[JumpBack]Dispatch_RecheckGoto_Restaurant_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_RecheckGoto_Restaurant_Card": {
+        "desc": "[货架选卡]格鲁菲餐厅卡;入场已实证(dispatch-firstverify-20261204 帧 f01/f02/f04):货架默认视图内生活玩法行首卡直接可点、无页签步(与领地链差异:无 _Tab 节点);卡面量测设备 x 216-456、y 712-932(f01),取卡面中心 设备 (336,822) 换算 (x/1.5) = [224,548];侦察实测点 设备 (290,758) 亦在卡内并已实证开启场景;识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            224,
+            548
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Restaurant"
+    },
+    "Dispatch_RecheckPatrol_Restaurant": {
+        "desc": "[场景身份锚]格鲁菲餐厅:左上标题「格鲁菲餐厅 Lv.30」OCR;roi 由 2026-12-05 REVERIFY4 帧 rf01(960x540)与 rf01b(1280x720,资源尺度)双帧独立量测重标(白字掩膜两档阈值+名行带列投影,量测存 gateway-recovery-continuation-20261204/restaurant-roi/:店名字形五团帧 x 78-92/97-110/114-128/133-146/150-164、y 27-42,换算资源 bbox (104,36)-(220,56);四边各约 10 资源 px 边距取 [94,26,136,40],右界 230 与右侧「?」帮助图标左缘(资源约 237)留 7 px 间隔;旧 roi [100,33,107,50] 右界 207 裁掉第 5 字「厅」——f04 量测右缘少测约 13 帧 px,Patrol-roi 轮 f04 复核沿用同一少测结果未发现——REVERIFY4 稳定态 12 轮 OCR 恒读「格鲁菲餐」@0.9989、box 恰满旧 roi 宽,5 字 expected 永不匹配实证);expected 只取店名,Lv 数值随等级变动不入锚 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "OCR",
+        "roi": [
+            94,
+            26,
+            136,
+            40
+        ],
+        "expected": [
+            "格鲁菲餐厅"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_RecheckPatrol_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_RecheckCheck_Restaurant": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_RecheckGoto_Plaza"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_RecheckGoto_Plaza": {
+        "desc": "到期复检进入:先复位主界面,再开卡带珍藏集货架",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_Plaza_Shelf"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:Plaza"
+    },
+    "Dispatch_RecheckGoto_Plaza_Shelf": {
+        "desc": "[货架打开]主界面右下「最近登录」卡缩略图点击;坐标由侦察定版设备 (1776,980) 换算资源坐标 (x/1.5) = [1184,653](RECON R4/R5 定版路径)",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Rec_HomePage_GA_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            1184,
+            653
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Plaza_Normalize",
+            "[JumpBack]Dispatch_RecheckGoto_Plaza_NormalizeSwipe",
+            "Dispatch_FailStop"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.打开珍藏集货架"
+    },
+    "Dispatch_RecheckGoto_Plaza_Card": {
+        "desc": "[货架选卡]点击目标卡;坐标由侦察定版设备坐标换算 (x/1.5);识别守卫=生活玩法段标题 OCR(Rec_Dispatch_Shelf_LifeHeader,货架底部定态 roi 量测),确认货架在定态、卡位与量测一致(2026-12-04 导航修订:借用页签 OCR 已废除,入链先经 _Normalize 下滑归一化)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "action": "Click",
+        "target": [
+            429,
+            571
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架选卡:Plaza"
+    },
+    "Dispatch_RecheckPatrol_Plaza": {
+        "desc": "[场景身份锚]奇幻广场:RECON R6 定版锚=中央女神像+三筹码计数(视觉锚,无现成模板);本节点以左上频道标 Ch.NN 作可 OCR 代理锚;roi 由 2026-12-04 锚复核重标:侦察帧 f51 像素量测 Ch.19 字形帧 (50,29)-(95,38)→资源 (67,39)-(127,51),原 f51 量测 roi [30,32,80,36] 右界(资源 110)裁掉末位数字,取 [57,29,80,32](四边约 10px 边距,按两位数频道号取定);场景特异性仍待实跑复核;量测档 patrol-roi/、结论 DESIGN §6.7 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。 [2026-12-05 链序修订(DESIGN §6.9)]督导裁断(a):校场经入场侦察实证不存在(RECON-TRAINING-RESULT:货架29卡/领地全图步行/广场全周/指南全文双词0条),Training 段退役出 v1、既有节点留置不删;本段殿后落点由校场入口改指小屋入口 Dispatch_RecheckGoto_House,链序为广场直达小屋;Dispatch_RecheckCheck_Plaza 的 on_error 出口同步改指同一入口(两出口同指不变)。",
+        "recognition": "OCR",
+        "roi": [
+            57,
+            29,
+            80,
+            32
+        ],
+        "expected": [
+            "Ch\\.\\d+"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Dispatch_Receipt_RecheckPatrol_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_RecheckCheck_Plaza": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④) [2026-12-05 链序修订(DESIGN §6.9)]on_error 出口随广场段链序改指 Dispatch_RecheckGoto_House:校场经侦察实证不存在、Training 段退役出 v1(节点留置),本出口原指校场入口,与 Dispatch_RecheckPatrol_Plaza 殿后落点同步改指、两出口同指不变;气泡命中边与点收行为不变。",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_RecheckGoto_House"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_RecheckGoto_Training": {
+        "desc": "unverified[校场入口未实证]:RECON R5:校场未定位(候选为领地地图内建筑之一);各欠一次入场侦察才许进 v1 正式清单(督导裁决二保留门控),侦察回填前禁止伪造点击参数",
+        "_unverified": true,
+        "next": [
+            "Dispatch_RecheckPatrol_Training"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景:校场(unverified)"
+    },
+    "Dispatch_RecheckPatrol_Training": {
+        "desc": "unverified[校场身份锚未定]:场景未进入/未定位,无锚可量测;侦察后回填",
+        "_unverified": true,
+        "_tbd_recon": "scene-anchor-training",
+        "next": [
+            "Dispatch_RecheckCheck_Training"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检:校场(unverified)"
+    },
+    "Dispatch_RecheckCheck_Training": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_Training"
+        ],
+        "on_error": [
+            "Dispatch_RecheckGoto_House"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_RecheckGoto_House": {
+        "desc": "到期复检进入:先复位主界面,再点「我的小屋」入口",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_House_Enter",
+            "Dispatch_RecheckGoto_House_Enter_Tpl"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.场景进入:我的小屋"
+    },
+    "Dispatch_RecheckGoto_House_Enter": {
+        "desc": "[小屋入口]借 Weekly_VisitCabin_GoIn 的既有实证识别(OCR/模板「我的小屋」,主界面左上;与侦察定版设备 (196,186) 一致,RECON R5)点击进入 [2026-12-17审计拆腿]本节点只认OCR,缩框offset只作用于73宽文字框;模板腿拆到Dispatch_RecheckGoto_House_Enter_Tpl",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Weekly_VisitCabin_GoIn>_Ocr"
+        ],
+        "action": "Click",
+        "target_offset": [
+            12,
+            -5,
+            -44,
+            0
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_House",
+            "Dispatch_RecheckHouse_FriendList_Recover"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.点击我的小屋",
+        "timeout": 30000
+    },
+    "Dispatch_RecheckPatrol_House": {
+        "desc": "[场景身份锚]我的小屋室内:借 Weekly_VisitCabin_TabChg 的 OCR「我的小屋」确认(包内既有实证节点);RECON R5 实证小屋无气泡、无派遣元素,本场景为巡检完备性保留 [2026-12-04 CheckBubble 接线修复(DESIGN §6.8)]next 改为 [气泡检查候选, 下一场景入口]:气泡检查是识别门控候选,无气泡时其识别恒失败、节点永不被进入,其自设 on_error 出口不可达,原单候选列表耗尽后落本节点 on_error→FailStop(REVERIFY3 §5 实证:领地模板 best 0.508510<0.85、确无气泡);缺省落点改活在列表结构内——检查候选在前、下一场景入口(无 recognition 的 DirectHit 候选,House 复检轮为逆模板终检 Dispatch_Verify)殿后,识别不到气泡时同轮扫描自然落到入口节点;有气泡路径(检查节点被进入后点收、经其自身 on_error 出口去下一场景)逐字不变。",
+        "recognition": "Or",
+        "any_of": [
+            "Weekly_VisitCabin_TabChg"
+        ],
+        "timeout": 30000,
+        "next": [
+            "Dispatch_Receipt_RecheckPatrol_House"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.巡检到位"
+    },
+    "Dispatch_RecheckCheck_House": {
+        "desc": "[到期复检]第二轮巡检:全屏匹配派遣气泡 tanhaoGE;命中即点收并回本节点复查,超时无命中(反向确认)才进下一场景——第二轮结束时六场景应无残留气泡(督导 2026-12-03 裁决二新验收口径④)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "order_by": "Score",
+        "action": "Click",
+        "target_offset": [
+            -3,
+            -4,
+            6,
+            6
+        ],
+        "post_delay": 2500,
+        "timeout": 4000,
+        "next": [
+            "[JumpBack]Dispatch_Collect",
+            "Dispatch_RecheckCheck_House"
+        ],
+        "on_error": [
+            "Dispatch_Verify"
+        ],
+        "focus": "Dispatch.气泡命中并点收"
+    },
+    "Dispatch_Verify": {
+        "desc": "[回读核销]全屏无派遣气泡残留(inverse 匹配);v1 纯场景口径下核销面=六场景两轮巡检全清+本终检(状态面复读随状态面裁决不存在一并撤销)",
+        "recognition": "TemplateMatch",
+        "template": [
+            "tanhaoGE.png"
+        ],
+        "green_mask": true,
+        "threshold": 0.85,
+        "inverse": true,
+        "timeout": 4000,
+        "next": [
+            "Dispatch_Done"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.核销:无气泡残留"
+    },
+    "Dispatch_Done": {
+        "desc": "[收尾]回主界面读关账三货币,与基线增量对账(金币增量应等于各场景 toast 金币之和),focus 输出供关账逐场景列明",
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_ReadFinal_Diamond"
+        ],
+        "focus": "Dispatch.收尾:回主界面对账"
+    },
+    "Dispatch_ReadFinal_Diamond": {
+        "desc": "[关账读数]主界面顶栏钻石数额 OCR,与基线读数同 roi;增量对账由关账口径执行;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            573,
+            29,
+            96,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.关账读数-钻石",
+        "next": [
+            "Dispatch_ReadFinal_Gold"
+        ]
+    },
+    "Dispatch_ReadFinal_Gold": {
+        "desc": "[关账读数]主界面顶栏金币数额 OCR,与基线读数同 roi;增量对账由关账口径执行;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            691,
+            29,
+            109,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.关账读数-金币",
+        "next": [
+            "Dispatch_ReadFinal_Elixir"
+        ]
+    },
+    "Dispatch_ReadFinal_Elixir": {
+        "desc": "[关账读数]主界面顶栏天赋神药数额 OCR,与基线读数同 roi;增量对账由关账口径执行;roi 由 2026-12-04 基线帧 p1-f00-baseline.jpg 像素量测重标(字形 bbox 帧坐标:钻 437-482/金 524-588/神药 636-684,行 29-39,x4/3 换算;旧 roi 金币切掉前段且吞入神药段、神药完全错位,与当晚实机 OCR 失败模式逐项吻合);2026-12-04 实机采样定版",
+        "recognition": "OCR",
+        "roi": [
+            840,
+            29,
+            88,
+            31
+        ],
+        "expected": [
+            "\\d[\\d,]*"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.关账读数-天赋神药",
+        "next": [
+            "Dispatch_Receipt_Final"
+        ]
+    },
+    "Dispatch_FailStop": {
+        "desc": "[失败停手]fail-closed:读不出状态/点收无 toast/场景进不去一律停手上报,禁止以看不见记无到期(旧双路径失效的教训)",
+        "action": "StopTask",
+        "focus": "Dispatch.失败:停手待人工核查"
+    },
+    "Rec_Dispatch_Shelf_BattleHeader": {
+        "desc": "[识别]货架底部定态战斗玩法段标题「战斗玩法游戏卡带」;roi 由 dispatch-firstverify-20261204 帧 f01 像素量测:字形 bbox 帧 (94,160)-(220,169),x4/3 换算资源 (125,213)-(293,225),取 [100,198,200,42] 含边距;expected 取标题前段(与 Collect SelectType 同字符串,段标题全称为「战斗玩法游戏卡带 N/N」)",
+        "recognition": "OCR",
+        "roi": [
+            100,
+            198,
+            200,
+            42
+        ],
+        "expected": [
+            "战斗玩法游戏卡"
+        ]
+    },
+    "Rec_Dispatch_Shelf_LifeHeader": {
+        "desc": "[识别]货架底部定态生活玩法段标题「生活玩法游戏卡带」;roi 由 dispatch-firstverify-20261204 帧 f01 像素量测:字形 bbox 帧 (94,330)-(219,340),x4/3 换算资源 (125,440)-(292,453),取 [100,428,200,42] 含边距;expected 取标题前段(与 Collect SelectType 同字符串,段标题全称为「生活玩法游戏卡带 N/N」);本锚同时作货架下滑归一化的定态判据",
+        "recognition": "OCR",
+        "roi": [
+            100,
+            428,
+            200,
+            42
+        ],
+        "expected": [
+            "生活玩法游戏卡"
+        ]
+    },
+    "Dispatch_Goto_Territory_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_Goto_Territory_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Territory"
+    },
+    "Dispatch_Goto_Territory_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Territory"
+    },
+    "Dispatch_Goto_Bar_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_Goto_Bar_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Bar"
+    },
+    "Dispatch_Goto_Bar_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Bar"
+    },
+    "Dispatch_Goto_Plaza_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_Goto_Plaza_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Plaza"
+    },
+    "Dispatch_Goto_Plaza_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Plaza"
+    },
+    "Dispatch_Goto_Restaurant_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_Goto_Restaurant_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Restaurant"
+    },
+    "Dispatch_Goto_Restaurant_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Restaurant"
+    },
+    "Dispatch_RecheckGoto_Territory_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Territory_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Territory"
+    },
+    "Dispatch_RecheckGoto_Territory_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Territory"
+    },
+    "Dispatch_RecheckGoto_Bar_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Bar_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Bar"
+    },
+    "Dispatch_RecheckGoto_Bar_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Bar"
+    },
+    "Dispatch_RecheckGoto_Plaza_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Plaza_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Plaza"
+    },
+    "Dispatch_RecheckGoto_Plaza_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Plaza"
+    },
+    "Dispatch_RecheckGoto_Restaurant_Normalize": {
+        "desc": "[货架归一化]货架为整页纵向堆叠、无页签条(2026-12-04 实机定因,RESULT 4.1);本节点为 _Shelf NextList 的锚候选:以生活玩法段标题在定态 roi 内命中确认货架已滑至底部定态(f01/f06 两次开启同态量测),定态下各场景卡位与量测一致;未命中不走本节点 on_error——候选识别失败不触发候选自身 on_error(2026-12-04 21:37 部署复验实证),改由同表 [JumpBack] _NormalizeSwipe 兄弟候选下滑、回表重扫(接线修复见 DESIGN §6.6)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Dispatch_Shelf_LifeHeader"
+        ],
+        "timeout": 3000,
+        "next": [
+            "Dispatch_RecheckGoto_Restaurant_Card"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架归一化:Restaurant"
+    },
+    "Dispatch_RecheckGoto_Restaurant_NormalizeSwipe": {
+        "desc": "[货架下滑]_Shelf NextList 的 [JumpBack] 兄弟候选(DirectHit):锚未命中时由列表机制自然轮到,上滑一页使货架下滚,执行后 JumpBack 回 _Shelf 重扫其 NextList(本节点不设 next,回表由 [JumpBack] 承担,包内先例 Global_QuickCart_SwipTo_2P 的 [JumpBack] 引用形态);max_hit 6 封顶,耗尽后本候选被列表扫描跳过、落到同表末位 Dispatch_FailStop 停手(fail-closed,不无限循环)",
+        "recognition": "DirectHit",
+        "action": "Swipe",
+        "begin": [
+            640,
+            540
+        ],
+        "end": [
+            640,
+            220
+        ],
+        "end_hold": 300,
+        "duration": 600,
+        "max_hit": 6,
+        "post_delay": 800,
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.货架下滑归一化:Restaurant"
+    },
+    "Dispatch_Receipt_Base": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "base"
+        },
+        "post_delay": 0,
+        "next": [
+            "Dispatch_Goto_Territory"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_Final": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "final"
+        },
+        "post_delay": 0
+    },
+    "Dispatch_Receipt_Patrol_Territory": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_Patrol_Territory",
+            "reco_node": "Dispatch_CheckBubble_Territory",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_CheckBubble_Territory",
+            "Dispatch_Goto_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_Patrol_Bar": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_Patrol_Bar",
+            "reco_node": "Dispatch_CheckBubble_Bar",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_CheckBubble_Bar",
+            "Dispatch_Goto_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_Patrol_Restaurant": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_Patrol_Restaurant",
+            "reco_node": "Dispatch_CheckBubble_Restaurant",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_CheckBubble_Restaurant",
+            "Dispatch_Goto_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_Patrol_Plaza": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_Patrol_Plaza",
+            "reco_node": "Dispatch_CheckBubble_Plaza",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_CheckBubble_Plaza",
+            "Dispatch_Goto_House"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_Patrol_House": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_Patrol_House",
+            "reco_node": "Dispatch_CheckBubble_House",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 30000,
+        "next": [
+            "Dispatch_CheckBubble_House",
+            "Dispatch_Recheck_Start"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_RecheckPatrol_Territory": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_RecheckPatrol_Territory",
+            "reco_node": "Dispatch_RecheckCheck_Territory",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_RecheckCheck_Territory",
+            "Dispatch_RecheckGoto_Bar"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_RecheckPatrol_Bar": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_RecheckPatrol_Bar",
+            "reco_node": "Dispatch_RecheckCheck_Bar",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_RecheckCheck_Bar",
+            "Dispatch_RecheckGoto_Restaurant"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_RecheckPatrol_Restaurant": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_RecheckPatrol_Restaurant",
+            "reco_node": "Dispatch_RecheckCheck_Restaurant",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_RecheckCheck_Restaurant",
+            "Dispatch_RecheckGoto_Plaza"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_RecheckPatrol_Plaza": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_RecheckPatrol_Plaza",
+            "reco_node": "Dispatch_RecheckCheck_Plaza",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 5000,
+        "next": [
+            "Dispatch_RecheckCheck_Plaza",
+            "Dispatch_RecheckGoto_House"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_Receipt_RecheckPatrol_House": {
+        "desc": "[只读收据]DispatchReceipt:截图存帧+复跑既有识别记数值/best,永不点击、恒 return True,失败记 unconfirmed;串联节点(TowerKeyReceipt 先例形,非 JumpBack),next/timeout/on_error 原样承接前节点,链出口不变",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "DispatchReceipt",
+        "custom_action_param": {
+            "phase": "bubble",
+            "scene": "Dispatch_RecheckPatrol_House",
+            "reco_node": "Dispatch_RecheckCheck_House",
+            "threshold": 0.85
+        },
+        "post_delay": 0,
+        "timeout": 30000,
+        "next": [
+            "Dispatch_RecheckCheck_House",
+            "Dispatch_Verify"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ]
+    },
+    "Dispatch_House_FriendList_Recover": {
+        "desc": "[2026-12-17候选]点小屋落进好友列表时的一次性恢复:OCR标题确认好友列表(maafw实测box[188,25,144,30] score0.999972),经既有Global_ToHomePage返回主界面后重进本轮Enter;max_hit=1,第二次再落错仍走原FailStop,不循环",
+        "recognition": "OCR",
+        "roi": [
+            150,
+            10,
+            220,
+            60
+        ],
+        "expected": [
+            "好友列表"
+        ],
+        "max_hit": 1,
+        "post_delay": 500,
+        "timeout": 30000,
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_Goto_House_Enter",
+            "Dispatch_Goto_House_Enter_Tpl"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.误入好友列表,恢复一次"
+    },
+    "Dispatch_RecheckHouse_FriendList_Recover": {
+        "desc": "[2026-12-17候选]点小屋落进好友列表时的一次性恢复:OCR标题确认好友列表(maafw实测box[188,25,144,30] score0.999972),经既有Global_ToHomePage返回主界面后重进本轮Enter;max_hit=1,第二次再落错仍走原FailStop,不循环",
+        "recognition": "OCR",
+        "roi": [
+            150,
+            10,
+            220,
+            60
+        ],
+        "expected": [
+            "好友列表"
+        ],
+        "max_hit": 1,
+        "post_delay": 500,
+        "timeout": 30000,
+        "next": [
+            "[JumpBack]Global_ToHomePage",
+            "Dispatch_RecheckGoto_House_Enter",
+            "Dispatch_RecheckGoto_House_Enter_Tpl"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.误入好友列表,恢复一次"
+    },
+    "Dispatch_Goto_House_Enter_Tpl": {
+        "desc": "[2026-12-17审计拆腿]模板兜底腿:框实测40x40(房子图标本身),保持live原offset[0,-5,0,0]不缩——OCR缩框的-44宽度项会把模板框缩成负宽-4(独立审计FAIL)。OCR认不出时同表扫描落到本节点",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Weekly_VisitCabin_GoIn>_Tpl"
+        ],
+        "action": "Click",
+        "target_offset": [
+            0,
+            -5,
+            0,
+            0
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_Patrol_House",
+            "Dispatch_House_FriendList_Recover"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.点击我的小屋",
+        "timeout": 30000
+    },
+    "Dispatch_RecheckGoto_House_Enter_Tpl": {
+        "desc": "[2026-12-17审计拆腿]模板兜底腿:框实测40x40(房子图标本身),保持live原offset[0,-5,0,0]不缩——OCR缩框的-44宽度项会把模板框缩成负宽-4(独立审计FAIL)。OCR认不出时同表扫描落到本节点",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Weekly_VisitCabin_GoIn>_Tpl"
+        ],
+        "action": "Click",
+        "target_offset": [
+            0,
+            -5,
+            0,
+            0
+        ],
+        "post_delay": 4000,
+        "next": [
+            "Dispatch_RecheckPatrol_House",
+            "Dispatch_RecheckHouse_FriendList_Recover"
+        ],
+        "on_error": [
+            "Dispatch_FailStop"
+        ],
+        "focus": "Dispatch.点击我的小屋",
+        "timeout": 30000
+    }
+}
