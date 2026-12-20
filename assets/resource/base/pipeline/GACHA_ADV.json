@@ -1,6 +1,266 @@
 {
+    "GachaFree_Enter": {
+        "desc": "[本地补丁] 免费抽收集链入口：无视主页红点进页，两页签各一键收一次再交回原流程。清单 gacha-free-nobadge-collect v1-v6，2026-12-20 补进源码树，见 issue #89",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Sub_HomePage_GA_Bright_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            129,
+            642
+        ],
+        "post_delay": 3500,
+        "next": [
+            "GachaFree_OnCostume"
+        ],
+        "focus": "GA.补丁:无视主页红点直接进页收集免费抽"
+    },
+    "GachaFree_OnCostume": {
+        "recognition": "Or",
+        "any_of": [
+            "GachaADV_PageEnter_1#",
+            "GachaADV_GachaPage2"
+        ],
+        "timeout": 20000,
+        "next": [
+            "GachaFree_QuickCostume"
+        ],
+        "on_error": [
+            "GachaFree_ToGear"
+        ]
+    },
+    "GachaFree_QuickCostume": {
+        "recognition": "OCR",
+        "roi": [
+            183,
+            596,
+            183,
+            76
+        ],
+        "expected": "所有免费抽抽乐",
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "GachaFree_Confirm"
+        ],
+        "focus": "GA.补丁:服装页一键免费抽"
+    },
+    "GachaFree_Confirm": {
+        "recognition": "OCR",
+        "roi": [
+            660,
+            398,
+            105,
+            99
+        ],
+        "expected": "确认",
+        "action": "Click",
+        "post_delay": 3000,
+        "timeout": 10000,
+        "next": [
+            "GachaFree_Briefing",
+            "[JumpBack]Gacha_Quick_Skip",
+            "[JumpBack]Gacha_Quick_5X",
+            "GachaFree_Confirm"
+        ],
+        "on_error": [
+            "GachaFree_ToGear"
+        ]
+    },
+    "GachaFree_Briefing": {
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Gacha_Quick_Briefing>_Tmp",
+            "Rec_<Gacha_Quick_Briefing>_Ocr"
+        ],
+        "timeout": 30000,
+        "next": [
+            "GachaFree_ToGear",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "on_error": [
+            "GachaFree_ToGear"
+        ]
+    },
+    "GachaFree_ToGear": {
+        "recognition": "Or",
+        "any_of": [
+            "GachaADV_PageEnter_1#",
+            "GachaADV_GachaPage2"
+        ],
+        "action": "Click",
+        "target": [
+            138,
+            265
+        ],
+        "post_delay": 2000,
+        "timeout": 20000,
+        "next": [
+            "GachaFree_QuickGear"
+        ],
+        "on_error": [
+            "GachaFree_Finish"
+        ],
+        "focus": "GA.补丁:切换装备页签"
+    },
+    "GachaFree_QuickGear": {
+        "recognition": "OCR",
+        "roi": [
+            183,
+            596,
+            183,
+            76
+        ],
+        "expected": "所有免费抽抽乐",
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "GachaFree_Confirm2"
+        ],
+        "focus": "GA.补丁:装备页一键免费抽"
+    },
+    "GachaFree_Confirm2": {
+        "recognition": "OCR",
+        "roi": [
+            660,
+            398,
+            105,
+            99
+        ],
+        "expected": "确认",
+        "action": "Click",
+        "post_delay": 3000,
+        "timeout": 10000,
+        "next": [
+            "GachaFree_Briefing2",
+            "[JumpBack]Gacha_Quick_Skip",
+            "[JumpBack]Gacha_Quick_5X",
+            "GachaFree_Confirm2"
+        ],
+        "on_error": [
+            "GachaFree_Finish"
+        ]
+    },
+    "GachaFree_Briefing2": {
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Gacha_Quick_Briefing>_Tmp",
+            "Rec_<Gacha_Quick_Briefing>_Ocr"
+        ],
+        "timeout": 30000,
+        "next": [
+            "GachaFree_Finish",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "on_error": [
+            "GachaFree_Finish"
+        ]
+    },
+    "GachaFree_Finish": {
+        "recognition": "Or",
+        "any_of": [
+            "GachaADV_PageEnter_1#",
+            "GachaADV_GachaPage2"
+        ],
+        "action": "Click",
+        "target": [
+            120,
+            35
+        ],
+        "post_delay": 2500,
+        "timeout": 30000,
+        "next": [
+            "GachaADV_HomePage_Enter"
+        ],
+        "on_error": [
+            "GachaFree_Abort"
+        ],
+        "focus": "GA.补丁:免费抽收集链完成,交回原流程"
+    },
+    "GachaFree_Abort": {
+        "next": [
+            "GachaADV_HomePage_Enter",
+            "[JumpBack]Global_ToHomePage"
+        ],
+        "focus": "[color:red][WRN] GA.补丁收集链异常,交回原流程 [/color]"
+    },
+    "GachaFree_Enter2": {
+        "desc": "[本地补丁·孤置] v2 的进页重试，v3 起不再引用（需主页锚点、进页成功后永不命中）。留作历史记录，不要接回去，见清单 v3 与 issue #89",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Sub_HomePage_GA_Bright_Clr"
+        ],
+        "action": "Click",
+        "target": [
+            129,
+            642
+        ],
+        "post_delay": 3500,
+        "next": [
+            "GachaFree_OnCostume2"
+        ],
+        "focus": "GA.补丁:进页重试(第二次点击图标)"
+    },
+    "GachaFree_OnCostume2": {
+        "desc": "[本地补丁·孤置] v2 重试的页内锚点，只被孤置的 Enter2 引用，见 issue #89",
+        "recognition": "Or",
+        "any_of": [
+            "GachaADV_PageEnter_1#",
+            "GachaADV_GachaPage2"
+        ],
+        "timeout": 25000,
+        "next": [
+            "GachaFree_QuickCostume"
+        ],
+        "on_error": [
+            "GachaFree_Abort"
+        ]
+    },
+    "GachaFree_NoQuickCostume": {
+        "desc": "[本地补丁·孤置] v3/v5 的 inverse 缺席判定。inverse 候选会被运行时静默剔出 next（两种形状都有日志铁证），v6 改父节点 timeout 预算加父 on_error。留着是防下一个人把这方案写回来，见清单 v6 与 issue #89",
+        "recognition": "And",
+        "all_of": [
+            "GachaFree_QuickBtnRec"
+        ],
+        "inverse": true,
+        "post_delay": 500,
+        "next": [
+            "GachaFree_ToGear"
+        ],
+        "focus": "GA.补丁:服装页无一键免费抽,跳过"
+    },
+    "GachaFree_NoQuickGear": {
+        "desc": "[本地补丁·孤置] 同 NoQuickCostume，inverse 缺席判定已废弃，见清单 v6 与 issue #89",
+        "recognition": "And",
+        "all_of": [
+            "GachaFree_QuickBtnRec"
+        ],
+        "inverse": true,
+        "post_delay": 500,
+        "next": [
+            "GachaFree_Finish"
+        ],
+        "focus": "GA.补丁:装备页无一键免费抽,跳过"
+    },
+    "GachaFree_QuickBtnRec": {
+        "desc": "[本地补丁·孤置] v5 给 inverse 用的识别节点，只被孤置的 NoQuick 对引用，见 issue #89",
+        "recognition": "OCR",
+        "roi": [
+            183,
+            596,
+            183,
+            76
+        ],
+        "expected": [
+            "所有免费抽抽乐"
+        ]
+    },
     "GachaADV_Start": {
         "next": [
+            "GachaFree_Enter",
             "GachaADV_HomePage_Enter",
             "[JumpBack]Global_ToHomePage"
         ]
