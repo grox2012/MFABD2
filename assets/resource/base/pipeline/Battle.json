@@ -43,12 +43,33 @@
         "timeout": 3000,
         "rate_limit": 2000,
         "next": [
-            "QuickHunt_TouchCollect"
+            "QuickHunt_At_Field"
         ],
         "on_error": [
             "[JumpBack]QuickHunt_Try_Click",
+            "QuickHunt_Field_Panic"
+        ]
+    },
+    "QuickHunt_At_Field": {
+        "desc": "[本地补丁] 野外场景锚门：仅 Pin3（野外）锚命中后才许评估红点，领地帧 miss 不再被当作合法负结果（2026-12-05 假成功定因）。见 patches/manifest.json#quickhunt-field-anchor-20261205",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_SandBox_Pin3_Tpl"
+        ],
+        "timeout": 3000,
+        "rate_limit": 2000,
+        "next": [
+            "QuickHunt_TouchCollect"
+        ],
+        "on_error": [
+            "[JumpBack]QuickHunt_TouchCollect_Retry",
             "QuickHunt_CollectNoDot"
         ]
+    },
+    "QuickHunt_TouchCollect_Retry": {
+        "desc": "[本地补丁] 红点在场景内 miss 后等待重评一次：连续两次 miss 才许终止。见 patches/manifest.json#quickhunt-field-anchor-20261205",
+        "max_hit": 1,
+        "post_delay": 2000
     },
     "QuickHunt_Try_Click": {
         "max_hit": 2,
@@ -88,8 +109,14 @@
         "focus": "CM.狩猎场-红点存在"
     },
     "QuickHunt_CollectNoDot": {
+        "desc": "[本地补丁] 终止文案由 [WRN] 改 [ERR]：本节点只能经场景门后连续两次 miss 到达，属显性失败。见 patches/manifest.json#quickhunt-field-anchor-20261205",
         "action": "StopTask",
-        "focus": "[WRN]狩猎场红点不存在,终止任务"
+        "focus": "[ERR]狩猎场红点不存在,终止任务"
+    },
+    "QuickHunt_Field_Panic": {
+        "desc": "[本地补丁] fail-closed：箱庭/野外场景锚不可达时显性失败，禁止以无红点名义假成功。见 patches/manifest.json#quickhunt-field-anchor-20261205",
+        "action": "StopTask",
+        "focus": "[ERR]野外场景锚未命中,终止任务"
     },
     "QuickHunt_MIniMap_locErr": {
         "desc": "小地图位置调整",

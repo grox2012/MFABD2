@@ -1887,6 +1887,74 @@
       ],
       "verify": "自然塔链两晚复现双收据（钥匙 10/10+3 到 0/10+3），量缺已补。离线结构测试 tools/tower_key_receipt_test.py。",
       "retire_when": "上游原生提供塔钥匙前后计数或等效收据，并实机验证通过。"
+    },
+    {
+      "id": "quickhunt-field-anchor-20261205",
+      "title": "快速狩猎加野外场景锚门：未入野外显性停手，无红点只剩场景内连续两次 miss",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-05",
+      "issue": "https://github.com/grox2012/MFABD2/issues/87",
+      "intent": "旧链 QuickHunt_At_Sandbox 命中 Pin3/Run 任意一个就直接评估红点，场景锚超时则经 Try_Click 落到 QuickHunt_CollectNoDot 以 [WRN] 收场——「没进野外」和「在野外但无红点」共用出口，2026-12-05 任务停在领地画面照样报成功、米饭没动。补丁新增只认 Pin3 的 QuickHunt_At_Field 场景门（命中才评估红点，场景内 miss 经 max_hit=1 的 QuickHunt_TouchCollect_Retry 等两秒重评一次）、显性停手的 QuickHunt_Field_Panic，并把 At_Sandbox 的 next 改为先过场景门、on_error 末位换成 Field_Panic；CollectNoDot 文案升为 [ERR]。本条 2026-12-20 补登记：节点此前只在部署版，源码树和补丁清单都没有。",
+      "files": [
+        "Battle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Battle.json",
+          "contains": "\"QuickHunt_At_Field\": {"
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_At_Sandbox",
+          "contains": "\"QuickHunt_Field_Panic\""
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_At_Field",
+          "contains": "\"[JumpBack]QuickHunt_TouchCollect_Retry\""
+        },
+        {
+          "file": "Battle.json",
+          "node": "QuickHunt_CollectNoDot",
+          "contains": "[ERR]狩猎场红点不存在"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Battle.json",
+          "type": "node_replace",
+          "node": "QuickHunt_At_Sandbox",
+          "count": 1,
+          "anchor": "        \"next\": [\n            \"QuickHunt_TouchCollect\"\n        ],\n        \"on_error\": [\n            \"[JumpBack]QuickHunt_Try_Click\",\n            \"QuickHunt_CollectNoDot\"\n        ]",
+          "replacement": "        \"next\": [\n            \"QuickHunt_At_Field\"\n        ],\n        \"on_error\": [\n            \"[JumpBack]QuickHunt_Try_Click\",\n            \"QuickHunt_Field_Panic\"\n        ]"
+        },
+        {
+          "file": "Battle.json",
+          "type": "node_replace",
+          "node": "QuickHunt_CollectNoDot",
+          "count": 1,
+          "anchor": "\"focus\": \"[WRN]狩猎场红点不存在,终止任务\"",
+          "replacement": "\"focus\": \"[ERR]狩猎场红点不存在,终止任务\""
+        },
+        {
+          "file": "Battle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"QuickHunt_Try_Click\": {",
+          "replacement": "    \"QuickHunt_At_Field\": {\n        \"desc\": \"[本地补丁] 野外场景锚门：仅 Pin3（野外）锚命中后才许评估红点，领地帧 miss 不再被当作合法负结果（2026-12-05 假成功定因）。见 patches/manifest.json#quickhunt-field-anchor-20261205\",\n        \"recognition\": \"Or\",\n        \"any_of\": [\n            \"Rec_SandBox_Pin3_Tpl\"\n        ],\n        \"timeout\": 3000,\n        \"rate_limit\": 2000,\n        \"next\": [\n            \"QuickHunt_TouchCollect\"\n        ],\n        \"on_error\": [\n            \"[JumpBack]QuickHunt_TouchCollect_Retry\",\n            \"QuickHunt_CollectNoDot\"\n        ]\n    },\n    \"QuickHunt_TouchCollect_Retry\": {\n        \"desc\": \"[本地补丁] 红点在场景内 miss 后等待重评一次：连续两次 miss 才许终止。见 patches/manifest.json#quickhunt-field-anchor-20261205\",\n        \"max_hit\": 1,\n        \"post_delay\": 2000\n    },\n    \"QuickHunt_Try_Click\": {"
+        },
+        {
+          "file": "Battle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"QuickHunt_MIniMap_locErr\": {",
+          "replacement": "    \"QuickHunt_Field_Panic\": {\n        \"desc\": \"[本地补丁] fail-closed：箱庭/野外场景锚不可达时显性失败，禁止以无红点名义假成功。见 patches/manifest.json#quickhunt-field-anchor-20261205\",\n        \"action\": \"StopTask\",\n        \"focus\": \"[ERR]野外场景锚未命中,终止任务\"\n    },\n    \"QuickHunt_MIniMap_locErr\": {"
+        }
+      ],
+      "verify": "实机：2026-12-06 正向链验完（场景锚命中、红点点收、四个扫荡目标全完成，米饭和火把消耗逐项对账，假绿签名零出现）；2026-12-05 施工时离线测试全过含六项变异自检。源码重放后 tools/quickhunt_field_anchor_test.py 实跑，断言场景门、重评一次、显性停手、无红点只剩场景门一个入口，含五项变异检查。未单独复现「领地帧落 Field_Panic」的失败路径实机画面。",
+      "deploy_notes": "节点 2026-12-05 起就在部署版运行，本次只是补进源码树并补登记清单，不改变部署行为。Battle.json 节点 93→96。锚点避开 desc 行，源码与发布包通用。",
+      "retire_when": "上游给快速狩猎等效的场景前提门与显性失败出口（未入野外不得以无红点收场），并实机验证通过。"
     }
   ]
 }
