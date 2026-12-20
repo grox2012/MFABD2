@@ -1955,6 +1955,38 @@
       "verify": "实机：2026-12-06 正向链验完（场景锚命中、红点点收、四个扫荡目标全完成，米饭和火把消耗逐项对账，假绿签名零出现）；2026-12-05 施工时离线测试全过含六项变异自检。源码重放后 tools/quickhunt_field_anchor_test.py 实跑，断言场景门、重评一次、显性停手、无红点只剩场景门一个入口，含五项变异检查。未单独复现「领地帧落 Field_Panic」的失败路径实机画面。",
       "deploy_notes": "节点 2026-12-05 起就在部署版运行，本次只是补进源码树并补登记清单，不改变部署行为。Battle.json 节点 93→96。锚点避开 desc 行，源码与发布包通用。",
       "retire_when": "上游给快速狩猎等效的场景前提门与显性失败出口（未入野外不得以无红点收场），并实机验证通过。"
+    },
+    {
+      "id": "global-quickcart-menureset-timeout",
+      "title": "快速卡带复位加 120 秒 timeout（存量同步）",
+      "kind": "shared-fix",
+      "status": "active-local",
+      "introduced": "2026-12-20",
+      "issue": "https://github.com/grox2012/MFABD2/issues/93",
+      "intent": "存量同步，原始事故记录未追到：部署版 Global_QuickCart_MenuReset 至少从 2026-12-02 的复位链诊断起就带着 timeout 120000，源码和清单都没有，出处与 120 秒的定法无记录。结构上该节点 next 含自身，识别不到卡带按钮时自循环，没有 timeout 就没有有界出口，方向是对的。本条只把已在跑的数值登记下来，不追认根因。",
+      "files": [
+        "Global.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "Global.json",
+          "node": "Global_QuickCart_MenuReset",
+          "contains": "\"timeout\": 120000"
+        }
+      ],
+      "edits": [
+        {
+          "file": "Global.json",
+          "type": "node_replace",
+          "node": "Global_QuickCart_MenuReset",
+          "count": 1,
+          "anchor": "        \"post_delay\": 1000,\n        \"next\": [\n            \"Global_QuickCart_MenuReset_Ocr\",\n            \"Global_QuickCart_MenuReset\"\n        ],",
+          "replacement": "        \"post_delay\": 1000,\n        \"timeout\": 120000,\n        \"next\": [\n            \"Global_QuickCart_MenuReset_Ocr\",\n            \"Global_QuickCart_MenuReset\"\n        ],"
+        }
+      ],
+      "verify": "结构测试 tools/global_menureset_timeout_test.py 钉住 timeout 与节点其余形状。timeout 路径本身未单独实机复现，不声称验过；等自然日常真走到卡带按钮识别不到那一轮再补记录。",
+      "deploy_notes": "部署版早已带着这个数值运行，本次只补源码与清单，不改变行为。锚点避开 desc 行。",
+      "retire_when": "上游给卡带复位等效的有界出口，或本机实机证据表明 120 秒不合适并改定新值。"
     }
   ]
 }

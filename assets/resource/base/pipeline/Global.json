@@ -72,6 +72,7 @@
         "order_by": "Score",
         "action": "Click",
         "post_delay": 1000,
+        "timeout": 120000,
         "next": [
             "Global_QuickCart_MenuReset_Ocr",
             "Global_QuickCart_MenuReset"
