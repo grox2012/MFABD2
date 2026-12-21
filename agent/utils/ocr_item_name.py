@@ -35,8 +35,12 @@ def item_aliases():
     # Recognize those before deciding they are not on the purchase list.
     shops = json.loads((data / "arbitrage_shop_catalog.json").read_text(encoding="utf-8"))
     allowed.update(name for shop in shops["cartridges"].values() for name in shop["items"])
+    # Recognition only: these shelf names are not new trading targets.
+    allowed.update({"黄色史莱姆", "蓝色史莱姆", "红色史莱姆",
+                    "普通招募契约书", "高级招募契约书", "顶级招募契约书"})
     aliases = {clean(item[key]): item["cn"] for item in items if item.get("cn") in allowed
                for key in ("cn", "tw") if item.get(key)}
+    aliases.update({clean(name): name for name in allowed})
     aliases.update({clean(k): v for k, v in json.loads(
         (data / "bd2_name_norm_tw2cn.json").read_text(encoding="utf-8")).items() if v in allowed})
     return aliases

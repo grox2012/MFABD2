@@ -1955,6 +1955,81 @@
       "verify": "实机：2026-12-06 正向链验完（场景锚命中、红点点收、四个扫荡目标全完成，米饭和火把消耗逐项对账，假绿签名零出现）；2026-12-05 施工时离线测试全过含六项变异自检。源码重放后 tools/quickhunt_field_anchor_test.py 实跑，断言场景门、重评一次、显性停手、无红点只剩场景门一个入口，含五项变异检查。未单独复现「领地帧落 Field_Panic」的失败路径实机画面。",
       "deploy_notes": "节点 2026-12-05 起就在部署版运行，本次只是补进源码树并补登记清单，不改变部署行为。Battle.json 节点 93→96。锚点避开 desc 行，源码与发布包通用。",
       "retire_when": "上游给快速狩猎等效的场景前提门与显性失败出口（未入野外不得以无红点收场），并实机验证通过。"
+    },
+    {
+      "id": "global-backtopve-bounded-swipes-20261211",
+      "title": "Bound cover-search swipes without changing recognition",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/57",
+      "intent": "Stop repeated swipes when covers cannot match; preserve Tp3 and routes.",
+      "files": [
+        "Global.json"
+      ],
+      "edits": [
+        {
+          "file": "Global.json",
+          "type": "node_replace",
+          "node": "Global_BackToPve_PVEBookSwipe_Lift",
+          "count": 1,
+          "anchor": "        \"post_delay\": 1500",
+          "replacement": "        \"post_delay\": 1500,\n        \"max_hit\": 12"
+        },
+        {
+          "file": "Global.json",
+          "type": "node_replace",
+          "node": "Global_BackToPve_PVEBookSwipe",
+          "count": 1,
+          "anchor": "        \"post_delay\": 1500",
+          "replacement": "        \"post_delay\": 1500,\n        \"max_hit\": 10"
+        }
+      ],
+      "applied_markers": [
+        {
+          "file": "Global.json",
+          "node": "Global_BackToPve_PVEBookSwipe_Lift",
+          "contains": "\"max_hit\": 12"
+        },
+        {
+          "file": "Global.json",
+          "node": "Global_BackToPve_PVEBookSwipe",
+          "contains": "\"max_hit\": 10"
+        }
+      ],
+      "verify": "Offline tools/map_arbitrage_bounds_test.py; normal map entry observed previously, bounded exhaustion remains untested. Keep PR open.",
+      "retire_when": "Upstream provides equivalent bounded cover search and exhaustion is verified."
+    },
+    {
+      "id": "arbitrage-cartridge-ranges-20261211",
+      "title": "Synchronize cartridge rescue ranges",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/57",
+      "intent": "Accept story 20 and character 19. Python defaults and recognition-only aliases are maintained in source, not applied by the JSON-only pipeline applier.",
+      "files": [
+        "Arbitrage.json"
+      ],
+      "edits": [
+        {
+          "file": "Arbitrage.json",
+          "type": "node_replace",
+          "node": "Arbitrage_Sell_Cart_RescueNum",
+          "count": 1,
+          "anchor": "            \"number_ranges\": {\n                \"story\": [\n                    1,\n                    19\n                ],\n                \"character\": [\n                    1,\n                    7\n                ],\n                \"event\": [\n                    1,\n                    7\n                ],\n                \"manager\": []\n            },\n",
+          "replacement": "            \"number_ranges\": {\n                \"story\": [\n                    1,\n                    20\n                ],\n                \"character\": [\n                    1,\n                    19\n                ],\n                \"event\": [\n                    1,\n                    7\n                ],\n                \"manager\": []\n            },\n"
+        }
+      ],
+      "applied_markers": [
+        {
+          "file": "Arbitrage.json",
+          "node": "Arbitrage_Sell_Cart_RescueNum",
+          "contains": "            \"number_ranges\": {\n                \"story\": [\n                    1,\n                    20\n                ],\n                \"character\": [\n                    1,\n                    19\n                ],\n                \"event\": [\n                    1,\n                    7\n                ],\n                \"manager\": []\n            },\n"
+        }
+      ],
+      "verify": "Run tools/map_arbitrage_bounds_test.py and tools/verify_arbitrage_cartridge.py. Character 13-17 counter navigation remains untested; keep PR open.",
+      "retire_when": "Upstream attach and defaults support current shelf bounds and recognition aliases, with navigation verified."
     }
   ]
 }
