@@ -19,7 +19,9 @@ sys.path.insert(0, str(ROOT / "agent"))
 Library.version()
 from maa.agent.agent_server import AgentServer
 with patch.object(AgentServer, "custom_action", return_value=lambda cls: cls), \
-     patch.object(AgentServer, "custom_recognition", return_value=lambda cls: cls):
+     patch.object(AgentServer, "custom_recognition", return_value=lambda cls: cls), \
+     patch.object(AgentServer, "_set_api_properties"), \
+     patch.object(AgentServer, "context_sink", return_value=lambda cls: cls):
     from action import arbitrage_flow as flow
 from utils.arbitrage_recipe_catalog import RecipeEntry
 from utils.persistent_store import PersistentStore
