@@ -1955,6 +1955,227 @@
       "verify": "实机：2026-12-06 正向链验完（场景锚命中、红点点收、四个扫荡目标全完成，米饭和火把消耗逐项对账，假绿签名零出现）；2026-12-05 施工时离线测试全过含六项变异自检。源码重放后 tools/quickhunt_field_anchor_test.py 实跑，断言场景门、重评一次、显性停手、无红点只剩场景门一个入口，含五项变异检查。未单独复现「领地帧落 Field_Panic」的失败路径实机画面。",
       "deploy_notes": "节点 2026-12-05 起就在部署版运行，本次只是补进源码树并补登记清单，不改变部署行为。Battle.json 节点 93→96。锚点避开 desc 行，源码与发布包通用。",
       "retire_when": "上游给快速狩猎等效的场景前提门与显性失败出口（未入野外不得以无红点收场），并实机验证通过。"
+    },
+    {
+      "id": "eventbattle-frontier-v3-20261211",
+      "title": "Frontier ordered routing without inverse",
+      "kind": "shared-fix",
+      "status": "active",
+      "introduced": "2026-12-11",
+      "issue": "https://github.com/grox2012/MFABD2/issues/50",
+      "intent": "And subreferences ignore CheckTag inverse; use ordered non-inverse routing and fail closed before MAX.",
+      "files": [
+        "EventBattle.json"
+      ],
+      "applied_markers": [
+        {
+          "file": "EventBattle.json",
+          "node": "Event_Battle_BattleStatus_Enable",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 1000,\n        \"next\": [\n            \"SeasonEvent_FastBattle_SubMenu\",\n            \"Event_NoHaveAP\"\n        ]"
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_FastNormalBattle",
+          "contains": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            143,\n            519,\n            1087,\n            190\n        ],\n        \"expected\": [\n            \"快速战斗\"\n        ],\n        \"anchor\": \"Ocr_clr\",\n        \"timeout\": 4000,\n        \"next\": [\n            \"Event_QB_Confirm_OnNormal\",\n            \"Event_QB_Confirm_OnChallenge\",\n            \"Event_QB_Enabled_OnNormal\",\n            \"Event_QB_Enabled_OnChallenge\",\n            \"Event_Battle_BattleStatus_Unable\"\n        ],\n        \"focus\": \"EM.活动.快速战斗\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Blocked_ChallengeUnconfirmed",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_ChallengeNotConfirmed\"\n        ],\n        \"next\": [\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战未确认且重定向预算耗尽,fail-closed\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Blocked_NormalUnconfirmed",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_NormalNotConfirmed\"\n        ],\n        \"next\": [\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通未确认且重定向预算耗尽,fail-closed\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Confirm_OnChallenge",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Sub_Event_QB_ChallengeNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_ChallengeClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战已清(确认)\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Confirm_OnNormal",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnNormal\",\n            \"Sub_Event_QB_NormalNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_NormalClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通已清(确认)\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Divert_ToChallenge",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_ChallengeNotConfirmed\",\n            \"Sub_Event_QB_DivertAvailable\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_DivertCount\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_QB_TabTo_Challenge\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通已清,挑战前沿未确认,切往挑战复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Divert_ToNormal",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_NormalNotConfirmed\",\n            \"Sub_Event_QB_DivertAvailable\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_DivertCount\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_QB_TabTo_Nomarl\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战已清,普通前沿未确认,切往普通复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Enabled_OnChallenge",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_Enabled_OnNormal",
+          "contains": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnNormal\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToChallenge\",\n            \"Event_QB_Blocked_ChallengeUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通快速战斗可用,顺序路由\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_TabTo_Challenge",
+          "contains": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"普通\",\n            \"修炼\",\n            \"血染的结界\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Challenge\"\n        },\n        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往挑战复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Event_QB_TabTo_Nomarl",
+          "contains": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"挑战\",\n            \"血界中死战\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Normal\"\n        },\n        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往普通复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Sub_Event_QB_OnChallenge",
+          "contains": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"挑战\",\n            \"血界中死战\"\n        ]"
+        },
+        {
+          "file": "EventBattle.json",
+          "node": "Sub_Event_QB_OnNormal",
+          "contains": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"普通\",\n            \"修炼\",\n            \"血染的结界\"\n        ]"
+        }
+      ],
+      "edits": [
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_Battle_BattleStatus_Enable",
+          "count": 1,
+          "anchor": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Anc_Ocr_Enable_Clr\",\n            \"Sub_Event_QB_NormalConfirmed\",\n            \"Sub_Event_QB_ChallengeConfirmed\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 1000,\n        \"next\": [\n            \"SeasonEvent_FastBattle_SubMenu\",\n            \"Event_NoHaveAP\"\n        ]",
+          "replacement": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Click\",\n        \"post_delay\": 1000,\n        \"next\": [\n            \"SeasonEvent_FastBattle_SubMenu\",\n            \"Event_NoHaveAP\"\n        ]"
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_FastNormalBattle",
+          "count": 1,
+          "anchor": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            143,\n            519,\n            1087,\n            190\n        ],\n        \"expected\": [\n            \"快速战斗\"\n        ],\n        \"anchor\": \"Ocr_clr\",\n        \"timeout\": 4000,\n        \"next\": [\n            \"Event_QB_Confirm_OnNormal\",\n            \"Event_QB_Confirm_OnChallenge\",\n            \"Event_QB_FrontierGate_OnNormal\",\n            \"Event_QB_FrontierGate_OnChallenge\",\n            \"Event_Battle_BattleStatus_Enable\",\n            \"Event_Battle_BattleStatus_Unable\"\n        ],\n        \"focus\": \"EM.活动.快速战斗\"",
+          "replacement": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            143,\n            519,\n            1087,\n            190\n        ],\n        \"expected\": [\n            \"快速战斗\"\n        ],\n        \"anchor\": \"Ocr_clr\",\n        \"timeout\": 4000,\n        \"next\": [\n            \"Event_QB_Confirm_OnNormal\",\n            \"Event_QB_Confirm_OnChallenge\",\n            \"Event_QB_Enabled_OnNormal\",\n            \"Event_QB_Enabled_OnChallenge\",\n            \"Event_Battle_BattleStatus_Unable\"\n        ],\n        \"focus\": \"EM.活动.快速战斗\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_QB_Confirm_OnChallenge",
+          "count": 1,
+          "anchor": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_TabTo_Nomarl\",\n            \"Sub_Event_QB_ChallengeNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_ChallengeClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战已清(确认)\"",
+          "replacement": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Sub_Event_QB_ChallengeNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_ChallengeClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战已清(确认)\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_QB_Confirm_OnNormal",
+          "count": 1,
+          "anchor": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"SeasonEvent_TabTo_Challenge\",\n            \"Sub_Event_QB_NormalNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_NormalClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通已清(确认)\"",
+          "replacement": "        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnNormal\",\n            \"Sub_Event_QB_NormalNotConfirmed\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_NormalClear\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_FastNormalBattle\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通已清(确认)\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_QB_TabTo_Challenge",
+          "count": 1,
+          "anchor": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"普通\",\n            \"修炼\",\n            \"血染的结界\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Challenge\"\n        },\n        \"next\": [\n            \"Event_Battle_IsMenu\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往挑战复判\"",
+          "replacement": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"普通\",\n            \"修炼\",\n            \"血染的结界\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Challenge\"\n        },\n        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往挑战复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_replace",
+          "node": "Event_QB_TabTo_Nomarl",
+          "count": 1,
+          "anchor": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"挑战\",\n            \"血界中死战\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Normal\"\n        },\n        \"next\": [\n            \"Event_Battle_IsMenu\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往普通复判\"",
+          "replacement": "        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"挑战\",\n            \"血界中死战\"\n        ],\n        \"anchor\": {\n            \"Auto_Battle\": \"SeasonEvent_EnterlBattle_Normal\"\n        },\n        \"next\": [\n            \"SeasonEvent_Battle_Start\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:前往普通复判\""
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_remove",
+          "node": "Event_QB_FrontierGate_OnChallenge",
+          "expected": {
+            "recognition": "And",
+            "all_of": [
+              "SeasonEvent_TabTo_Nomarl",
+              "Sub_Event_QB_ChallengeConfirmed",
+              "Sub_Event_QB_NormalNotConfirmed",
+              "Anc_Ocr_Enable_Clr",
+              "Sub_Event_QB_DivertAvailable"
+            ],
+            "action": "Custom",
+            "custom_action": "UpdateTag",
+            "custom_action_param": {
+              "tag": "Event_QB_DivertCount",
+              "value": 1
+            },
+            "next": [
+              "Event_QB_TabTo_Nomarl"
+            ],
+            "focus": "EM.活动.前沿门控:挑战已清,普通前沿未确认,切往普通复判"
+          }
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_remove",
+          "node": "Event_QB_FrontierGate_OnNormal",
+          "expected": {
+            "recognition": "And",
+            "all_of": [
+              "SeasonEvent_TabTo_Challenge",
+              "Sub_Event_QB_NormalConfirmed",
+              "Sub_Event_QB_ChallengeNotConfirmed",
+              "Anc_Ocr_Enable_Clr",
+              "Sub_Event_QB_DivertAvailable"
+            ],
+            "action": "Custom",
+            "custom_action": "UpdateTag",
+            "custom_action_param": {
+              "tag": "Event_QB_DivertCount",
+              "value": 1
+            },
+            "next": [
+              "Event_QB_TabTo_Challenge"
+            ],
+            "focus": "EM.活动.前沿门控:普通已清,挑战前沿未确认,切往挑战复判"
+          }
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_remove",
+          "node": "Sub_Event_QB_ChallengeConfirmed",
+          "expected": {
+            "recognition": "Custom",
+            "custom_recognition": "CheckTag",
+            "custom_recognition_param": {
+              "tag": "Event_QB_ChallengeClear",
+              "max": 1
+            },
+            "inverse": true
+          }
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "node_remove",
+          "node": "Sub_Event_QB_NormalConfirmed",
+          "expected": {
+            "recognition": "Custom",
+            "custom_recognition": "CheckTag",
+            "custom_recognition_param": {
+              "tag": "Event_QB_NormalClear",
+              "max": 1
+            },
+            "inverse": true
+          }
+        },
+        {
+          "file": "EventBattle.json",
+          "type": "replace",
+          "count": 1,
+          "anchor": "    \"Event_Battle_BattleStatus_Unable_Except\": {",
+          "replacement": "    \"Event_QB_Blocked_ChallengeUnconfirmed\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。 重定向预算耗尽时退出战斗模块，绝不回落 MAX 或自动战斗。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_ChallengeNotConfirmed\"\n        ],\n        \"next\": [\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战未确认且重定向预算耗尽,fail-closed\"\n    },\n    \"Event_QB_Blocked_NormalUnconfirmed\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。 重定向预算耗尽时退出战斗模块，绝不回落 MAX 或自动战斗。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_NormalNotConfirmed\"\n        ],\n        \"next\": [\n            \"SeasonEvent_Main_Return\",\n            \"[JumpBack]Global_BackPageHub_Once\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通未确认且重定向预算耗尽,fail-closed\"\n    },\n    \"Event_QB_Divert_ToChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_ChallengeNotConfirmed\",\n            \"Sub_Event_QB_DivertAvailable\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_DivertCount\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_QB_TabTo_Challenge\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通已清,挑战前沿未确认,切往挑战复判\"\n    },\n    \"Event_QB_Divert_ToNormal\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_NormalNotConfirmed\",\n            \"Sub_Event_QB_DivertAvailable\"\n        ],\n        \"action\": \"Custom\",\n        \"custom_action\": \"UpdateTag\",\n        \"custom_action_param\": {\n            \"tag\": \"Event_QB_DivertCount\",\n            \"value\": 1\n        },\n        \"next\": [\n            \"Event_QB_TabTo_Nomarl\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战已清,普通前沿未确认,切往普通复判\"\n    },\n    \"Event_QB_Enabled_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnChallenge\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToNormal\",\n            \"Event_QB_Blocked_NormalUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:挑战快速战斗可用,顺序路由\"\n    },\n    \"Event_QB_Enabled_OnNormal\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。\",\n        \"recognition\": \"And\",\n        \"all_of\": [\n            \"Sub_Event_QB_OnNormal\",\n            \"Anc_Ocr_Enable_Clr\"\n        ],\n        \"next\": [\n            \"Event_QB_Divert_ToChallenge\",\n            \"Event_QB_Blocked_ChallengeUnconfirmed\",\n            \"Event_Battle_BattleStatus_Enable\"\n        ],\n        \"focus\": \"EM.活动.前沿门控:普通快速战斗可用,顺序路由\"\n    },\n    \"Sub_Event_QB_OnChallenge\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。 本节点只识别当前难度，不设置锚点。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"挑战\",\n            \"血界中死战\"\n        ]\n    },\n    \"Sub_Event_QB_OnNormal\": {\n        \"desc\": \"[本地补丁] 前沿门控 v3（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，v2 的 Confirmed 子节点在标记置位后恒假；改用非 inverse 的 NotConfirmed/DivertAvailable 加 next 顺序路由，另一难度未确认时先切页、预算耗尽 fail-closed，Enable/MAX 最后才可达。 本节点只识别当前难度，不设置锚点。\",\n        \"recognition\": \"OCR\",\n        \"roi\": [\n            175,\n            8,\n            296,\n            75\n        ],\n        \"expected\": [\n            \"普通\",\n            \"修炼\",\n            \"血染的结界\"\n        ]\n    },\n    \"Event_Battle_BattleStatus_Unable_Except\": {"
+        }
+      ],
+      "verify": "PENDING real-run acceptance. Fresh uncleared frontier, at least 3 tickets, no manual pre-clear; same run >=2 consecutive advances, Settlement_Victory, Egress_Next DONE, per-battle ticket changes and clean exit.",
+      "retire_when": "Equivalent upstream fix passes the same offline regressions and real-run acceptance gate."
     }
   ]
 }
