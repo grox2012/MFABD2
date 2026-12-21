@@ -339,14 +339,14 @@ class DiscountPurchaseTests(unittest.TestCase):
 class FavoriteAlignmentTests(unittest.TestCase):
     def setUp(self):
         self.controller = favorites.ShopBuyFavController()
-        self.controller.cfg = {"bind_dx_min": 5, "bind_dx_max": 40, "bind_dy_max": 15}
+        self.controller.cfg = {"name_max_len": 7, "bind_dx_min": 5, "bind_dx_max": 40, "bind_dy_max": 15}
         self.controller._scan_issues = []
 
     def bind(self, names):
         stars = [{"box": [100, y, 20, 20], "cx": 110, "cy": y + 10,
                   "right_x": 120, "color": "gray"} for y in (100, 200)]
-        labels = [{"name": name, "box": [130, y, 60, 20], "left_x": 130, "cy": y + 10}
-                  for name, y in names]
+        matches = [NS(text=name, score=.99, box=[130, y, 60, 20]) for name, y in names]
+        labels = self.controller._read_names(NS(filtered_results=matches), set())
         return self.controller._bind_star_to_name(stars, labels)
 
     def test_same_name_at_two_positions_adjusts_both_stars(self):
@@ -463,7 +463,7 @@ class ShopAnchorLifetimeTests(unittest.TestCase):
 
 
 class SaleBoundaryTests(unittest.TestCase):
-    def search(self, scope, found=False):
+    def search(self, scope, found=False, *, uncertain=False):
         from unittest.mock import Mock
         end_node = PIPE[scope]["anchor"]["Arbitrage_Sell_ListEnd"]
         batch = NS(request={"item_name": "test"}, absent=Mock(), fail=Mock())
@@ -473,6 +473,9 @@ class SaleBoundaryTests(unittest.TestCase):
             calls.append(node)
             hit = (node == "Agt_SellList_Ready" or node == sale._LIST and found
                    or node == "Arbitrage_Sell_Item_ListTraverse_End_Recipes")
+            if node == sale._LIST:
+                detail = {"unconfirmed_names": ["未确认"] if uncertain else [], "name_read_failed": False}
+                return NS(hit=hit, raw_detail={"detail": [detail]})
             return NS(hit=hit)
 
         context = NS(get_anchor=lambda name: end_node, run_recognition=recognize,
@@ -488,6 +491,13 @@ class SaleBoundaryTests(unittest.TestCase):
             self.assertFalse(result)
             batch.absent.assert_called_once()
             batch.fail.assert_not_called()
+
+    def test_unconfirmed_name_at_recipe_boundary_cannot_mark_zero(self):
+        result, batch, calls = self.search("Arbitrage_SellItem", uncertain=True)
+        self.assertFalse(result)
+        self.assertIn("Arbitrage_Sell_Item_ListTraverse_End_Recipes", calls)
+        batch.absent.assert_not_called()
+        batch.fail.assert_called_once()
 
     def test_material_stage_does_not_mark_zero_at_ingredients(self):
         result, batch, calls = self.search("Arbitrage_SellMaterials")

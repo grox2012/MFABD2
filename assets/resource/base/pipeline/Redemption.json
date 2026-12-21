@@ -114,8 +114,8 @@
             651,
             171
         ],
-        "duration": 5000,
-        "post_delay": 3000,
+        "duration": 9000,
+        "post_delay": 4000,
         "next": [
             "Redemption_Evil_Redemption_Start"
         ],
@@ -129,10 +129,10 @@
     "Redemption_Evil_Redemption_In": {
         "recognition": "OCR",
         "roi": [
-            524,
-            391,
-            190,
-            78
+            500,
+            360,
+            260,
+            140
         ],
         "expected": [
             "^(?=.*[救赎])(?=.*[之塔]).{3,5}$"
@@ -206,8 +206,7 @@
         ],
         "green_mask": true,
         "next": [
-            "Redemption_Evil_Redemption_QuickBattUnable",
-            "Redemption_Evil_Redemption_QuickBatt"
+            "Redemption_TowerKey_Pre"
         ]
     },
     "Redemption_Evil_Redemption_Lv1": {
@@ -220,8 +219,7 @@
         ],
         "expected": "1$",
         "next": [
-            "Redemption_Evil_Redemption_QuickBattUnable",
-            "Redemption_Evil_Redemption_QuickBatt"
+            "Redemption_TowerKey_Pre"
         ]
     },
     "Redemption_Evil_Redemption_SelLv-1": {
@@ -493,6 +491,43 @@
         ],
         "action": "Click",
         "post_delay": 3000,
+        "next": [
+            "Redemption_TowerKey_Post"
+        ]
+    },
+    "Redemption_TowerKey_Ocr": {
+        "desc": "[Py引用·被动数据节点,不入任何流程] 救赎之塔顶栏免费钥匙 current/cap 与可选 +N;只读收据,不授权战斗/购买,不碰 +N。",
+        "recognition": "OCR",
+        "roi": [
+            1095,
+            24,
+            155,
+            40
+        ]
+    },
+    "Redemption_TowerKey_Pre": {
+        "desc": "只读钥匙收据(战前);恒继续原快速战斗护栏,读不到记 unconfirmed 不拦链。",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "TowerKeyReceipt",
+        "custom_action_param": {
+            "phase": "pre"
+        },
+        "post_delay": 0,
+        "next": [
+            "Redemption_Evil_Redemption_QuickBattUnable",
+            "Redemption_Evil_Redemption_QuickBatt"
+        ]
+    },
+    "Redemption_TowerKey_Post": {
+        "desc": "只读钥匙收据(结算后);恒继续原完成标记,读不到记 unconfirmed 不拦链。",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "TowerKeyReceipt",
+        "custom_action_param": {
+            "phase": "post"
+        },
+        "post_delay": 0,
         "next": [
             "Redemption_Daily_End"
         ]

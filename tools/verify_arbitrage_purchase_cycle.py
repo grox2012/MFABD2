@@ -137,7 +137,7 @@ class PurchaseCycleTests(unittest.TestCase):
         return True
 
     def fresh_cycle(self):
-        self.data[KEY] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self.data.setdefault("cycles", {})[KEY] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     def run_native(self, every_run=False, dirty_marker=False, allow_unverified=True, extra=None):
         owner = self
@@ -255,7 +255,8 @@ class PurchaseCycleTests(unittest.TestCase):
         self.run_native()
         self.assertEqual(self.events, ["scan", "mark", "buy"])
         self.assertEqual(self.scanned, [set(TABLE)])
-        self.assertIn(KEY, self.data)
+        self.assertIn(KEY, self.data["cycles"])
+        self.assertNotIn(KEY, self.data)
 
     def test_same_week_unchanged_skips_scan_and_resets_marker(self):
         self.fresh_cycle()
@@ -264,7 +265,7 @@ class PurchaseCycleTests(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def test_expired_cycle_rescans_all_cards(self):
-        self.data[KEY] = "2000-01-01 00:00:00"
+        self.data.setdefault("cycles", {})[KEY] = "2000-01-01 00:00:00"
         self.run_native()
         self.assertEqual(self.events, ["scan", "mark", "buy"])
         self.assertEqual(self.scanned, [set(TABLE)])
@@ -278,11 +279,11 @@ class PurchaseCycleTests(unittest.TestCase):
     def test_changed_list_scans_only_that_card_without_weekly_mark(self):
         self.fresh_cycle()
         self.data["arbitrage"]["purchase_alignments"][FIRST] = {"items": ["旧商品"]}
-        stamp = self.data[KEY]
+        stamp = self.data["cycles"][KEY]
         self.run_native()
         self.assertEqual(self.events, ["scan", "buy"])
         self.assertEqual(self.scanned, [{FIRST}])
-        self.assertEqual(self.data[KEY], stamp)
+        self.assertEqual(self.data["cycles"][KEY], stamp)
 
     def test_exhausted_card_and_three_unchanged_swipes_still_mark_once(self):
         self.exhausted = True
@@ -304,6 +305,7 @@ class PurchaseCycleTests(unittest.TestCase):
             self.run_native()
         self.assertEqual(self.events, ["buy"])
         self.assertNotIn(KEY, self.data)
+        self.assertNotIn(KEY, self.data.get("cycles", {}))
         self.assertEqual(self.continued, 1)
         run = next(iter(lists._RUNS.values()))
         self.assertEqual(run["table"], TABLE)
@@ -314,6 +316,7 @@ class PurchaseCycleTests(unittest.TestCase):
             self.run_native(allow_unverified=False)
         self.assertEqual(self.events, [])
         self.assertNotIn(KEY, self.data)
+        self.assertNotIn(KEY, self.data.get("cycles", {}))
         self.assertEqual(self.continued, 1)
 
     def test_exhausted_exit_strict_still_marks_and_continues(self):
@@ -349,6 +352,7 @@ class PurchaseCycleTests(unittest.TestCase):
         self.run_native()
         self.assertEqual(self.events, ["scan", "buy"])
         self.assertNotIn(KEY, self.data)
+        self.assertNotIn(KEY, self.data.get("cycles", {}))
         self.assertEqual(self.continued, 1)
 
     def test_account_change_after_scan_does_not_mark_other_account(self):
@@ -356,6 +360,7 @@ class PurchaseCycleTests(unittest.TestCase):
         self.run_native()
         self.assertEqual(self.events, ["scan", "buy"])
         self.assertNotIn(KEY, self.data)
+        self.assertNotIn(KEY, self.data.get("cycles", {}))
         self.assertFalse(lists._RUNS)
         self.assertEqual(self.continued, 1)
 
@@ -373,6 +378,7 @@ class PurchaseCycleTests(unittest.TestCase):
         self.run_native(allow_unverified=False)
         self.assertEqual(self.events, ["scan", "mark", "buy"])
         self.assertNotIn(KEY, self.data)
+        self.assertNotIn(KEY, self.data.get("cycles", {}))
         self.assertEqual(self.continued, 1)
 
     def test_completion_record_failure_still_cleans_up(self):
