@@ -1461,17 +1461,16 @@
         "focus": "可以谈心-开始"
     },
     "Sub_Intimacy_Pass2": {
-        "desc": "[本地补丁] 谈心第二遍信号：Intimacy_Pass2 已置位（名册已完整走完一遍且剩余>0）时成立，放行放开等级围栏的谈心入口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "desc": "[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 See patches/manifest.json#daily-intimacy-pass2-20261211",
         "recognition": "Custom",
         "custom_recognition": "CheckTag",
         "custom_recognition_param": {
-            "tag": "Intimacy_Pass2",
-            "max": 1
-        },
-        "inverse": true
+            "tag": "Intimacy_Pass2_Open",
+            "max": 0
+        }
     },
     "Daily_Intimacy_Up_Any": {
-        "desc": "[本地补丁] 谈心第二遍入口：放开亲密度等级围栏，仅以『该对象仍有可谈次数』(Sub_Intimacy_Number) 判定可谈，确保剩余次数能谈到归零；第一遍仍走带围栏的 Daily_Intimacy_Up。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "desc": "[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 [本地补丁] 谈心第二遍入口：放开亲密度等级围栏，仅以『该对象仍有可谈次数』(Sub_Intimacy_Number) 判定可谈，确保剩余次数能谈到归零；第一遍仍走带围栏的 Daily_Intimacy_Up。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 See patches/manifest.json#daily-intimacy-pass2-20261211",
         "recognition": "And",
         "all_of": [
             "Sub_Intimacy_Number",
@@ -1492,7 +1491,7 @@
         "focus": "可以谈心-开始（第二遍放开围栏）"
     },
     "Daily_Intimacy_Pass2Gate": {
-        "desc": "[本地补丁] 谈心第二遍闸门：名册走完一遍（翻页滑不动/无下一位）且未归零时进入第二遍——置位 Intimacy_Pass2 并复位走位；第二遍再走完仍未归零时本闸识别失败、经 on_error 走 fail-closed 未完成出口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "desc": "[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 [本地补丁] 谈心第二遍闸门：名册走完一遍（翻页滑不动/无下一位）且未归零时进入第二遍——置位 Intimacy_Pass2 并复位走位；第二遍再走完仍未归零时本闸识别失败、经 on_error 走 fail-closed 未完成出口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208 See patches/manifest.json#daily-intimacy-pass2-20261211",
         "recognition": "Custom",
         "custom_recognition": "CheckTag",
         "custom_recognition_param": {
@@ -1506,10 +1505,22 @@
             "value": 1
         },
         "next": [
-            "Daily_Intimacy_Pass2Reset"
+            "Daily_Intimacy_Pass2Open"
         ],
         "on_error": [
             "Daily_Intimacy_AllCapped_Unfinished"
+        ]
+    },
+    "Daily_Intimacy_Pass2Open": {
+        "desc": "[本地补丁] 谈心 Pass2 inverse 修复（2026-12-10 生产日志定因）：And 子引用会忽略 CheckTag 的 inverse，旧 Sub_Intimacy_Pass2 在 Intimacy_Pass2 (0/1) 时仍成立、第二遍入口第一遍就开放；改用非 inverse 负值信号 Intimacy_Pass2_Open（第一遍 0<0 假，闸门置 -1 后 -1<0 真），Intimacy_Pass2 计数与 fail-closed 语义不变。 本节点只置负值信号，随即走原复位链。",
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Pass2_Open",
+            "value": -1
+        },
+        "next": [
+            "Daily_Intimacy_Pass2Reset"
         ]
     },
     "Daily_Intimacy_Pass2Reset": {

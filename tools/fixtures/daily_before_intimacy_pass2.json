@@ -1,0 +1,1925 @@
+{
+    "Daily_HomePage": {
+        "timeout": 2000,
+        "next": [
+            "[JumpBack]Daily_HomePage_Hub",
+            "[JumpBack]Daily_Union_Hub",
+            "[JumpBack]Daily_VisitCabin_Hub",
+            "[JumpBack]Daily_Busin_Hub",
+            "[JumpBack]Daily_Intimacy_HUB",
+            "[JumpBack]Daily_Square_Switch",
+            "Global_Hub_End"
+        ]
+    },
+    "Daily_HomePage_Hub": {
+        "max_hit": 1,
+        "next": [
+            "Global_ToHomePage_Enter",
+            "[JumpBack]Global_ToHomePage"
+        ]
+    },
+    "Daily_Union_Hub": {
+        "desc": "公会签到jb1入口。enabled是interface的抓手,判据在Daily_Union_Switch。timeout必写——next只剩这一项,闸不命中时不写就会空转到默认20秒才退栈",
+        "enabled": true,
+        "max_hit": 1,
+        "timeout": 1,
+        "next": [
+            "Daily_Union_Switch"
+        ]
+    },
+    "Daily_Union_Switch": {
+        "desc": "公会签到存档闸:本游戏日已签到则不命中,上级next就此耗尽,退栈换下一个子模块",
+        "recognition": "Custom",
+        "custom_recognition": "CheckCoolDown",
+        "custom_recognition_param": {
+            "card_name": "Daily_Union",
+            "cycle_type": "g_daily"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Daily_Union_Hub_Post",
+            "[JumpBack]Global_ToHomePage"
+        ]
+    },
+    "Daily_Union_Hub_Post": {
+        "desc": "识别左下抽抽乐",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Sub_HomePage_GA_Bright_Clr"
+        ],
+        "timeout": 5000,
+        "rate_limit": 2000,
+        "next": [
+            "Daily_EnterUnion"
+        ],
+        "focus": "GOM.公会签到组件"
+    },
+    "Daily_EnterUnion": {
+        "desc": "主菜单,公会存在红点标记",
+        "recognition": "Custom",
+        "custom_recognition": "RedDotDetector",
+        "custom_recognition_param": {"preset": "Agt_RedDot_Preset"},
+        "roi": [
+            298,
+            88,
+            29,
+            28
+        ],
+        "action": "Click",
+        "target_offset": [
+            -5,
+            5,
+            0,
+            0
+        ],
+        "post_delay": 5000,
+        "next": [
+            "[JumpBack]Daily_Union_Intnet_Err",
+            "Daily_UnionGUI",
+            "Daily_EnterUnion"
+        ],
+        "focus": "GOM.公会签到-红点标存在"
+    },
+    "Daily_UnionGUI": {
+        "desc": "工会签到",
+        "recognition": "OCR",
+        "roi": [
+            180,
+            13,
+            135,
+            61
+        ],
+        "expected": [
+            "公会"
+        ],
+        "post_delay": 5000,
+        "next": [
+            "[JumpBack]Daily_UnionReward",
+            "[JumpBack]Daily_Union_Intnet_Err",
+            "Daily_UnionBack"
+        ]
+    },
+    "Daily_Union_Intnet_Err": {
+        "desc": "公会页面连接错误",
+        "recognition": "OCR",
+        "roi": [
+            548,
+            277,
+            201,
+            195
+        ],
+        "expected": [
+            "确认"
+        ],
+        "action": "Click",
+        "post_delay": 1000
+    },
+    "Daily_UnionReward": {
+        "desc": "公会奖励领取重构",
+        "max_hit": 5,
+        "recognition": "OCR",
+        "roi": [
+            523,
+            490,
+            233,
+            69
+        ],
+        "expected": [
+            "奖励已发放至邮箱"
+        ],
+        "action": "Click",
+        "target": [
+            1,
+            1
+        ],
+        "post_delay": 3000,
+        "focus": "公会奖励领取成功"
+    },
+    "Daily_UnionBack": {
+        "desc": "工会返回主页",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    180,
+                    6,
+                    151,
+                    65
+                ],
+                "expected": [
+                    "公会"
+                ]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "target": [
+            120,
+            35
+        ],
+        "post_delay": 3000,
+        "timeout": 5000,
+        "next": [
+            "Daily_Union_End"
+        ]
+    },
+    "Daily_Union_End": {
+        "desc": "公会签到的正常出口,打完标再走公共复位",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Daily_Union",
+            "cycle_type": "g_daily"
+        },
+        "post_delay": 0,
+        "next": [
+            "Global_ToHomePage_Enter",
+            "Global_ToHomePage"
+        ],
+        "focus": "GOM.公会签到完成,已记录"
+    },
+    "Daily_Busin_Hub": {
+        "desc": "餐馆日结jb1入口。enabled是interface的抓手,判据在Daily_Busin_Switch。timeout必写——next只剩这一项,闸不命中时不写就会空转到默认20秒才退栈",
+        "enabled": true,
+        "max_hit": 1,
+        "timeout": 1,
+        "next": [
+            "Daily_Busin_Switch"
+        ]
+    },
+    "Daily_Busin_Switch": {
+        "desc": "餐馆日结存档闸:本游戏日已结算则不命中,上级next就此耗尽,退栈换下一个子模块",
+        "recognition": "Custom",
+        "custom_recognition": "CheckCoolDown",
+        "custom_recognition_param": {
+            "card_name": "Daily_Busin",
+            "cycle_type": "g_daily"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Daily_Busin_Hub_Post",
+            "[JumpBack]Global_ToHomePage"
+        ]
+    },
+    "Daily_Busin_Hub_Post": {
+        "desc": "左下抽抽乐高亮存在",
+        "recognition": "And",
+        "all_of": [
+            "Rec_HomePage_GA_Ocr",
+            "Sub_HomePage_GA_Bright_Clr"
+        ],
+        "next": [
+            "Daily_Busin_Claim",
+            "Daily_Busin_Claim_Tpl"
+        ],
+        "focus": "GOM.餐馆日结组件"
+    },
+    "Daily_Busin_Claim": {
+        "desc": "识别点击餐馆",
+        "max_hit": 10,
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Daily_Busin_Claim>_Ocr"
+        ],
+        "action": "Click",
+        "target_offset": [
+            0,
+            -20,
+            0,
+            0
+        ],
+        "post_delay": 500,
+        "next": [
+            "Daily_Busin_SubMenu",
+            "Daily_Busin_Claim",
+            "Daily_Busin_Claim_Tpl"
+        ],
+        "focus": "GOM.餐馆结算(COR)-主界面"
+    },
+    "Daily_Busin_Claim_Tpl": {
+        "desc": "识别点击餐馆",
+        "max_hit": 10,
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Daily_Busin_Claim>_Tpl"
+        ],
+        "action": "Click",
+        "post_delay": 500,
+        "next": [
+            "Daily_Busin_SubMenu",
+            "Daily_Busin_Claim",
+            "Daily_Busin_Claim_Tpl"
+        ],
+        "focus": "GOM.餐馆结算(Tpl)-主界面"
+    },
+    "Rec_<Daily_Busin_Claim>_Ocr": {
+        "recognition": "OCR",
+        "roi": [
+            85,
+            228,
+            91,
+            29
+        ],
+        "expected": [
+            "每日结算"
+        ]
+    },
+    "Rec_<Daily_Busin_Claim>_Tpl": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            87,
+            174,
+            98,
+            81
+        ],
+        "template": [
+            "MainBotmBusinGE.png"
+        ],
+        "green_mask": true
+    },
+    "Daily_Busin_SubMenu": {
+        "recognition": "OCR",
+        "roi": [
+            80,
+            15,
+            400,
+            60
+        ],
+        "expected": [
+            "每日结算"
+        ],
+        "timeout": 30000,
+        "next": [
+            "Daily_Busin_ClaimAll",
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_SettleDone",
+            "[JumpBack]Daily_Busin_SubMenu"
+        ],
+        "on_error": [
+            "Daily_Busin_Hub_Post",
+            "Global_Null_Exception"
+        ],
+        "focus": "DM.每日结算整页(2026-12-05 整修:旧弹窗形态作废)",
+        "max_hit": 30,
+        "desc": "[每日结算]整页锚+轮询:max_hit 30 自循环等结算动画(进行中钮变停止)走完,timeout 30000(2026-12-07 二段:8000 时首遍页面未稳即 Failed 的实证修复),候选序=ClaimAll>RewardDismiss>SettleDone>自JumpBack;SettleDone 仅首评,完成须经 AnimGuard+SettleConfirm 复评链"
+    },
+    "Daily_GetBusin_SubMenu_Claim": {
+        "desc": "点击'一键获得'一键领取(结合色核)。#322 sunyink:原expected误写'获得/结算/回收'三子按钮,实应识别'一键获得'单按钮(现靠'获得'左侧优先+颜色AND兜底才未出bug);改识别词'键获得'(det易丢'一')。roi底边416致按钮(y≈600)出框恒miss,下延至500",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    640,
+                    156,
+                    251,
+                    500
+                ],
+                "expected": [
+                    "键获得"
+                ]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "post_delay": 2000
+    },
+    "Daily_GetBusinRewardBack": {
+        "desc": "点击领取全部返回",
+        "recognition": "Or",
+        "any_of": ["Rec_Reward_Ocr"],
+        "action": "Click",
+        "target": [
+            1,
+            1
+        ],
+        "post_delay": 500
+    },
+    "Daily_Busin_Enter": {
+        "desc": "餐馆结算页，进入餐馆",
+        "recognition": "OCR",
+        "roi": [
+            699,
+            137,
+            190,
+            139
+        ],
+        "expected": [
+            "立刻前往"
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "Daily_Busin_Entered",
+            "Daily_Busin_Enter",
+            "[JumpBack]Global_WaitingForLoading"
+        ]
+    },
+    "Daily_Busin_Entered": {
+        "desc": "已进入餐馆,再执行各种识别就不会出错了.",
+        "recognition": "OCR",
+        "roi": [
+            87,
+            20,
+            146,
+            50
+        ],
+        "expected": [
+            "^(?=.*[格鲁菲])(?=.*[餐厅]).{3,6}$"
+        ],
+        "next": [
+            "[JumpBack]Global_WaitingForLoading",
+            "[JumpBack]Daily_Busin_GiftGet",
+            "[JumpBack]Daily_Busin_StageUp",
+            "[JumpBack]Daily_Busin_LevelUp",
+            "Daily_Busin_Enter",
+            "Daily_Busin_DecorCoin_Hub",
+            "Daily_Busin_NoGift",
+            "Daily_Busin_Nothing_Binary"
+        ],
+        "focus": "GBM.餐馆进入确认"
+    },
+    "Daily_Busin_GiftGet": {
+        "desc": "点击常客位置，获取水晶。",
+        "recognition": "TemplateMatch",
+        "roi": [
+            71,
+            176,
+            276,
+            116
+        ],
+        "template": [
+            "ChangkeGe.png"
+        ],
+        "green_mask": true,
+        "action": "Click",
+        "target_offset": [
+            -20,
+            35,
+            0,
+            0
+        ],
+        "post_delay": 3000,
+        "focus": "GBM.圣石发现"
+    },
+    "Daily_Busin_Nothing_Binary": {
+        "recognition": "Custom",
+        "custom_recognition": "HSVShapeMatching",
+        "custom_recognition_param": {
+            "target_node": "Daily_Busin_DecorCoin_Exists",
+            "lower_hsv": [
+                15,
+                42,
+                102
+            ],
+            "upper_hsv": [
+                26,
+                101,
+                248
+            ]
+        },
+        "next": [
+            "Daily_Busin_End"
+        ]
+    },
+    "Daily_Busin_DecorCoin_Exists": {
+        "desc": "【假孤立，不要删除】",
+        "recognition": "OCR",
+        "roi": [
+            769,
+            57,
+            138,
+            30
+        ],
+        "expected": [
+            "每日",
+            "20",
+            "/20"
+        ]
+    },
+    "Daily_Busin_DecorCoin_Hub": {
+        "enabled": true,
+        "max_hit": 1,
+        "timeout": 90000,
+        "next": [
+            "Daily_Busin_DecorCoin_IsFull_Binary",
+            "Daily_Busin_DecorCoin_PickUp"
+        ],
+        "on_error": [
+            "Daily_Busin_Quick_BackPVEPage_Str",
+            "Global_BackToPve_2#",
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "装饰币拾取模块"
+    },
+    "Daily_Busin_DecorCoin_IsFull_Binary": {
+        "recognition": "Custom",
+        "custom_recognition": "HSVShapeMatching",
+        "custom_recognition_param": {
+            "target_node": "Daily_Busin_DecorCoin_IsFull",
+            "hsv_ranges": [
+                {
+                    "lower": [
+                        15,
+                        42,
+                        102
+                    ],
+                    "upper": [
+                        26,
+                        101,
+                        248
+                    ]
+                }
+            ],
+            "edge_assist": true,
+            "edge_threshold": 15
+        },
+        "next": [
+            "[JumpBack]Daily_Busin_GiftGet",
+            "Daily_Busin_End"
+        ],
+        "focus": "装饰币已拾取满"
+    },
+    "Daily_Busin_DecorCoin_IsFull": {
+        "desc": "【假孤立，不要删除】",
+        "recognition": "OCR",
+        "roi": [
+            769,
+            57,
+            138,
+            30
+        ],
+        "expected": [
+            "(\\d+)\\s*[/:：|\\-~]\\s*\\1(?!\\d)"
+        ]
+    },
+    "Daily_Busin_DecorCoin_PickUp": {
+        "recognition": "Or",
+        "any_of": [
+            "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_01",
+            "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_02",
+            "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_03"
+        ],
+        "action": "Click",
+        "timeout": 25000,
+        "next": [
+            "Daily_Busin_DecorCoin_IsFull_Binary",
+            "Daily_Busin_DecorCoin_PickUp"
+        ],
+        "on_error": [
+            "Daily_Busin_DecorCoin_LocReset"
+        ],
+        "focus": "拾取装饰币"
+    },
+    "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_01": {
+        "desc": "装饰币探查区域01-中央",
+        "recognition": "TemplateMatch",
+        "roi": [
+            353,
+            84,
+            925,
+            479
+        ],
+        "template": "UI_BusinCoin.png",
+        "green_mask": true
+    },
+    "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_02": {
+        "desc": "装饰币探查区域02-下方",
+        "recognition": "TemplateMatch",
+        "roi": [
+            273,
+            347,
+            683,
+            362
+        ],
+        "template": "UI_BusinCoin.png",
+        "green_mask": true
+    },
+    "Rec_<Daily_Busin_DecorCoin_PickUp>_Tpl_03": {
+        "desc": "装饰币探查区域03-左侧",
+        "recognition": "TemplateMatch",
+        "roi": [
+            27,
+            360,
+            347,
+            230
+        ],
+        "template": "UI_BusinCoin.png",
+        "green_mask": true
+    },
+    "Daily_Busin_DecorCoin_LocReset": {
+        "desc": "餐厅视图复位系列流程",
+        "recognition": "OCR",
+        "roi": [
+            91,
+            139,
+            94,
+            35
+        ],
+        "expected": "常客笔记",
+        "only_rec": true,
+        "action": "Click",
+        "target_offset": [
+            0,
+            -5,
+            0,
+            0
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Daily_Busin_DecorCoin_LocReset_SubUI",
+            "Daily_Busin_DecorCoin_LocReset"
+        ],
+        "focus": "餐厅视角复位"
+    },
+    "Daily_Busin_DecorCoin_LocReset_SubUI": {
+        "desc": "子界面确认已经入",
+        "recognition": "OCR",
+        "roi": [
+            215,
+            16,
+            122,
+            51
+        ],
+        "expected": "常客笔记",
+        "only_rec": true,
+        "next": [
+            "[JumpBack]Daily_Busin_DiaDetour",
+            "Daily_Busin_DecorCoin_LocReset_Enter",
+            "[JumpBack]Global_BackPageHub_Once"
+        ]
+    },
+    "Daily_Busin_DiaDetour": {
+        "desc": "(常客钻石)钻石领取旁路",
+        "max_hit": 5,
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    1012,
+                    636,
+                    163,
+                    49
+                ],
+                "expected": ["全部获得"]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "next": [
+            "Daily_Busin_DiaDetour_Reward",
+            "Daily_Busin_DiaDetour"
+        ]
+    },
+    "Daily_Busin_DiaDetour_Reward": {
+        "recognition": "And",
+        "all_of": ["Daily_GetBusinRewardBack"],
+        "action": "Click",
+        "target": [
+            1,
+            1
+        ]
+    },
+    "Daily_Busin_DecorCoin_LocReset_Enter": {
+        "recognition": "And",
+        "all_of": ["Daily_Busin_Entered"],
+        "next": [
+            "Daily_Busin_DecorCoin_Move_1",
+            "Daily_Busin_DecorCoin_Move_2",
+            "Daily_Busin_DecorCoin_Move_3"
+        ]
+    },
+    "Daily_Busin_DecorCoin_Move_1": {
+        "max_hit": 1,
+        "action": "Swipe",
+        "begin": [
+            958,
+            213
+        ],
+        "end": [
+            421,
+            497
+        ],
+        "end_hold": 500,
+        "duration": 1000,
+        "timeout": 30000,
+        "next": [
+            "Daily_Busin_DecorCoin_IsFull_Binary",
+            "Daily_Busin_DecorCoin_PickUp"
+        ],
+        "on_error": [
+            "Daily_Busin_Quick_BackPVEPage_Str",
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "移动画面,预设位置1"
+    },
+    "Daily_Busin_DecorCoin_Move_2": {
+        "max_hit": 2,
+        "action": "Swipe",
+        "begin": [
+            587,
+            242
+        ],
+        "end": [
+            1017,
+            527
+        ],
+        "end_hold": 500,
+        "duration": 1000,
+        "timeout": 30000,
+        "next": [
+            "Daily_Busin_DecorCoin_IsFull_Binary",
+            "Daily_Busin_DecorCoin_PickUp"
+        ],
+        "on_error": [
+            "Daily_Busin_Quick_BackPVEPage_Str",
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "移动画面,预设位置2"
+    },
+    "Daily_Busin_DecorCoin_Move_3": {
+        "max_hit": 2,
+        "action": "Swipe",
+        "begin": [
+            1134,
+            265
+        ],
+        "end": [
+            390,
+            190
+        ],
+        "end_hold": 500,
+        "duration": 1000,
+        "timeout": 30000,
+        "next": [
+            "Daily_Busin_DecorCoin_IsFull_Binary",
+            "Daily_Busin_DecorCoin_PickUp"
+        ],
+        "on_error": [
+            "Daily_Busin_Quick_BackPVEPage_Str",
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "移动画面,预设位置3"
+    },
+    "Daily_Busin_NoGift": {
+        "recognition": "OCR",
+        "roi": [
+            71,
+            176,
+            276,
+            116
+        ],
+        "expected": [
+            "常客"
+        ],
+        "next": [
+            "Daily_Busin_End"
+        ],
+        "focus": "GBM.无圣石情况"
+    },
+    "Daily_Busin_End": {
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Daily_Busin",
+            "cycle_type": "g_daily"
+        },
+        "post_delay": 0,
+        "next": [
+            "Global_BackToQC1"
+        ],
+        "focus": "GBM.餐馆日结完成,已记录"
+    },
+    "Daily_Busin_ClaimAll": {
+        "desc": "[每日结算]一键进行:And[OCR 一键进行, Sub_Ocr_Enable_Clr 亮色启用检];灰置时识别失败转 SettleDone",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "expected": [
+                    "一键进行"
+                ]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "post_delay": 500,
+        "next": [
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_SubMenu"
+        ],
+        "focus": "GBM.一键进行结算"
+    },
+    "Daily_Busin_RewardDismiss": {
+        "desc": "[每日结算]REWARD 横幅点消:点横幅下方暗区 (200,633)(UI-MAP 2026-12-03 量测,点横幅本体无效)",
+        "recognition": "Or",
+        "any_of": [
+            "Rec_Reward_Ocr"
+        ],
+        "action": "Click",
+        "target": [
+            200,
+            633
+        ],
+        "post_delay": 500,
+        "focus": "GBM.奖励横幅点消"
+    },
+    "Daily_Busin_SettleDone": {
+        "desc": "[每日结算]完成首评:一键进行钮区灰像素计数>=4000(启用态实测448/已结态约12600,2026-12-05 标定);单命中不算完成——动画停止态灰计数亦越阈(12-06 点后+3.3s 抢先命中实证),须续经 RewardDismiss 尝试与 AnimGuard/SettleConfirm 复评链",
+        "recognition": "ColorMatch",
+        "roi": [
+            873,
+            655,
+            320,
+            40
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            60
+        ],
+        "upper": [
+            180,
+            80,
+            150
+        ],
+        "count": 4000,
+        "next": [
+            "[JumpBack]Daily_Busin_RewardDismiss",
+            "Daily_Busin_AnimGuard",
+            "Daily_Busin_SettleConfirm"
+        ],
+        "focus": "GBM.结算首评(钮灰置,待复评)",
+        "post_delay": 1000
+    },
+    "Daily_Busin_AnimGuard": {
+        "desc": "[每日结算]动画守卫:SettleDone 首评后,钮仍处动画/启用态(OCR 读到「停止」或亮色计数>=1000,启用色调色板同 Sub_Ocr_Enable_Clr;实测启用 11132/已结 0)则回 SubMenu 继续轮询,不许走完成;两腿均未命中才落 SettleConfirm",
+        "recognition": "Or",
+        "any_of": [
+            {
+                "sub_name": "StopText",
+                "recognition": "OCR",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "expected": [
+                    "停止"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1000
+            }
+        ],
+        "next": [
+            "Daily_Busin_SubMenu"
+        ],
+        "focus": "GBM.结算动画进行中(守卫回轮询)"
+    },
+    "Daily_Busin_SettleConfirm": {
+        "recognition": "ColorMatch",
+        "roi": [
+            873,
+            655,
+            320,
+            40
+        ],
+        "method": 40,
+        "lower": [
+            0,
+            0,
+            60
+        ],
+        "upper": [
+            180,
+            80,
+            150
+        ],
+        "count": 4000,
+        "desc": "[每日结算]完成复评:SettleDone 首评+RewardDismiss 尝试+AnimGuard 未命中之后,新鲜帧复评灰计数>=4000 仍成立才走 End;横幅留置时钮区被覆盖灰计数=0,本节点与首评均不命中,横幅必先经 RewardDismiss 点消",
+        "next": [
+            "Daily_Busin_End"
+        ],
+        "focus": "GBM.结算已完成(复评灰置)"
+    },
+    "Daily_Busin_StageUp": {
+        "desc": "存在亮色按钮,餐厅星星阶段升级",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    1155,
+                    937,
+                    158,
+                    81
+                ],
+                "expected": "^(?=.*[下])(?=.*[一])(?=.*[阶段]).{2,5}$"
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "post_delay": 5000
+    },
+    "Daily_Busin_LevelUp": {
+        "desc": "存在亮色按钮,餐厅等级阶段升级",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    1155,
+                    937,
+                    158,
+                    81
+                ],
+                "expected": "升级"
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "Click",
+        "post_delay": 5000,
+        "next": [
+            "Daily_Busin_LevelUp_Ck",
+            "Daily_Busin_LevelUp"
+        ]
+    },
+    "Daily_Busin_LevelUp_Ck": {
+        "recognition": "OCR",
+        "roi": [
+            834,
+            761,
+            252,
+            221
+        ],
+        "expected": "^(?=.*[点击])(?=.*[画面])(?=.*[关闭]).{3,8}$",
+        "action": "Click",
+        "post_delay": 500
+    },
+    "Daily_Busin_Quick_BackPVEPage_Str": {
+        "desc": "目前roi位置为餐馆",
+        "recognition": "TemplateMatch",
+        "roi": [
+            74,
+            81,
+            285,
+            197
+        ],
+        "template": [
+            "BusinQuickIcoGE.png"
+        ],
+        "green_mask": true,
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Global_BackToQC1_Menu",
+            "Daily_Busin_Quick_BackPVEPage_Str"
+        ],
+        "focus": "GO.快速卡带离开餐馆"
+    },
+    "Daily_Square_Switch": {
+        "desc": "广场每日祈求的子模块入口,兼存档闸:本游戏日已祈求则不命中,上级next就此耗尽,退栈换下一个子模块。enabled是interface的抓手。闸摆在Daily_Square_Hub之前是有意的——Fishing_Move_Hub也借那个hub走到广场,闸若放在hub之后会连钓鱼一起挡住",
+        "enabled": true,
+        "max_hit": 1,
+        "recognition": "Custom",
+        "custom_recognition": "CheckCoolDown",
+        "custom_recognition_param": {
+            "card_name": "Daily_Square",
+            "cycle_type": "g_daily"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Daily_Square_Hub"
+        ]
+    },
+    "Daily_Square_Hub": {
+        "desc": "走到广场的公共子程序。日常祈求(经Daily_Square_Switch进来)与钓鱼(Fishing_Move_Hub直接进来)共用这条路,所以这里既不挂存档闸也不挂enabled抓手,两者都在Daily_Square_Switch上",
+        "max_hit": 1,
+        "anchor": {"QCPack": "Daily_Square_ToSquare"},
+        "next": [
+            "Daily_FantasiaSquare",
+            "[JumpBack]Global_BackToQC_Lifeplay_Anc",
+            "[JumpBack]Global_ToSandBox",
+            "[JumpBack]Global_WaitingForLoading"
+        ]
+    },
+    "Daily_Square_ToSquare": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            18,
+            560,
+            1227,
+            107
+        ],
+        "template": [
+            "Qcard_Square.png"
+        ],
+        "green_mask": true,
+        "action": "Click",
+        "target_offset": [
+            10,
+            35,
+            0,
+            0
+        ],
+        "anchor": {"QCPack": ""},
+        "post_delay": 2000,
+        "timeout": 3000,
+        "next": [
+            "Daily_Square_ToSquare",
+            "[JumpBack]Global_WaitingForLoading"
+        ]
+    },
+    "Daily_FantasiaSquare": {
+        "desc": "输入聊天内容（最多50字）",
+        "recognition": "TemplateMatch",
+        "roi": [
+            656,
+            622,
+            77,
+            66
+        ],
+        "template": [
+            "Mirror_FantasiaSquare_Ico.png"
+        ],
+        "timeout": 5000,
+        "next": [
+            "Daily_Pray",
+            "Daily_DailyIco_1",
+            "Daily_DailyIco_2"
+        ],
+        "on_error": [
+            "Global_BackToQC1",
+            "Global_Null_Exception",
+            "Global_Null_Panic"
+        ],
+        "focus": "ROM.梦幻广场"
+    },
+    "Daily_DailyIco_1": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            968,
+            76,
+            56,
+            256
+        ],
+        "template": [
+            "Square_DailyIco.png"
+        ],
+        "action": "Click",
+        "target_offset": [
+            3,
+            0,
+            0,
+            0
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Daily_Pray",
+            "[JumpBack]Daily_OnFoot_LoopFoot",
+            "Daily_DailyIco_1",
+            "Daily_DailyIco_2"
+        ]
+    },
+    "Daily_DailyIco_2": {
+        "recognition": "OCR",
+        "roi": [
+            968,
+            76,
+            203,
+            256
+        ],
+        "expected": "^(?=.*[移动至])(?=.*[艾力克史])(?=.*[温女]).{5,12}$",
+        "action": "Click",
+        "target_offset": [
+            3,
+            0,
+            0,
+            0
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Daily_Pray",
+            "[JumpBack]Daily_OnFoot_LoopFoot",
+            "Daily_DailyIco_1",
+            "Daily_DailyIco_2"
+        ]
+    },
+    "Daily_OnFoot_LoopFoot": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            1168,
+            106,
+            69,
+            247
+        ],
+        "template": [
+            "Square_misstion_Nvi.png"
+        ],
+        "action": "DoNothing",
+        "post_delay": 5000,
+        "timeout": 2000,
+        "focus": "ROM.导航中..."
+    },
+    "Daily_Pray": {
+        "recognition": "OCR",
+        "roi": [
+            545,
+            75,
+            201,
+            91
+        ],
+        "expected": [
+            "向女神像许愿"
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Daily_Pray",
+            "Daily_Square_End"
+        ]
+    },
+    "Daily_Square_End": {
+        "desc": "广场祈求的正常出口:Daily_Pray自循环到许愿按钮消失才会落到这里,即至少许过一次愿,打完标再走公共复位",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Daily_Square",
+            "cycle_type": "g_daily"
+        },
+        "post_delay": 0,
+        "next": [
+            "Global_BackToQC1"
+        ],
+        "focus": "广场每日祈求完成,已记录"
+    },
+    "Daily_VisitCabin_Hub": {
+        "desc": "小屋访问jb1入口。enabled是interface的抓手;判据在既有的Daily_VisitCabin_Hub_Post,不另加",
+        "enabled": true,
+        "max_hit": 1,
+        "timeout": 1,
+        "next": [
+            "Daily_VisitCabin_Hub_Post"
+        ]
+    },
+    "Daily_VisitCabin_Hub_Post": {
+        "recognition": "Custom",
+        "custom_recognition": "CheckCoolDown",
+        "custom_recognition_param": {
+            "card_name": "Daily_Cabin",
+            "cycle_type": "g_daily"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PatchPipeline",
+                "custom_action_param": {
+                    "target": "Weekly_VisitCabin_TabChg",
+                    "patch": {
+                        "next": [
+                            "[Anchor]Daily_Cabin"
+                        ]
+                    }
+                }
+            }
+        },
+        "next": [
+            "Daily_VisitCabin_Anchor"
+        ],
+        "focus": "DVC.P.每日锚点调用周流程,并patch出口"
+    },
+    "Daily_VisitCabin_Anchor": {
+        "anchor": [
+            "Daily_Cabin"
+        ],
+        "next": [
+            "Daily_VisitCabin_Hub_Goto",
+            "Daily_VisitCabin_End"
+        ]
+    },
+    "Daily_VisitCabin_Hub_Goto": {
+        "max_hit": 1,
+        "timeout": 1000,
+        "next": [
+            "Weekly_VisitCabin_HomePage",
+            "[JumpBack]Global_ToHomePage"
+        ]
+    },
+    "Daily_VisitCabin_End": {
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Daily_Cabin",
+            "cycle_type": "g_daily"
+        },
+        "next": [
+            "Global_ToHomePage"
+        ]
+    },
+    "Daily_Intimacy_HUB": {
+        "desc": "亲密度谈心jb1入口。enabled是interface的抓手,判据在Daily_Intimacy_Switch。timeout必写——next只剩这一项,闸不命中时不写就会空转到默认20秒才退栈",
+        "enabled": true,
+        "max_hit": 1,
+        "timeout": 1,
+        "next": [
+            "Daily_Intimacy_Switch"
+        ]
+    },
+    "Daily_Intimacy_Switch": {
+        "desc": "亲密度谈心存档闸:本游戏日已谈完则不命中,上级next就此耗尽,退栈换下一个子模块",
+        "recognition": "Custom",
+        "custom_recognition": "CheckCoolDown",
+        "custom_recognition_param": {
+            "card_name": "Daily_Intimacy",
+            "cycle_type": "g_daily"
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "Daily_Intimacy_Ready",
+            "[JumpBack]Global_ToHomePage"
+        ],
+        "focus": "亲密度谈心开始"
+    },
+    "Daily_Intimacy_Ready": {
+        "desc": "在主菜单,准备",
+        "recognition": "Or",
+        "any_of": ["Global_ToHomePage_Enter"],
+        "timeout": 3000,
+        "next": ["Daily_Intimacy_Intnet"]
+    },
+    "Daily_Intimacy_Intnet": {
+        "recognition": "And",
+        "all_of": [
+            "Rec_Intimacy_Tpl"
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Daily_Intimacy_Enter",
+            "[JumpBack]Fishing_InMap_TalkSkip",
+            "[JumpBack]Global_WaitingForLoading"
+        ],
+        "focus": "主界面点击图标"
+    },
+    "Sub_Intimacy_Ctm": {
+        "desc": "[检测]主页亲密度存在红点",
+        "recognition": "Custom",
+        "custom_recognition": "RedDotDetector",
+        "custom_recognition_param": {"preset": "Agt_RedDot_Preset"},
+        "roi": [
+            297,
+            174,
+            22,
+            25
+        ]
+    },
+    "Rec_Intimacy_Tpl": {
+        "desc": "[识别]亲密度 图标",
+        "recognition": "TemplateMatch",
+        "roi": [
+            251,
+            171,
+            78,
+            167
+        ],
+        "template": ["Intimacy_Intnet.png"],
+        "threshold": 0.8,
+        "order_by": "Score"
+    },
+    "Daily_Intimacy_Enter": {
+        "recognition": "OCR",
+        "roi": [
+            220,
+            23,
+            91,
+            34
+        ],
+        "expected": "亲密度",
+        "next": [
+            "Daily_Intimacy_RedHeart",
+            "Daily_Intimacy_TalkClear"
+        ],
+        "focus": "亲密度主页"
+    },
+    "Daily_Intimacy_TalkClear": {
+        "recognition": "OCR",
+        "roi": [
+            638,
+            353,
+            81,
+            43
+        ],
+        "expected": "贝拉",
+        "action": "Click",
+        "target": [
+            1,
+            1
+        ],
+        "repeat": 10,
+        "repeat_delay": 500,
+        "focus": "[WRN]需要消除亲密度教程"
+    },
+    "Daily_Intimacy_RedHeart": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            101,
+            237,
+            1071,
+            309
+        ],
+        "template": "Intimacy_Redheart.png",
+        "action": "Click",
+        "target_offset": [
+            5,
+            -15,
+            0,
+            0
+        ],
+        "post_delay": 3000,
+        "next": [
+            "Daily_Intimacy_CatalogCard",
+            "Daily_Intimacy_RedHeart"
+        ]
+    },
+    "Daily_Intimacy_CatalogCard": {
+        "recognition": "OCR",
+        "roi": [
+            218,
+            62,
+            95,
+            27
+        ],
+        "expected": "亲密度增益",
+        "only_rec": true,
+        "next": [
+            "[JumpBack]Daily_Intimacy_Switch_Set",
+            "Daily_Intimacy_Exhausted",
+            "[JumpBack]Daily_Intimacy_Up",
+            "[JumpBack]Daily_Intimacy_Up_Any",
+            "Daily_Intimacy_Scroll_Ck",
+            "[JumpBack]Daily_Intimacy_Switch_Turn",
+            "Daily_Intimacy_AllCapped_CkSet",
+            "Daily_Intimacy_Swip"
+        ],
+        "focus": "亲密度目录"
+    },
+    "Daily_Intimacy_AllCapped_CkSet": {
+        "desc": "[本地补丁] 谈心活锁出口（前段）：Set 闸已达上限（inverse 命中）才继续。见 patches/manifest.json#daily-intimacy-livelock-exit",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Switch_Set",
+            "max": 1
+        },
+        "inverse": true,
+        "next": [
+            "Daily_Intimacy_AllCapped_CkTurn"
+        ]
+    },
+    "Daily_Intimacy_AllCapped_CkTurn": {
+        "desc": "[本地补丁] 谈心活锁出口（后段）：Turn 闸也达上限（轮转已满上限且无人可谈、剩余次数又不到 0）→ 走 Daily_Intimacy_AllCapped_Unfinished 回主界面、不打标完成（fail-closed，2026-10-31 修正：原“全员已轮过一遍”假设不成立，6 次下一位仅覆盖约 7 人）",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Switch_Turn",
+            "max": 1000
+        },
+        "inverse": true,
+        "next": [
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ],
+        "focus": "[color:red][WRN] 谈心全员已达上限但仍有剩余次数，走补丁出口、未打标完成（fail-closed）[/color]"
+    },
+    "Daily_Intimacy_AllCapped_Unfinished": {
+        "desc": "[本地补丁] 谈心 fail-closed 出口（2026-10-31）：轮转达上限仍有剩余次数时不打标完成、仅回主界面，留待复核。见 patches/manifest.json#daily-intimacy-failclosed-20261031",
+        "focus": "[color:red][WRN] 谈心轮转已达上限但仍有剩余次数，未打标完成（fail-closed），需复核 [/color]",
+        "next": [
+            "Global_ToHomePage"
+        ]
+    },
+    "Daily_Intimacy_Switch_Set": {
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Switch_Set",
+            "max": 1
+        },
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Switch_Set",
+            "value": 1
+        },
+        "next": ["Daily_Intimacy_Set_FirstPerson"]
+    },
+    "Daily_Intimacy_Switch_Turn": {
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Switch_Turn",
+            "max": 1000
+        },
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Switch_Turn",
+            "value": 1
+        },
+        "next": [
+            "Daily_Intimacy_Scroll_Inc"
+        ]
+    },
+    "Daily_Intimacy_Set_FirstPerson": {
+        "desc": "设定第一位人员左边",
+        "recognition": "ColorMatch",
+        "roi": [
+            124,
+            186,
+            11,
+            10
+        ],
+        "lower": [
+            0,
+            0,
+            0
+        ],
+        "upper": [
+            255,
+            255,
+            255
+        ],
+        "action": "Click",
+        "anchor": "SetBox",
+        "post_delay": 1000
+    },
+    "Daily_Intimacy_Up": {
+        "desc": "可以谈心的对象 开始谈心",
+        "recognition": "And",
+        "all_of": [
+            "Sub_Intimacy_Number",
+            "Sub_Intimacy_LV"
+        ],
+        "action": "Click",
+        "target_offset": [
+            -10,
+            0,
+            0,
+            0
+        ],
+        "post_delay": 1000,
+        "next": [
+            "Daily_Intimacy_Up_MSG",
+            "Daily_Intimacy_Up"
+        ],
+        "focus": "可以谈心-开始"
+    },
+    "Sub_Intimacy_Pass2": {
+        "desc": "[本地补丁] 谈心第二遍信号：Intimacy_Pass2 已置位（名册已完整走完一遍且剩余>0）时成立，放行放开等级围栏的谈心入口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Pass2",
+            "max": 1
+        },
+        "inverse": true
+    },
+    "Daily_Intimacy_Up_Any": {
+        "desc": "[本地补丁] 谈心第二遍入口：放开亲密度等级围栏，仅以『该对象仍有可谈次数』(Sub_Intimacy_Number) 判定可谈，确保剩余次数能谈到归零；第一遍仍走带围栏的 Daily_Intimacy_Up。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "And",
+        "all_of": [
+            "Sub_Intimacy_Number",
+            "Sub_Intimacy_Pass2"
+        ],
+        "action": "Click",
+        "target_offset": [
+            -10,
+            0,
+            0,
+            0
+        ],
+        "post_delay": 1000,
+        "next": [
+            "Daily_Intimacy_Up_MSG",
+            "Daily_Intimacy_Up_Any"
+        ],
+        "focus": "可以谈心-开始（第二遍放开围栏）"
+    },
+    "Daily_Intimacy_Pass2Gate": {
+        "desc": "[本地补丁] 谈心第二遍闸门：名册走完一遍（翻页滑不动/无下一位）且未归零时进入第二遍——置位 Intimacy_Pass2 并复位走位；第二遍再走完仍未归零时本闸识别失败、经 on_error 走 fail-closed 未完成出口。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Pass2",
+            "max": 1
+        },
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Pass2",
+            "value": 1
+        },
+        "next": [
+            "Daily_Intimacy_Pass2Reset"
+        ],
+        "on_error": [
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ]
+    },
+    "Daily_Intimacy_Pass2Reset": {
+        "desc": "[本地补丁] 谈心第二遍复位：复位首位闸/轮换计数/翻页步数，第二遍自名册顶部重新走位。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "action": "Custom",
+        "custom_action": "ResetTag",
+        "custom_action_param": {
+            "tags": [
+                "Intimacy_Switch_Set",
+                "Intimacy_Switch_Turn",
+                "Intimacy_Scroll_Step"
+            ]
+        },
+        "next": [
+            "Daily_Intimacy_Pass2_Top"
+        ]
+    },
+    "Daily_Intimacy_Pass2_Top": {
+        "desc": "[本地补丁] 谈心第二遍回滚名册：与翻页反向下滑回名册顶部，最多 4 次；滑不动或达上限即回目录页开始第二遍。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "max_hit": 4,
+        "recognition": "OCR",
+        "roi": [
+            85,
+            591,
+            92,
+            88
+        ],
+        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "action": "Custom",
+        "custom_action": "SmartSwipe",
+        "custom_action_param": {
+            "proxy_node": "Custom_Proxy_Swipe",
+            "action": "Swipe",
+            "begin": [
+                129,
+                188,
+                1,
+                1
+            ],
+            "end": [
+                129,
+                615,
+                1,
+                1
+            ],
+            "detect_roi": [
+                116,
+                612,
+                26,
+                25
+            ],
+            "duration": 800,
+            "end_hold": 1000,
+            "settle_delay": 500,
+            "retry_times": 2,
+            "threshold": 5.0
+        },
+        "next": ["Daily_Intimacy_Pass2_Top", "Daily_Intimacy_CatalogCard"],
+        "on_error": ["Daily_Intimacy_CatalogCard"]
+    },
+    "Sub_Intimacy_Number": {
+        "desc": "谈心存在空余次数",
+        "recognition": "OCR",
+        "roi": [
+            986,
+            637,
+            31,
+            24
+        ],
+        "expected": "(\\d+)\\s*[/:：|\\-~]\\s*\\1(?!\\d)",
+        "only_rec": true
+    },
+    "Sub_Intimacy_LV": {
+        "desc": "谈心等级围栏",
+        "recognition": "OCR",
+        "roi": [
+            719,
+            124,
+            151,
+            62
+        ],
+        "expected": ["^([1-9]|1[0-9])$"],
+        "replace": [[
+                "\\D",
+                ""
+            ]]
+    },
+    "Daily_Intimacy_Up_MSG": {
+        "recognition": "OCR",
+        "roi": [
+            662,
+            405,
+            118,
+            118
+        ],
+        "expected": "确认",
+        "action": "Click",
+        "post_delay": 1000,
+        "timeout": 15000,
+        "on_error": ["Daily_Intimacy_FastTalk"],
+        "next": [
+            "Daily_Intimacy_Talk_Enter",
+            "Daily_Intimacy_Up_MSG"
+        ]
+    },
+    "Daily_Intimacy_Talk_Enter": {
+        "recognition": "TemplateMatch",
+        "roi": [
+            823,
+            2,
+            394,
+            86
+        ],
+        "template": ["Talk_Status.png"],
+        "post_delay": 3000,
+        "next": [
+            "[JumpBack]PVP_PVPMes2",
+            "[JumpBack]Daily_Intimacy_LinesOverlay",
+            "Daily_Intimacy_Talk_Out",
+            "[JumpBack]Daily_Intimacy_TalkSkip",
+            "[JumpBack]Daily_Intimacy_TalkSkip_Ck",
+            "[JumpBack]Daily_Intimacy_TalkBox"
+        ]
+    },
+    "Daily_Intimacy_LinesOverlay": {
+        "desc": "[本地补丁] 「查看台词」覆盖层守卫：谈心剧情中误开台词回看层后，TalkBox 会把回看层里的台词气泡当对话文本反复点击（2026-12-09 生产实证：TalkSkip_Ck OCR 失效、Talk_Enter/TalkBox 约 11 分钟约 4000 次空转，现场点 X 关闭覆盖层后流程自恢复）。本节点挂在 Talk_Enter 的 next 里，仅当回看层标题「查看台词」OCR 命中时点右上角 X 关闭覆盖层（标题字形框 1280 空间 x106-239/y29-63，X 字形框 x1154-1175/y31-52、中心 1164,41，均为 2026-12-09 证据帧像素实测）；标题只存在于该覆盖层，正常谈心永不命中、零副作用。max_hit 5 使守卫自身有界：单次事件 1 击即解（生产实证），5 击仍不关闭则停发、由 TalkBox 的 max_hit 预算兜底收束。见 patches/manifest.json#daily-intimacy-lines-overlay-guard-20261209",
+        "recognition": "OCR",
+        "roi": [
+            90,
+            18,
+            180,
+            58
+        ],
+        "expected": ["查看台词"],
+        "action": "Click",
+        "target": [
+            1146,
+            23,
+            36,
+            36
+        ],
+        "post_delay": 1000,
+        "max_hit": 5,
+        "focus": "查看台词覆盖层-点X关闭"
+    },
+    "Daily_Intimacy_TalkSkip": {
+        "desc": "点击对话快进",
+        "recognition": "Or",
+        "any_of": ["Fishing_InMap_TalkSkip"],
+        "action": "Click",
+        "post_delay": 1000,
+        "timeout": 10000
+    },
+    "Daily_Intimacy_TalkSkip_Ck": {
+        "desc": "对话快进可能出现的确认框",
+        "recognition": "Or",
+        "any_of": ["Fishing_InMap_TalkSkip_Ck"],
+        "action": "Click",
+        "post_delay": 2000
+    },
+    "Daily_Intimacy_TalkBox": {
+        "desc": "[本地补丁] max_hit 300 兜底（daily-intimacy-lines-overlay-guard-20261209）：TalkBox 是谈心子循环唯一的无条件命中点击（任意 ≥2 字文本即点），剧情无进展时（覆盖层未被守卫识别、文本冻结等）会无限空转（2026-12-09 回看层活锁实证）。2026-12-09 全段归零实测合法 TalkBox 命中约 25-30 次，300 约为 10 倍余量、正常谈心不可达；耗尽后 Talk_Enter 的 next 失去命中子节点而失败，目录循环经 Switch_Turn/Scroll/AllCapped 既有路径收束（前进下一位或显式失败），不再无限活锁。",
+        "recognition": "OCR",
+        "roi": [
+            380,
+            194,
+            522,
+            321
+        ],
+        "expected": ["^.{2,}$"],
+        "action": "Click",
+        "post_delay": 1500,
+        "max_hit": 300
+    },
+    "Daily_Intimacy_Talk_Out": {
+        "recognition": "Or",
+        "any_of": ["Daily_Intimacy_CatalogCard"],
+        "focus": "一轮谈心结束"
+    },
+    "Daily_Intimacy_Turn_NextPerson": {
+        "recognition": "ColorMatch",
+        "roi": "[Anchor]SetBox",
+        "roi_offset": [
+            0,
+            86,
+            0,
+            0
+        ],
+        "lower": [
+            0,
+            0,
+            0
+        ],
+        "upper": [
+            255,
+            255,
+            255
+        ],
+        "action": "Click",
+        "target": "[Anchor]SetBox",
+        "anchor": "SetBox",
+        "post_delay": 3000,
+        "focus": "下一位谈心对象",
+        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+    },
+    "Daily_Intimacy_Exhausted": {
+        "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：顶栏「今日剩余谈心次数」整行 OCR 实读为 0（roi [855,15,405,65]、expected 谈心次数\\s*\\|?\\s*0$、only_rec 关闭，目录页与详情页同判据）才走 Daily_Intimacy_End 打标完成。2026-12-08 续修：生产求值实际落在角色详情页，旧紧框 roi 在详情页上是头像缩略图区域、只读出纹理乱码（2026-12-07 生产 31/31），完成闸永不命中；紧框读数字与裸 ^0$ 亦已实证不可靠（角标 0 可误命中），禁用；only_rec 整框直读会把分隔符「|」与 0 并读成「10」，整行判据必须走检测+识别。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号。见 patches/manifest.json#daily-intimacy-exhausted-line-ocr-20261208",
+        "recognition": "OCR",
+        "roi": [
+            855,
+            15,
+            405,
+            65
+        ],
+        "expected": ["谈心次数\\s*\\|?\\s*0$"],
+        "only_rec": false,
+        "next": ["Daily_Intimacy_End"],
+        "focus": "谈心次数已耗尽"
+    },
+    "Daily_Intimacy_End": {
+        "desc": "亲密度谈心的正常出口:谈心次数归零才会走到这里,打完标再走公共复位。Daily_Intimacy_Swip的on_error也去Global_ToHomePage,那条是异常路径,不经过这里",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MarkComplete",
+        "custom_action_param": {
+            "card_name": "Daily_Intimacy",
+            "cycle_type": "g_daily"
+        },
+        "post_delay": 0,
+        "next": ["Global_ToHomePage"],
+        "focus": "亲密度谈心完成,已记录"
+    },
+    "Daily_Intimacy_Swip": {
+        "max_hit": 3,
+        "recognition": "OCR",
+        "roi": [
+            85,
+            591,
+            92,
+            88
+        ],
+        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "action": "Custom",
+        "custom_action": "SmartSwipe",
+        "custom_action_param": {
+            "proxy_node": "Custom_Proxy_Swipe",
+            "action": "Swipe",
+            "begin": [
+                129,
+                615,
+                1,
+                1
+            ],
+            "end": [
+                129,
+                188,
+                1,
+                1
+            ],
+            "detect_roi": [
+                116,
+                612,
+                26,
+                25
+            ],
+            "duration": 800,
+            "end_hold": 1000,
+            "settle_delay": 500,
+            "retry_times": 2,
+            "threshold": 5.0
+        },
+        "next": ["Daily_Intimacy_Swich_Reset"],
+        "on_error": [
+            "Global_ToHomePage",
+            "Global_Null"
+        ]
+    },
+    "Daily_Intimacy_Swich_Reset": {
+        "action": "Custom",
+        "custom_action": "ResetTag",
+        "custom_action_param": {
+            "tags": [
+                "Intimacy_Switch_Set",
+                "Intimacy_Switch_Turn"
+            ]
+        },
+        "next": ["Daily_Intimacy_CatalogCard"]
+    }
+,
+    "Daily_Intimacy_Scroll_Inc": {
+        "desc": "[本地补丁] 谈心翻页计数：每次“下一位”后翻页步数 +1，满 6 步触发翻页。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "action": "Custom",
+        "custom_action": "UpdateTag",
+        "custom_action_param": {
+            "tag": "Intimacy_Scroll_Step",
+            "value": 1
+        },
+        "next": ["Daily_Intimacy_Turn_NextPerson"]
+    },
+    "Daily_Intimacy_Scroll_Ck": {
+        "desc": "[本地补丁] 谈心翻页闸：翻页步数达 6（当前页约一屏已走完）且未谈成时触发翻页，不再烧满 100 转空点。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "recognition": "Custom",
+        "custom_recognition": "CheckTag",
+        "custom_recognition_param": {
+            "tag": "Intimacy_Scroll_Step",
+            "max": 6
+        },
+        "inverse": true,
+        "next": ["Daily_Intimacy_Swip_Page"]
+    },
+    "Daily_Intimacy_Scroll_Reset": {
+        "desc": "[本地补丁] 谈心翻页复位：只复位 Set 闸与翻页步数（不复位 Turn 总预算），下一轮重锚首位继续走。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "action": "Custom",
+        "custom_action": "ResetTag",
+        "custom_action_param": {
+            "tags": [
+                "Intimacy_Switch_Set",
+                "Intimacy_Scroll_Step"
+            ]
+        },
+        "next": ["Daily_Intimacy_CatalogCard"]
+    },
+    "Daily_Intimacy_FastTalk": {
+        "desc": "[本地补丁] 快速谈心兜底：普通谈心确认窗超时未出（普通钮静默）时改点快速谈心钮；快速谈只给基础经验、不进剧情记录。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "recognition": "OCR",
+        "roi": [
+            1047,
+            631,
+            119,
+            36
+        ],
+        "expected": "快速谈心",
+        "action": "Click",
+        "post_delay": 1000,
+        "next": ["Daily_Intimacy_FastTalk_Ck"],
+        "on_error": ["Daily_Intimacy_Switch_Turn"]
+    },
+    "Daily_Intimacy_FastTalk_Ck": {
+        "desc": "[本地补丁] 快速谈心确认窗：点确认进入快速谈结算；超时未出（快速钮亦静默）时视为该对象不可谈，前进下一位。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "recognition": "OCR",
+        "roi": [
+            662,
+            405,
+            118,
+            118
+        ],
+        "expected": "确认",
+        "action": "Click",
+        "post_delay": 1000,
+        "timeout": 15000,
+        "next": ["Daily_Intimacy_FastTalk_Done"],
+        "on_error": ["Daily_Intimacy_Switch_Turn"]
+    },
+    "Daily_Intimacy_FastTalk_Done": {
+        "desc": "[本地补丁] 快速谈结算等待：等目录头复现（结算完成）后经翻页计数前进下一位；超时未复现亦前进（不挂死）。目录重估时 Exhausted 照常检查归零。见 patches/manifest.json#daily-intimacy-greedy-20261103",
+        "recognition": "OCR",
+        "roi": [
+            218,
+            62,
+            95,
+            27
+        ],
+        "expected": "亲密度增益",
+        "only_rec": true,
+        "pre_delay": 5000,
+        "timeout": 30000,
+        "next": ["Daily_Intimacy_Scroll_Inc"],
+        "on_error": ["Daily_Intimacy_Switch_Turn"]
+    },
+    "Daily_Intimacy_Swip_Page": {
+        "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
+        "max_hit": 30,
+        "recognition": "OCR",
+        "roi": [
+            85,
+            591,
+            92,
+            88
+        ],
+        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "action": "Custom",
+        "custom_action": "SmartSwipe",
+        "custom_action_param": {
+            "proxy_node": "Custom_Proxy_Swipe",
+            "action": "Swipe",
+            "begin": [
+                129,
+                615,
+                1,
+                1
+            ],
+            "end": [
+                129,
+                188,
+                1,
+                1
+            ],
+            "detect_roi": [
+                116,
+                612,
+                26,
+                25
+            ],
+            "duration": 800,
+            "end_hold": 1000,
+            "settle_delay": 500,
+            "retry_times": 2,
+            "threshold": 5.0
+        },
+        "next": ["Daily_Intimacy_Scroll_Reset"],
+        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+    }
+}

@@ -81,7 +81,10 @@ TALKBOX_CAP = d['Daily_Intimacy_TalkBox']['max_hit']
 check('graph: guard max_hit == 5 (bounded, production fix took 1 click)', GUARD_CAP == 5)
 check('graph: TalkBox max_hit == 300 (~10x tonight legit full-segment ~25-30)',
       TALKBOX_CAP == 300)
-check('graph: node count 109 (108 + guard)', len(d) == 109, str(len(d)))
+# Pass2 adds a signal action outside this unchanged overlay subgraph.
+expected_nodes = 110 if 'Daily_Intimacy_Pass2Open' in d else 109
+check('graph: node count includes optional Pass2 signal',
+      len(d) == expected_nodes, str(len(d)))
 
 # ---------- Part 3: walk simulator ----------
 class TalkSim:
