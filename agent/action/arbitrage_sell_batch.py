@@ -11,7 +11,7 @@ from utils import mfaalog, arbitrage_store as store
 from utils.account_sync import sync_from_context
 from utils.persistent_store import PersistentStore
 from utils.arbitrage_sale_state import SaleBatch, get_batch, put_batch, take_batch
-from utils.ocr_item_name import has_unconfirmed_item_name
+from utils.ocr_item_name import find_sell_receipt, has_unconfirmed_item_name
 from . import gold_verify, arbitrage_sell_quantity as quantity
 
 
@@ -66,9 +66,19 @@ class ArbitrageSaleConfirmed(CustomAction):
         try:
             batch = _batch(argv)
             check_scope(context, batch)
-            batch.confirm(gold_proof(argv.reco_detail))
+            proof = gold_proof(argv.reco_detail)
+            batch.confirm(proof)
             mfaalog.info(f"[Arbitrage] [{batch.request['item_name']}] 本批报价核对通过，"
                          f"确认卖出{batch.actual_quantity}个，剩余{batch.inventory_after}个")
+            # The exact-delta proof used to live only in the framework
+            # log, so the application log could not close the round net.
+            # Log the same object that confirmed the batch: no second
+            # gold read and no new authorization.
+            mfaalog.info(
+                f"[SaleReceipt] item={batch.request['item_name']} status=confirmed "
+                f"quantity={batch.actual_quantity} inventory_after={batch.inventory_after} "
+                f"before={proof['before']} after={proof['after']} delta={proof['delta']} "
+                f"source=gold_exact_delta")
             return True
         except Exception as exc:
             if batch is not None:
@@ -101,6 +111,25 @@ class ArbitrageSaleMismatch(CustomAction):
             return False
 
 
+def _log_cooking_receipt(detail, page, target):
+    """逐页料理库存收据（只记账，不授权出售、不供选量）。
+
+    每行带目标、页号与源 OCR reco_id，可回查 maafw 同帧明细；数量
+    非唯一时为显式 unconfirmed。收据缺失也如实记，不静默。
+    """
+    receipt = find_sell_receipt(detail)
+    if receipt is None:
+        mfaalog.warning(f"[CookingReceipt] target={target} page={page} receipt=unconfirmed")
+        return
+    mfaalog.info(
+        f"[CookingReceipt] target={target} page={page} "
+        f"source={receipt.get('source')} reco_id={receipt.get('source_reco_id')} "
+        f"recipes={json.dumps(receipt.get('recipes') or [], ensure_ascii=False)} "
+        f"unconfirmed={json.dumps(receipt.get('unconfirmed') or [], ensure_ascii=False)} "
+        f"ignored_premium={json.dumps(receipt.get('ignored_premium_labels') or [], ensure_ascii=False)} "
+        f"ignored_badge={json.dumps(receipt.get('ignored_badge_glyphs') or [], ensure_ascii=False)}")
+
+
 @AgentServer.custom_action("ArbitrageSaleSearch")
 class ArbitrageSaleSearch(CustomAction):
     """只从已确认回顶的出售列表进入；先查目标，再判类别末端。"""
@@ -125,6 +154,7 @@ class ArbitrageSaleSearch(CustomAction):
                 found = context.run_recognition(_LIST, image)
                 if found is None:
                     raise RuntimeError("出售目标识别未执行")
+                _log_cooking_receipt(found.raw_detail, page, batch.request["item_name"])
                 if found.hit:
                     return True
                 unconfirmed_names |= has_unconfirmed_item_name(found.raw_detail)
