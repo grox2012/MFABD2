@@ -60,7 +60,9 @@
         "desc": "主菜单,公会存在红点标记",
         "recognition": "Custom",
         "custom_recognition": "RedDotDetector",
-        "custom_recognition_param": {"preset": "Agt_RedDot_Preset"},
+        "custom_recognition_param": {
+            "preset": "Agt_RedDot_Preset"
+        },
         "roi": [
             298,
             88,
@@ -295,8 +297,20 @@
         ],
         "timeout": 30000,
         "next": [
-            "Daily_Busin_ClaimAll",
             "[JumpBack]Daily_Busin_RewardDismiss",
+            "[JumpBack]Daily_Busin_Row_Restaurant1",
+            "[JumpBack]Daily_Busin_Row_Gelufi2",
+            "[JumpBack]Daily_Busin_Row_Assistant3",
+            "[JumpBack]Daily_Busin_Row_Assistant4",
+            "[JumpBack]Daily_Busin_Row_Gameplay3",
+            "[JumpBack]Daily_Busin_Row_Gameplay4",
+            "[JumpBack]Daily_Busin_Row_Gameplay5",
+            "[JumpBack]Daily_Busin_Row_Quest3",
+            "[JumpBack]Daily_Busin_Row_Quest4",
+            "[JumpBack]Daily_Busin_Row_Quest5",
+            "[JumpBack]Daily_Busin_Row_Quest6",
+            "[JumpBack]Daily_Busin_RowRescan",
+            "Daily_Busin_ClaimAll_Blocked",
             "Daily_Busin_SettleDone",
             "[JumpBack]Daily_Busin_SubMenu"
         ],
@@ -306,7 +320,7 @@
         ],
         "focus": "DM.每日结算整页(2026-12-05 整修:旧弹窗形态作废)",
         "max_hit": 30,
-        "desc": "[每日结算]整页锚+轮询:max_hit 30 自循环等结算动画(进行中钮变停止)走完,timeout 30000(2026-12-07 二段:8000 时首遍页面未稳即 Failed 的实证修复),候选序=ClaimAll>RewardDismiss>SettleDone>自JumpBack;SettleDone 仅首评,完成须经 AnimGuard+SettleConfirm 复评链"
+        "desc": "[每日结算]整页锚+轮询:max_hit 30 自循环等结算动画(进行中钮变停止)走完,timeout 30000(2026-12-07 二段:8000 时首遍页面未稳即 Failed 的实证修复),候选序=ClaimAll>RewardDismiss>SettleDone>自JumpBack;SettleDone 仅首评,完成须经 AnimGuard+SettleConfirm 复评链 | 2026-12-19 渔笼边界:候选首项 ClaimAll(点一键进行)换 ClaimAll_Blocked(只记录退场),灰置仍走 SettleDone 链。 | 2026-12-22卡死根因修:整页无快速卡带钮,旧Blocked出口Global_BackToQC1永不命中->20秒超时退栈->Blocked max_hit1已耗尽->亮钮SettleDone不命中->自JumpBack空转满max_hit30(16:39:38-16:40:55恰30次)后静默卡死至人工。现横幅>逐行领取(渔笼无节点)>3轮复扫>禁点出口走返回按钮复位>灰置复评链;自循环仅剩动画轮询。"
     },
     "Daily_GetBusin_SubMenu_Claim": {
         "desc": "点击'一键获得'一键领取(结合色核)。#322 sunyink:原expected误写'获得/结算/回收'三子按钮,实应识别'一键获得'单按钮(现靠'获得'左侧优先+颜色AND兜底才未出bug);改识别词'键获得'(det易丢'一')。roi底边416致按钮(y≈600)出框恒miss,下延至500",
@@ -333,7 +347,9 @@
     "Daily_GetBusinRewardBack": {
         "desc": "点击领取全部返回",
         "recognition": "Or",
-        "any_of": ["Rec_Reward_Ocr"],
+        "any_of": [
+            "Rec_Reward_Ocr"
+        ],
         "action": "Click",
         "target": [
             1,
@@ -610,7 +626,9 @@
                     163,
                     49
                 ],
-                "expected": ["全部获得"]
+                "expected": [
+                    "全部获得"
+                ]
             },
             "Sub_Ocr_Enable_Clr"
         ],
@@ -622,7 +640,9 @@
     },
     "Daily_Busin_DiaDetour_Reward": {
         "recognition": "And",
-        "all_of": ["Daily_GetBusinRewardBack"],
+        "all_of": [
+            "Daily_GetBusinRewardBack"
+        ],
         "action": "Click",
         "target": [
             1,
@@ -631,7 +651,9 @@
     },
     "Daily_Busin_DecorCoin_LocReset_Enter": {
         "recognition": "And",
-        "all_of": ["Daily_Busin_Entered"],
+        "all_of": [
+            "Daily_Busin_Entered"
+        ],
         "next": [
             "Daily_Busin_DecorCoin_Move_1",
             "Daily_Busin_DecorCoin_Move_2",
@@ -739,9 +761,11 @@
         },
         "post_delay": 0,
         "next": [
-            "Global_BackToQC1"
+            "Global_BackToQC1",
+            "Global_ToHomePage"
         ],
-        "focus": "GBM.餐馆日结完成,已记录"
+        "focus": "GBM.餐馆日结完成,已记录",
+        "desc": "[每日结算]完成标记+退场。2026-12-22补Global_ToHomePage:灰置整页同样无快速卡带钮,2026-12-19日志End后21.7秒超时又回SettleDone复评一轮即此坑的先行实证;餐馆内页快速卡带在场时仍先走BackToQC1。"
     },
     "Daily_Busin_ClaimAll": {
         "desc": "[每日结算]一键进行:And[OCR 一键进行, Sub_Ocr_Enable_Clr 亮色启用检];灰置时识别失败转 SettleDone",
@@ -768,7 +792,8 @@
             "[JumpBack]Daily_Busin_RewardDismiss",
             "Daily_Busin_SubMenu"
         ],
-        "focus": "GBM.一键进行结算"
+        "focus": "GBM.一键进行结算",
+        "enabled": false
     },
     "Daily_Busin_RewardDismiss": {
         "desc": "[每日结算]REWARD 横幅点消:点横幅下方暗区 (200,633)(UI-MAP 2026-12-03 量测,点横幅本体无效)",
@@ -980,7 +1005,9 @@
     "Daily_Square_Hub": {
         "desc": "走到广场的公共子程序。日常祈求(经Daily_Square_Switch进来)与钓鱼(Fishing_Move_Hub直接进来)共用这条路,所以这里既不挂存档闸也不挂enabled抓手,两者都在Daily_Square_Switch上",
         "max_hit": 1,
-        "anchor": {"QCPack": "Daily_Square_ToSquare"},
+        "anchor": {
+            "QCPack": "Daily_Square_ToSquare"
+        },
         "next": [
             "Daily_FantasiaSquare",
             "[JumpBack]Global_BackToQC_Lifeplay_Anc",
@@ -1007,7 +1034,9 @@
             0,
             0
         ],
-        "anchor": {"QCPack": ""},
+        "anchor": {
+            "QCPack": ""
+        },
         "post_delay": 2000,
         "timeout": 3000,
         "next": [
@@ -1230,9 +1259,13 @@
     "Daily_Intimacy_Ready": {
         "desc": "在主菜单,准备",
         "recognition": "Or",
-        "any_of": ["Global_ToHomePage_Enter"],
+        "any_of": [
+            "Global_ToHomePage_Enter"
+        ],
         "timeout": 3000,
-        "next": ["Daily_Intimacy_Intnet"]
+        "next": [
+            "Daily_Intimacy_Intnet"
+        ]
     },
     "Daily_Intimacy_Intnet": {
         "recognition": "And",
@@ -1252,7 +1285,9 @@
         "desc": "[检测]主页亲密度存在红点",
         "recognition": "Custom",
         "custom_recognition": "RedDotDetector",
-        "custom_recognition_param": {"preset": "Agt_RedDot_Preset"},
+        "custom_recognition_param": {
+            "preset": "Agt_RedDot_Preset"
+        },
         "roi": [
             297,
             174,
@@ -1269,7 +1304,9 @@
             78,
             167
         ],
-        "template": ["Intimacy_Intnet.png"],
+        "template": [
+            "Intimacy_Intnet.png"
+        ],
         "threshold": 0.8,
         "order_by": "Score"
     },
@@ -1397,7 +1434,9 @@
             "tag": "Intimacy_Switch_Set",
             "value": 1
         },
-        "next": ["Daily_Intimacy_Set_FirstPerson"]
+        "next": [
+            "Daily_Intimacy_Set_FirstPerson"
+        ]
     },
     "Daily_Intimacy_Switch_Turn": {
         "recognition": "Custom",
@@ -1537,7 +1576,9 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
         "custom_action": "SmartSwipe",
         "custom_action_param": {
@@ -1567,8 +1608,13 @@
             "retry_times": 2,
             "threshold": 5.0
         },
-        "next": ["Daily_Intimacy_Pass2_Top", "Daily_Intimacy_CatalogCard"],
-        "on_error": ["Daily_Intimacy_CatalogCard"]
+        "next": [
+            "Daily_Intimacy_Pass2_Top",
+            "Daily_Intimacy_CatalogCard"
+        ],
+        "on_error": [
+            "Daily_Intimacy_CatalogCard"
+        ]
     },
     "Sub_Intimacy_Number": {
         "desc": "谈心存在空余次数",
@@ -1591,11 +1637,15 @@
             151,
             62
         ],
-        "expected": ["^([1-9]|1[0-9])$"],
-        "replace": [[
+        "expected": [
+            "^([1-9]|1[0-9])$"
+        ],
+        "replace": [
+            [
                 "\\D",
                 ""
-            ]]
+            ]
+        ]
     },
     "Daily_Intimacy_Up_MSG": {
         "recognition": "OCR",
@@ -1609,7 +1659,9 @@
         "action": "Click",
         "post_delay": 1000,
         "timeout": 15000,
-        "on_error": ["Daily_Intimacy_FastTalk"],
+        "on_error": [
+            "Daily_Intimacy_FastTalk"
+        ],
         "next": [
             "Daily_Intimacy_Talk_Enter",
             "Daily_Intimacy_Up_MSG"
@@ -1623,7 +1675,9 @@
             394,
             86
         ],
-        "template": ["Talk_Status.png"],
+        "template": [
+            "Talk_Status.png"
+        ],
         "post_delay": 3000,
         "next": [
             "[JumpBack]PVP_PVPMes2",
@@ -1643,7 +1697,9 @@
             180,
             58
         ],
-        "expected": ["查看台词"],
+        "expected": [
+            "查看台词"
+        ],
         "action": "Click",
         "target": [
             1146,
@@ -1658,7 +1714,9 @@
     "Daily_Intimacy_TalkSkip": {
         "desc": "点击对话快进",
         "recognition": "Or",
-        "any_of": ["Fishing_InMap_TalkSkip"],
+        "any_of": [
+            "Fishing_InMap_TalkSkip"
+        ],
         "action": "Click",
         "post_delay": 1000,
         "timeout": 10000
@@ -1666,7 +1724,9 @@
     "Daily_Intimacy_TalkSkip_Ck": {
         "desc": "对话快进可能出现的确认框",
         "recognition": "Or",
-        "any_of": ["Fishing_InMap_TalkSkip_Ck"],
+        "any_of": [
+            "Fishing_InMap_TalkSkip_Ck"
+        ],
         "action": "Click",
         "post_delay": 2000
     },
@@ -1679,14 +1739,18 @@
             522,
             321
         ],
-        "expected": ["^.{2,}$"],
+        "expected": [
+            "^.{2,}$"
+        ],
         "action": "Click",
         "post_delay": 1500,
         "max_hit": 300
     },
     "Daily_Intimacy_Talk_Out": {
         "recognition": "Or",
-        "any_of": ["Daily_Intimacy_CatalogCard"],
+        "any_of": [
+            "Daily_Intimacy_CatalogCard"
+        ],
         "focus": "一轮谈心结束"
     },
     "Daily_Intimacy_Turn_NextPerson": {
@@ -1713,7 +1777,10 @@
         "anchor": "SetBox",
         "post_delay": 3000,
         "focus": "下一位谈心对象",
-        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+        "on_error": [
+            "Daily_Intimacy_Pass2Gate",
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ]
     },
     "Daily_Intimacy_Exhausted": {
         "desc": "[完成判据·本地补丁] 谈心段唯一完成闸：顶栏「今日剩余谈心次数」整行 OCR 实读为 0（roi [855,15,405,65]、expected 谈心次数\\s*\\|?\\s*0$、only_rec 关闭，目录页与详情页同判据）才走 Daily_Intimacy_End 打标完成。2026-12-08 续修：生产求值实际落在角色详情页，旧紧框 roi 在详情页上是头像缩略图区域、只读出纹理乱码（2026-12-07 生产 31/31），完成闸永不命中；紧框读数字与裸 ^0$ 亦已实证不可靠（角标 0 可误命中），禁用；only_rec 整框直读会把分隔符「|」与 0 并读成「10」，整行判据必须走检测+识别。轮换池（Switch_Turn）/翻页（Scroll）/Set 耗尽一律只是中间信号。见 patches/manifest.json#daily-intimacy-exhausted-line-ocr-20261208",
@@ -1724,9 +1791,13 @@
             405,
             65
         ],
-        "expected": ["谈心次数\\s*\\|?\\s*0$"],
+        "expected": [
+            "谈心次数\\s*\\|?\\s*0$"
+        ],
         "only_rec": false,
-        "next": ["Daily_Intimacy_End"],
+        "next": [
+            "Daily_Intimacy_End"
+        ],
         "focus": "谈心次数已耗尽"
     },
     "Daily_Intimacy_End": {
@@ -1739,7 +1810,9 @@
             "cycle_type": "g_daily"
         },
         "post_delay": 0,
-        "next": ["Global_ToHomePage"],
+        "next": [
+            "Global_ToHomePage"
+        ],
         "focus": "亲密度谈心完成,已记录"
     },
     "Daily_Intimacy_Swip": {
@@ -1751,7 +1824,9 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
         "custom_action": "SmartSwipe",
         "custom_action_param": {
@@ -1781,7 +1856,9 @@
             "retry_times": 2,
             "threshold": 5.0
         },
-        "next": ["Daily_Intimacy_Swich_Reset"],
+        "next": [
+            "Daily_Intimacy_Swich_Reset"
+        ],
         "on_error": [
             "Global_ToHomePage",
             "Global_Null"
@@ -1796,9 +1873,10 @@
                 "Intimacy_Switch_Turn"
             ]
         },
-        "next": ["Daily_Intimacy_CatalogCard"]
-    }
-,
+        "next": [
+            "Daily_Intimacy_CatalogCard"
+        ]
+    },
     "Daily_Intimacy_Scroll_Inc": {
         "desc": "[本地补丁] 谈心翻页计数：每次“下一位”后翻页步数 +1，满 6 步触发翻页。见 patches/manifest.json#daily-intimacy-greedy-20261103",
         "action": "Custom",
@@ -1807,7 +1885,9 @@
             "tag": "Intimacy_Scroll_Step",
             "value": 1
         },
-        "next": ["Daily_Intimacy_Turn_NextPerson"]
+        "next": [
+            "Daily_Intimacy_Turn_NextPerson"
+        ]
     },
     "Daily_Intimacy_Scroll_Ck": {
         "desc": "[本地补丁] 谈心翻页闸：翻页步数达 6（当前页约一屏已走完）且未谈成时触发翻页，不再烧满 100 转空点。见 patches/manifest.json#daily-intimacy-greedy-20261103",
@@ -1818,7 +1898,9 @@
             "max": 6
         },
         "inverse": true,
-        "next": ["Daily_Intimacy_Swip_Page"]
+        "next": [
+            "Daily_Intimacy_Swip_Page"
+        ]
     },
     "Daily_Intimacy_Scroll_Reset": {
         "desc": "[本地补丁] 谈心翻页复位：只复位 Set 闸与翻页步数（不复位 Turn 总预算），下一轮重锚首位继续走。见 patches/manifest.json#daily-intimacy-greedy-20261103",
@@ -1830,7 +1912,9 @@
                 "Intimacy_Scroll_Step"
             ]
         },
-        "next": ["Daily_Intimacy_CatalogCard"]
+        "next": [
+            "Daily_Intimacy_CatalogCard"
+        ]
     },
     "Daily_Intimacy_FastTalk": {
         "desc": "[本地补丁] 快速谈心兜底：普通谈心确认窗超时未出（普通钮静默）时改点快速谈心钮；快速谈只给基础经验、不进剧情记录。见 patches/manifest.json#daily-intimacy-greedy-20261103",
@@ -1844,8 +1928,12 @@
         "expected": "快速谈心",
         "action": "Click",
         "post_delay": 1000,
-        "next": ["Daily_Intimacy_FastTalk_Ck"],
-        "on_error": ["Daily_Intimacy_Switch_Turn"]
+        "next": [
+            "Daily_Intimacy_FastTalk_Ck"
+        ],
+        "on_error": [
+            "Daily_Intimacy_Switch_Turn"
+        ]
     },
     "Daily_Intimacy_FastTalk_Ck": {
         "desc": "[本地补丁] 快速谈心确认窗：点确认进入快速谈结算；超时未出（快速钮亦静默）时视为该对象不可谈，前进下一位。见 patches/manifest.json#daily-intimacy-greedy-20261103",
@@ -1860,8 +1948,12 @@
         "action": "Click",
         "post_delay": 1000,
         "timeout": 15000,
-        "next": ["Daily_Intimacy_FastTalk_Done"],
-        "on_error": ["Daily_Intimacy_Switch_Turn"]
+        "next": [
+            "Daily_Intimacy_FastTalk_Done"
+        ],
+        "on_error": [
+            "Daily_Intimacy_Switch_Turn"
+        ]
     },
     "Daily_Intimacy_FastTalk_Done": {
         "desc": "[本地补丁] 快速谈结算等待：等目录头复现（结算完成）后经翻页计数前进下一位；超时未复现亦前进（不挂死）。目录重估时 Exhausted 照常检查归零。见 patches/manifest.json#daily-intimacy-greedy-20261103",
@@ -1876,8 +1968,12 @@
         "only_rec": true,
         "pre_delay": 5000,
         "timeout": 30000,
-        "next": ["Daily_Intimacy_Scroll_Inc"],
-        "on_error": ["Daily_Intimacy_Switch_Turn"]
+        "next": [
+            "Daily_Intimacy_Scroll_Inc"
+        ],
+        "on_error": [
+            "Daily_Intimacy_Switch_Turn"
+        ]
     },
     "Daily_Intimacy_Swip_Page": {
         "desc": "[本地补丁] 谈心翻页：上滑一屏切到下一页名册；滑不动（已到底）时走 fail-closed 未完成出口，不打标完成。见 patches/manifest.json#daily-intimacy-greedy-20261103；2026-12-08 talkfix3：max_hit 3→30 防翻页预算先于归零截断走位，滑不动改先经 Daily_Intimacy_Pass2Gate 放开等级围栏走第二遍、第二遍仍走不通才 fail-closed。见 patches/manifest.json#daily-intimacy-talkfix3-20261208",
@@ -1889,7 +1985,9 @@
             92,
             88
         ],
-        "expected": ["^[a-zA-Z\u4e00-\u9fa5]+$"],
+        "expected": [
+            "^[a-zA-Z一-龥]+$"
+        ],
         "action": "Custom",
         "custom_action": "SmartSwipe",
         "custom_action_param": {
@@ -1919,7 +2017,589 @@
             "retry_times": 2,
             "threshold": 5.0
         },
-        "next": ["Daily_Intimacy_Scroll_Reset"],
-        "on_error": ["Daily_Intimacy_Pass2Gate", "Daily_Intimacy_AllCapped_Unfinished"]
+        "next": [
+            "Daily_Intimacy_Scroll_Reset"
+        ],
+        "on_error": [
+            "Daily_Intimacy_Pass2Gate",
+            "Daily_Intimacy_AllCapped_Unfinished"
+        ]
+    },
+    "Daily_Busin_ClaimAll_Blocked": {
+        "desc": "[每日结算]一键进行禁点出口(2026-12-19):认到亮色「一键进行」只记录、不点击(它含渔笼回收),直接退场;餐馆结算由运行单单独领那一项,不打 Daily_Busin 完成标记(餐馆还没领,标了会冒充完成)。钮灰置(已结算)时本节点不命中,照旧走 SettleDone 复评链。 | 2026-12-22:出口补Global_ToHomePage——每日结算整页无快速卡带钮(帧2461),BackToQC1单出口永不命中是卡死根因;ToHomePage的返回按钮腿2026-12-19 22:01:41在本页实证点通并确认主界面。逐行节点已先领可领行,到此只剩渔笼/灰行;仍不打完成标记(OCR漏行不冒充完成)。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "OCR",
+                "recognition": "OCR",
+                "roi": [
+                    873,
+                    655,
+                    320,
+                    40
+                ],
+                "expected": [
+                    "一键进行"
+                ]
+            },
+            "Sub_Ocr_Enable_Clr"
+        ],
+        "action": "DoNothing",
+        "max_hit": 1,
+        "post_delay": 500,
+        "next": [
+            "Global_BackToQC1",
+            "Global_ToHomePage"
+        ],
+        "focus": "GBM.一键进行已禁用(渔笼边界),逐行已领毕,返回按钮退场",
+        "timeout": 8000
+    },
+    "Daily_Busin_Row_Restaurant1": {
+        "desc": "[每日结算逐行] 餐馆营业额 槽1:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,124];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    88,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "餐馆营业"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    92,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            124
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-餐馆营业额(槽1)"
+    },
+    "Daily_Busin_Row_Gelufi2": {
+        "desc": "[每日结算逐行] 格鲁菲餐厅 槽2:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,220];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    184,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "格鲁菲"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    188,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            220
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-格鲁菲餐厅(槽2)"
+    },
+    "Daily_Busin_Row_Assistant3": {
+        "desc": "[每日结算逐行] 助手工作 槽3:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,316];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    280,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "助手工作"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    284,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            316
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-助手工作(槽3)"
+    },
+    "Daily_Busin_Row_Assistant4": {
+        "desc": "[每日结算逐行] 助手工作 槽4:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,412];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    376,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "助手工作"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    380,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            412
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-助手工作(槽4)"
+    },
+    "Daily_Busin_Row_Gameplay3": {
+        "desc": "[每日结算逐行] 玩法奖励 槽3:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,316];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    280,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "玩法奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    284,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            316
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-玩法奖励(槽3)"
+    },
+    "Daily_Busin_Row_Gameplay4": {
+        "desc": "[每日结算逐行] 玩法奖励 槽4:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,412];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    376,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "玩法奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    380,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            412
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-玩法奖励(槽4)"
+    },
+    "Daily_Busin_Row_Gameplay5": {
+        "desc": "[每日结算逐行] 玩法奖励 槽5:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,508];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    472,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "玩法奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    476,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            508
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-玩法奖励(槽5)"
+    },
+    "Daily_Busin_Row_Quest3": {
+        "desc": "[每日结算逐行] 任务奖励 槽3:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,316];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    280,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "任务奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    284,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            316
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-任务奖励(槽3)"
+    },
+    "Daily_Busin_Row_Quest4": {
+        "desc": "[每日结算逐行] 任务奖励 槽4:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,412];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    376,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "任务奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    380,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            412
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-任务奖励(槽4)"
+    },
+    "Daily_Busin_Row_Quest5": {
+        "desc": "[每日结算逐行] 任务奖励 槽5:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,508];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    472,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "任务奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    476,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            508
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-任务奖励(槽5)"
+    },
+    "Daily_Busin_Row_Quest6": {
+        "desc": "[每日结算逐行] 任务奖励 槽6:And[标题OCR在槽带内, 钮亮色计数>=1500(真帧实测启用2964+/灰置与横幅覆盖0)]才点钮中心[1154,604];标题不对槽/钮灰/横幅覆盖一律不命中(fail-closed)。渔笼行无任何节点,回收永不点;一键进行仍禁。行领后会消失或重排(2026-12-22帧2461->2485实证),故标题x可能槽位各建一节点,每节点max_hit1防餐馆行领后仍亮而复领。",
+        "recognition": "And",
+        "all_of": [
+            {
+                "sub_name": "Title",
+                "recognition": "OCR",
+                "roi": [
+                    195,
+                    568,
+                    380,
+                    48
+                ],
+                "expected": [
+                    "任务奖励"
+                ]
+            },
+            {
+                "sub_name": "Bright",
+                "recognition": "ColorMatch",
+                "roi": [
+                    1123,
+                    572,
+                    63,
+                    64
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    0,
+                    215
+                ],
+                "upper": [
+                    180,
+                    40,
+                    255
+                ],
+                "count": 1500
+            }
+        ],
+        "action": "Click",
+        "target": [
+            1154,
+            604
+        ],
+        "post_delay": 1500,
+        "max_hit": 1,
+        "focus": "GBM.每日结算逐行领取-任务奖励(槽6)"
+    },
+    "Daily_Busin_RowRescan": {
+        "desc": "[每日结算逐行]本轮无横幅无可领行时等1秒复扫,最多3轮,防单帧OCR漏认就退场;耗尽才落禁点出口/SettleDone",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 1000,
+        "max_hit": 3,
+        "focus": "GBM.每日结算复扫(无可领行,防OCR单帧漏认)"
     }
 }
