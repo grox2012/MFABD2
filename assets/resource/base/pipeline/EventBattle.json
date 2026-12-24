@@ -467,7 +467,7 @@
             "Auto_Battle": "SeasonEvent_EnterlBattle_Challenge"
         },
         "next": [
-            "SeasonEvent_Battle_Start",
+            "Event_QB_HubEnter_Challenge",
             "[JumpBack]Global_BackPageHub_Once"
         ],
         "focus": "EM.活动.前沿门控:前往挑战复判"
@@ -489,7 +489,7 @@
             "Auto_Battle": "SeasonEvent_EnterlBattle_Normal"
         },
         "next": [
-            "SeasonEvent_Battle_Start",
+            "Event_QB_HubEnter_Normal",
             "[JumpBack]Global_BackPageHub_Once"
         ],
         "focus": "EM.活动.前沿门控:前往普通复判"
@@ -885,7 +885,9 @@
             101,
             57
         ],
-        "expected": ["能力测试"],
+        "expected": [
+            "能力测试"
+        ],
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
@@ -1150,6 +1152,8 @@
             1
         ],
         "next": [
+            "Event_NormalBattleIsOver_ReenterNormal",
+            "Event_NormalBattleIsOver_ReenterChallenge",
             "Event_NormalBattleIsOver",
             "SeasonEvent_Main_Return",
             "[JumpBack]Global_BackPageHub_Once"
@@ -1230,6 +1234,8 @@
         "action": "Click",
         "post_delay": 8000,
         "next": [
+            "Event_NormalBattleIsOver_ReenterNormal",
+            "Event_NormalBattleIsOver_ReenterChallenge",
             "Event_NormalBattleIsOver",
             "Event_NormalBattleBack",
             "Event_TouchNormalBattle",
@@ -1251,6 +1257,8 @@
         ],
         "post_delay": 1000,
         "next": [
+            "Event_NormalBattleIsOver_ReenterNormal",
+            "Event_NormalBattleIsOver_ReenterChallenge",
             "Event_NormalBattleIsOver",
             "Event_NormalBattleBack"
         ],
@@ -2356,5 +2364,73 @@
         "on_error": [
             "Global_ToHomePage"
         ]
+    },
+    "Event_QB_HubEnter_Challenge": {
+        "desc": "[本地补丁] 前沿门控 v4（2026-12-21 定因）：实例难度选项=普通时 interface override 把 SeasonEvent_Battle_Start.next 钉成 [普通]，门控设的 Auto_Battle 锚永不被咨询，六次重定向全回普通页 fail-closed。门控切页改走本节点：Hub 确认后直入目标难度，绕开被 override 的 Battle_Start，任何难度选项下门控都成立。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Event_Main"
+        ],
+        "next": [
+            "SeasonEvent_EnterlBattle_Challenge"
+        ],
+        "focus": "EM.活动.前沿门控:Hub确认,直入挑战(绕Battle_Start override)"
+    },
+    "Event_QB_HubEnter_Normal": {
+        "desc": "[本地补丁] 前沿门控 v4（2026-12-21 定因）：实例难度选项=普通时 interface override 把 SeasonEvent_Battle_Start.next 钉成 [普通]，门控设的 Auto_Battle 锚永不被咨询，六次重定向全回普通页 fail-closed。门控切页改走本节点：Hub 确认后直入目标难度，绕开被 override 的 Battle_Start，任何难度选项下门控都成立。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Event_Main"
+        ],
+        "next": [
+            "SeasonEvent_EnterlBattle_Normal"
+        ],
+        "focus": "EM.活动.前沿门控:Hub确认,直入普通(绕Battle_Start override)"
+    },
+    "Event_NormalBattleIsOver_ReenterChallenge": {
+        "desc": "[本地补丁] 结算重入按当前难度直入（2026-12-21 案头，未实机首验）：任务选项 override 把 SeasonEvent_Battle_Start 钉单入口，原 Event_NormalBattleIsOver 结算后经它重入，非选项难度前沿每胜一关被送回选项页、靠 QB 门控烧 1 次 DivertCount（max 6）重定向。本节点在离开关卡页前用 v3/v4 标题探针Sub_Event_QB_OnChallenge 定当前难度=挑战，原样点击回 Hub 后走 v4 的 Event_QB_HubEnter_Challenge 直入同难度，票门/EnterlBattle max_hit=10/Enable 双确认/预算/fail-closed 全保留；锚只同步不作判据（直入档锚可未设或陈旧）；双探针皆不中时原节点兜底=旧行为。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Battle_IsMenu",
+            "Sub_Event_QB_OnChallenge"
+        ],
+        "action": "Click",
+        "target": [
+            40,
+            560
+        ],
+        "post_delay": 1000,
+        "anchor": {
+            "Auto_Battle": "SeasonEvent_EnterlBattle_Challenge"
+        },
+        "next": [
+            "Event_QB_HubEnter_Challenge",
+            "SeasonEvent_Main_Return",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "focus": "EM.活动.战斗结算:当前难度=挑战,Hub确认后直入挑战(不烧重定向预算)"
+    },
+    "Event_NormalBattleIsOver_ReenterNormal": {
+        "desc": "[本地补丁] 结算重入按当前难度直入（2026-12-21 案头，未实机首验）：任务选项 override 把 SeasonEvent_Battle_Start 钉单入口，原 Event_NormalBattleIsOver 结算后经它重入，非选项难度前沿每胜一关被送回选项页、靠 QB 门控烧 1 次 DivertCount（max 6）重定向。本节点在离开关卡页前用 v3/v4 标题探针Sub_Event_QB_OnNormal 定当前难度=普通，原样点击回 Hub 后走 v4 的 Event_QB_HubEnter_Normal 直入同难度，票门/EnterlBattle max_hit=10/Enable 双确认/预算/fail-closed 全保留；锚只同步不作判据（直入档锚可未设或陈旧）；双探针皆不中时原节点兜底=旧行为。",
+        "recognition": "And",
+        "all_of": [
+            "Event_Battle_IsMenu",
+            "Sub_Event_QB_OnNormal"
+        ],
+        "action": "Click",
+        "target": [
+            40,
+            560
+        ],
+        "post_delay": 1000,
+        "anchor": {
+            "Auto_Battle": "SeasonEvent_EnterlBattle_Normal"
+        },
+        "next": [
+            "Event_QB_HubEnter_Normal",
+            "SeasonEvent_Main_Return",
+            "[JumpBack]Global_BackPageHub_Once"
+        ],
+        "focus": "EM.活动.战斗结算:当前难度=普通,Hub确认后直入普通(不烧重定向预算)"
     }
 }
