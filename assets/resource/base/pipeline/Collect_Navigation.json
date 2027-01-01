@@ -800,7 +800,7 @@
             "QuickSkill_Egress": "Collect_Skill_Egress"
         },
         "post_delay": 0,
-        "next": ["Collect_Skill_Start"]
+        "next": ["Collect_MapRightGuard_Reset_Skill"]
     },
     "Collect_Skill_Egress": {
         "desc": "[出口]技能模块返回卡带主线:确认技能页已复位(色核)→清出口锚→继续切图。原名Collect_Skill_End,自Collect_skills.json迁入——它做的是导航的事,不属于技能模块。",
@@ -949,6 +949,42 @@
         ],
         "focus": "CBB.[WRN]中继特殊结束-不存在右换页"
     },
+    "Collect_MapRightGuard_Reset_Skill": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearNodeHitCount",
+        "custom_action_param": {
+            "node_name": [
+                "Collect_MapRight",
+                "Collect_ClickTelepor_TargetClass_White",
+                "Collect_ClickTelepor_TargetClass_PurpleProcess"
+            ]
+        },
+        "post_delay": 0,
+        "next": [
+            "Collect_Skill_Start"
+        ],
+        "focus": "CM.N.换页守卫复位(真推进:技能入场或卡带结束)"
+    },
+    "Collect_MapRightGuard_Reset_PackEnd": {
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearNodeHitCount",
+        "custom_action_param": {
+            "node_name": [
+                "Collect_MapRight",
+                "Collect_ClickTelepor_TargetClass_White",
+                "Collect_ClickTelepor_TargetClass_PurpleProcess"
+            ]
+        },
+        "post_delay": 0,
+        "next": [
+            "Collect_PackEnd_Ck"
+        ],
+        "focus": "CM.N.换页守卫复位(真推进:技能入场或卡带结束)"
+    },
     "Collect_MapRight": {
         "desc": "详细地图内右图标，目的右移动1格[缺陷，此步骤缺乏验证方法]",
         "recognition": "Or",
@@ -1059,7 +1095,7 @@
         "recognition": "Or",
         "any_of": ["Global_QuickCart_MenuReset_Ocr"],
         "next": [
-            "Collect_PackEnd_Ck"
+            "Collect_MapRightGuard_Reset_PackEnd"
         ],
         "focus": "QCB.确认快速卡带"
     },
